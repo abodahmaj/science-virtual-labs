@@ -34,6 +34,22 @@
 <div id="laser-dot"></div>
 <canvas id="confetti-canvas"></canvas>
 
+<!-- Teacher PIN Lock Screen -->
+<div id="pin-lock" class="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4">
+  <div class="bg-slate-900 border-2 border-amber-500/70 rounded-3xl max-w-sm w-full p-7 text-center space-y-5 shadow-2xl">
+    <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-3xl">🔐</div>
+    <div>
+      <h2 class="text-xl font-black text-white">استوديو المعلم الحيّ</h2>
+      <p class="text-xs text-slate-400 font-bold mt-1">أدخل الرمز السري للمعلم للدخول</p>
+    </div>
+    <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autofocus
+      onkeydown="if(event.key==='Enter') checkPin()"
+      class="w-full text-center tracking-[0.6em] text-3xl font-black py-3 rounded-2xl bg-slate-950 border-2 border-slate-700 text-amber-300 focus:outline-none focus:border-amber-400" style="direction:ltr;" />
+    <div id="pin-err" class="hidden text-xs font-extrabold text-rose-400">❌ الرمز السري غير صحيح، حاول مجدداً.</div>
+    <button onclick="checkPin()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-base transition shadow-lg">دخول الاستوديو 🚀</button>
+  </div>
+</div>
+
 <!-- Top Bar -->
 <header class="h-13 bg-slate-900/95 border-b border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-40 overflow-x-auto">
   <div class="flex items-center gap-2">
@@ -73,6 +89,7 @@
     </div>
     <button onclick="openVideoModal()" class="tool-btn bg-rose-700/80 hover:bg-rose-600 border-rose-500 text-white">🎬 فيديو</button>
     <button onclick="openPickerModal()" class="tool-btn bg-purple-700 hover:bg-purple-600 border-purple-500 text-white">🎡 طالب <span id="part-badge" class="bg-purple-950 px-1.5 rounded text-xs">0</span></button>
+    <button onclick="lockStudio()" class="tool-btn text-amber-300 border-amber-700/70" title="قفل الاستوديو">🔒</button>
     <button onclick="toggleFullscreen()" class="tool-btn hidden md:inline-flex">⛶</button>
   </div>
 </header>
@@ -656,6 +673,35 @@ window.addEventListener('keydown', e => {
   else if (k === '+' || k === '=') zoomStage(0.2); else if (k === '-') zoomStage(-0.2);
   else if (k === ' ' && curStage === 'quiz') { e.preventDefault(); revealAnswer(); }
 });
+
+// Teacher PIN Lock
+const STUDIO_PIN_HASH = 'c70c37a61333ca975304175f9fa41014d85f2a4e726eee6ce9022fd4cf2b83a9';
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function checkPin() {
+  const val = (document.getElementById('pin-input').value || '').trim();
+  const h = await sha256(val);
+  if (h === STUDIO_PIN_HASH) {
+    sessionStorage.setItem('studio_unlocked', '1');
+    document.getElementById('pin-lock').classList.add('hidden');
+    document.getElementById('pin-err').classList.add('hidden');
+  } else {
+    document.getElementById('pin-err').classList.remove('hidden');
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-input').focus();
+  }
+}
+function lockStudio() {
+  sessionStorage.removeItem('studio_unlocked');
+  document.getElementById('pin-input').value = '';
+  document.getElementById('pin-lock').classList.remove('hidden');
+  document.getElementById('pin-input').focus();
+}
+if (sessionStorage.getItem('studio_unlocked') === '1') {
+  document.getElementById('pin-lock').classList.add('hidden');
+}
 
 loadLesson('rocks');
 </script>
