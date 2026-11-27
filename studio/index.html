@@ -230,22 +230,28 @@
   </aside>
 </div>
 
-<!-- Bottom Dock -->
-<footer class="h-14 bg-slate-900/95 border-t border-slate-800 px-3 py-1 flex items-center justify-between gap-2 shrink-0 z-40 overflow-x-auto">
-  <div class="flex items-center gap-1.5">
-    <button onclick="setStage('infographic')" id="btn-infographic" class="tool-btn active">📊 الإنفوجرافيك</button>
-    <button onclick="setStage('slides')" id="btn-slides" class="tool-btn">🖥️ الشرائح</button>
-    <button onclick="setStage('textbook')" id="btn-textbook" class="tool-btn">📖 الكتاب</button>
-    <button onclick="setStage('summary')" id="btn-summary" class="tool-btn">📄 الملخص</button>
-    <button onclick="setStage('mindmap')" id="btn-mindmap" class="tool-btn">🗺️ الخريطة</button>
-    <button onclick="setStage('lab')" id="btn-lab" class="tool-btn">🔬 المختبر</button>
-    <button onclick="setStage('quiz')" id="btn-quiz" class="tool-btn">⚡ التحدي</button>
-    <button onclick="setStage('board')" id="btn-board" class="tool-btn">📝 سبورة</button>
+<!-- Floating Button 1 (Bottom Right): Lesson Sections ONLY -->
+<div class="fixed bottom-4 right-4 z-40 flex flex-col items-start gap-2">
+  <div id="sections-menu" class="hidden bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-2xl p-2 shadow-2xl grid grid-cols-2 gap-1.5 min-w-[260px]">
+    <button onclick="setStage('infographic'); toggleMenu('sections-menu')" id="btn-infographic" class="tool-btn active justify-start">📊 الإنفوجرافيك</button>
+    <button onclick="setStage('slides'); toggleMenu('sections-menu')" id="btn-slides" class="tool-btn justify-start">🖥️ الشرائح</button>
+    <button onclick="setStage('textbook'); toggleMenu('sections-menu')" id="btn-textbook" class="tool-btn justify-start">📖 الكتاب</button>
+    <button onclick="setStage('summary'); toggleMenu('sections-menu')" id="btn-summary" class="tool-btn justify-start">📄 الملخص</button>
+    <button onclick="setStage('mindmap'); toggleMenu('sections-menu')" id="btn-mindmap" class="tool-btn justify-start">🗺️ الخريطة</button>
+    <button onclick="setStage('lab'); toggleMenu('sections-menu')" id="btn-lab" class="tool-btn justify-start">🔬 المختبر</button>
   </div>
+  <button onclick="toggleMenu('sections-menu')" id="fab-sections" class="h-12 px-5 rounded-full bg-blue-600/90 hover:bg-blue-500 text-white font-black text-sm shadow-2xl border-2 border-blue-400/70 backdrop-blur flex items-center gap-2 transition active:scale-95">
+    <span>📚</span><span id="cur-section-lbl">أقسام الدرس</span><span>▴</span>
+  </button>
+</div>
 
-  <div class="flex items-center gap-1.5">
-    <button onclick="toggleSplit()" id="btn-split" class="tool-btn" title="تقسيم الشاشة مع سبورة">◫ تقسيم</button>
-    <button onclick="takeSnapshot()" class="tool-btn bg-teal-700/80 hover:bg-teal-600 border-teal-500 text-white" title="حفظ لقطة الشاشة مع الرسم">📸 لقطة</button>
+<!-- Floating Button 2 (Bottom Left): Compact Interactive Tools Capsule -->
+<div class="fixed bottom-4 left-4 z-40 flex flex-col items-end gap-2">
+  <div id="tools-menu" class="hidden bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-2xl p-2 shadow-2xl flex flex-wrap gap-1.5 max-w-[330px] justify-end">
+    <button onclick="setStage('quiz'); toggleMenu('tools-menu')" id="btn-quiz" class="tool-btn">⚡ التحدي</button>
+    <button onclick="setStage('board'); toggleMenu('tools-menu')" id="btn-board" class="tool-btn">📝 سبورة</button>
+    <button onclick="toggleSplit()" id="btn-split" class="tool-btn">◫ تقسيم</button>
+    <button onclick="takeSnapshot()" class="tool-btn bg-teal-700/80 hover:bg-teal-600 border-teal-500 text-white">📸 لقطة</button>
     <button onclick="toggleSpotlight()" id="btn-spot" class="tool-btn">🔦 كشاف</button>
     <button onclick="toggleCurtain()" id="btn-curtain" class="tool-btn">🎭 ستارة</button>
     <button onclick="toggleSticky()" class="tool-btn">📌 ملاحظة</button>
@@ -257,9 +263,12 @@
       <button onclick="setPenColor('#4ADE80')" class="w-5 h-5 rounded-full bg-green-400 border border-white"></button>
       <button onclick="setPenColor('#F87171')" class="w-5 h-5 rounded-full bg-red-400 border border-white"></button>
     </div>
-    <button onclick="clearBoard()" class="tool-btn text-rose-300 border-rose-800">🧹</button>
+    <button onclick="clearBoard()" class="tool-btn text-rose-300 border-rose-800">🧹 مسح</button>
   </div>
-</footer>
+  <button onclick="toggleMenu('tools-menu')" id="fab-tools" class="h-12 px-4 rounded-full bg-slate-800/85 hover:bg-slate-700 text-slate-200 font-extrabold text-sm shadow-2xl border border-slate-600/80 backdrop-blur flex items-center gap-2 transition active:scale-95">
+    <span>🧰</span><span class="hidden sm:inline">أدوات الشرح</span>
+  </button>
+</div>
 
 <!-- Random Student Picker & Participation Modal -->
 <div id="picker-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -372,12 +381,20 @@ function changeBookPage(d) { curBook = Math.max(1, Math.min(curLesson.bookPages,
 function updateSlideImg() { if (curLesson.slides) { document.getElementById('img-slide').src = `${curLesson.path}/slides/slide-${curSlide}.webp`; document.getElementById('slide-lbl').textContent = `شريحة ${curSlide} من ${curLesson.slides}`; } }
 function changeSlide(d) { curSlide = Math.max(1, Math.min(curLesson.slides, curSlide + d)); updateSlideImg(); }
 
+const STAGE_LABELS = { infographic:'📊 الإنفوجرافيك', slides:'🖥️ الشرائح', textbook:'📖 الكتاب', summary:'📄 الملخص', mindmap:'🗺️ الخريطة', lab:'🔬 المختبر', quiz:'⚡ التحدي', board:'📝 سبورة' };
+function toggleMenu(id) {
+  ['sections-menu','tools-menu'].forEach(m => {
+    if (m === id) document.getElementById(m).classList.toggle('hidden');
+    else document.getElementById(m).classList.add('hidden');
+  });
+}
 function setStage(name) {
   curStage = name; resetZoom();
   ['infographic','slides','textbook','summary','mindmap','lab','quiz','board'].forEach(s => {
     document.getElementById('view-' + s).classList.toggle('hidden', s !== name);
     document.getElementById('btn-' + s).classList.toggle('active', s === name);
   });
+  document.getElementById('cur-section-lbl').textContent = STAGE_LABELS[name] || 'أقسام الدرس';
   if (name === 'board' && !drawMode) toggleDraw();
 }
 
