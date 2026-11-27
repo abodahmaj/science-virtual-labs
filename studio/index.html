@@ -106,6 +106,30 @@
     </div>
   </div>
 
+  <!-- 2b. Textbook Pages View -->
+  <div id="view-textbook" class="hidden w-full h-full flex flex-col items-center justify-center p-3 gap-2">
+    <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 px-4 py-1 rounded-xl z-20">
+      <button onclick="changeBookPage(-1)" class="tool-btn">◀ السابق</button>
+      <span id="book-page-lbl" class="font-extrabold text-sm text-sky-300">صفحة الكتاب 1</span>
+      <button onclick="changeBookPage(1)" class="tool-btn">التالي ▶</button>
+    </div>
+    <div class="flex-1 w-full overflow-auto flex justify-center items-center">
+      <img id="img-textbook" src="" alt="صفحة الكتاب" class="zoomable max-h-full w-auto rounded-xl shadow-2xl bg-white" draggable="false" />
+    </div>
+  </div>
+
+  <!-- 2c. Slides (PPTX) View -->
+  <div id="view-slides" class="hidden w-full h-full flex flex-col items-center justify-center p-3 gap-2">
+    <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 px-4 py-1 rounded-xl z-20">
+      <button onclick="changeSlide(-1)" class="tool-btn">◀ الشريحة السابقة</button>
+      <span id="slide-lbl" class="font-extrabold text-sm text-emerald-300">شريحة 1</span>
+      <button onclick="changeSlide(1)" class="tool-btn">الشريحة التالية ▶</button>
+    </div>
+    <div class="flex-1 w-full overflow-hidden flex justify-center items-center">
+      <img id="img-slide" src="" alt="شريحة العرض" class="zoomable max-h-full max-w-full rounded-xl shadow-2xl border border-slate-800" draggable="false" />
+    </div>
+  </div>
+
   <!-- 3. Mindmap View -->
   <div id="view-mindmap" class="hidden w-full h-full overflow-hidden p-4 flex items-center justify-center">
     <img id="img-mindmap" src="" alt="الخريطة الذهنية" class="zoomable max-w-full max-h-full rounded-2xl shadow-2xl border border-slate-800" draggable="false" />
@@ -141,6 +165,8 @@
 <footer class="h-15 bg-slate-900/95 border-t border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-40 overflow-x-auto">
   <div class="flex items-center gap-1.5">
     <button onclick="setStage('infographic')" id="btn-infographic" class="tool-btn active">📊 الإنفوجرافيك</button>
+    <button onclick="setStage('slides')" id="btn-slides" class="tool-btn">🖥️ الشرائح</button>
+    <button onclick="setStage('textbook')" id="btn-textbook" class="tool-btn">📖 الكتاب</button>
     <button onclick="setStage('summary')" id="btn-summary" class="tool-btn">📄 الملخص</button>
     <button onclick="setStage('mindmap')" id="btn-mindmap" class="tool-btn">🗺️ الخريطة</button>
     <button onclick="setStage('lab')" id="btn-lab" class="tool-btn">🔬 المختبر</button>
@@ -184,15 +210,15 @@
 
 <script>
 const LESSONS = {
-  rocks:    { grade:'g1', path:'../grade1/types-of-rocks', pages:8, hasInfo:true },
-  periodic: { grade:'g3', path:'../grade3/periodic-table-intro', pages:8, hasInfo:true },
-  minerals: { grade:'g1', path:'../grade1/minerals-jewels-of-earth', pages:8, hasInfo:false },
-  mixtures: { grade:'g1', path:'../grade1/mixtures-and-compounds', pages:8, hasInfo:false },
-  atoms:    { grade:'g3', path:'../grade3/atomic-models', pages:8, hasInfo:false },
-  nucleus:  { grade:'g3', path:'../grade3/nucleus', pages:8, hasInfo:false }
+  rocks:    { grade:'g1', path:'../grade1/types-of-rocks', pages:8, bookPages:11, slides:10, hasInfo:true },
+  periodic: { grade:'g3', path:'../grade3/periodic-table-intro', pages:8, bookPages:7, slides:6, hasInfo:true },
+  minerals: { grade:'g1', path:'../grade1/minerals-jewels-of-earth', pages:8, bookPages:0, slides:0, hasInfo:false },
+  mixtures: { grade:'g1', path:'../grade1/mixtures-and-compounds', pages:8, bookPages:0, slides:0, hasInfo:false },
+  atoms:    { grade:'g3', path:'../grade3/atomic-models', pages:8, bookPages:0, slides:0, hasInfo:false },
+  nucleus:  { grade:'g3', path:'../grade3/nucleus', pages:8, bookPages:0, slides:0, hasInfo:false }
 };
 
-let curLesson = LESSONS.rocks, curPage = 1, curStage = 'infographic';
+let curLesson = LESSONS.rocks, curPage = 1, curBook = 1, curSlide = 1, curStage = 'infographic';
 let questions = [], qIdx = 0, studentsData = { g1:[], g3:[] }, pool = [];
 
 // Zoom & Pan Engine
@@ -229,11 +255,13 @@ window.addEventListener('pointerup', () => panning = false);
 fetch('students.json').then(r => r.json()).then(d => { studentsData = d; resetPool(); });
 
 function loadLesson(key) {
-  curLesson = LESSONS[key]; curPage = 1; resetZoom();
+  curLesson = LESSONS[key]; curPage = 1; curBook = 1; curSlide = 1; resetZoom();
   document.getElementById('img-infographic').src = curLesson.hasInfo ? `${curLesson.path}/infographic.png` : `${curLesson.path}/mindmap.png`;
   document.getElementById('img-mindmap').src = `${curLesson.path}/mindmap.png`;
   document.getElementById('frame-lab').src = `${curLesson.path}/lab.html`;
-  updateSummaryImg();
+  document.getElementById('btn-textbook').classList.toggle('hidden', !curLesson.bookPages);
+  document.getElementById('btn-slides').classList.toggle('hidden', !curLesson.slides);
+  updateSummaryImg(); updateBookImg(); updateSlideImg();
   fetch(`${curLesson.path}/questions.json`).then(r => r.json()).then(qs => { questions = qs; qIdx = 0; renderQuestion(); });
   resetPool();
 }
@@ -244,9 +272,23 @@ function updateSummaryImg() {
 }
 function changeSumPage(d) { curPage = Math.max(1, Math.min(curLesson.pages, curPage + d)); updateSummaryImg(); }
 
+function updateBookImg() {
+  if (!curLesson.bookPages) return;
+  document.getElementById('img-textbook').src = `${curLesson.path}/textbook/page-${curBook}.webp`;
+  document.getElementById('book-page-lbl').textContent = `صفحة الكتاب ${curBook} من ${curLesson.bookPages}`;
+}
+function changeBookPage(d) { curBook = Math.max(1, Math.min(curLesson.bookPages, curBook + d)); updateBookImg(); }
+
+function updateSlideImg() {
+  if (!curLesson.slides) return;
+  document.getElementById('img-slide').src = `${curLesson.path}/slides/slide-${curSlide}.webp`;
+  document.getElementById('slide-lbl').textContent = `شريحة ${curSlide} من ${curLesson.slides}`;
+}
+function changeSlide(d) { curSlide = Math.max(1, Math.min(curLesson.slides, curSlide + d)); updateSlideImg(); }
+
 function setStage(name) {
   curStage = name; resetZoom();
-  ['infographic','summary','mindmap','lab','quiz'].forEach(s => {
+  ['infographic','slides','textbook','summary','mindmap','lab','quiz'].forEach(s => {
     document.getElementById('view-' + s).classList.toggle('hidden', s !== name);
     document.getElementById('btn-' + s).classList.toggle('active', s === name);
   });
