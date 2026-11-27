@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>التصويت المباشر — علوم أ. علي جبريل</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Cairo', sans-serif; background: #0B1120; color: #F8FAFC; }
+  .opt-btn { min-height: 62px; transition: 0.15s; }
+  .opt-btn:active { transform: scale(0.98); }
+</style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 max-w-xl mx-auto">
+
+<header class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-lg">
+  <div>
+    <h1 class="text-lg font-black text-amber-400">📡 التحدي المباشر</h1>
+    <p class="text-xs text-slate-400 font-bold">علوم المرحلة المتوسطة — أ. علي جبريل</p>
+  </div>
+  <span id="status-pill" class="px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 text-xs font-extrabold">متصل ●</span>
+</header>
+
+<main id="main-box" class="my-4 flex-1 flex flex-col justify-center">
+  <div id="waiting-card" class="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-3">
+    <div class="text-4xl">⏳</div>
+    <h2 class="text-xl font-black text-white">بانتظار بث السؤال من المعلم...</h2>
+    <p class="text-sm text-slate-400">سيظهر السؤال تلقائياً هنا بمجرد أن يبدأ المعلم التحدي.</p>
+  </div>
+
+  <div id="poll-card" class="hidden bg-slate-900 border-2 border-blue-700/60 rounded-3xl p-5 space-y-5 shadow-2xl">
+    <h2 id="q-title" class="text-xl font-black text-white leading-relaxed"></h2>
+    <div id="opts-list" class="space-y-3"></div>
+    <div id="feedback" class="hidden p-4 rounded-2xl text-center font-extrabold text-base"></div>
+  </div>
+</main>
+
+<footer class="text-center text-xs text-slate-500 font-bold py-2">
+  معلم المادة: علي جبريل — مجمع الثقافة التعليمي
+</footer>
+
+<script>
+const SB_URL = 'https://kjhmeqisvvpsvcurarpl.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqaG1lcWlzdnZwc3ZjdXJhcnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY2NTk5MjQsImV4cCI6MjA4MjIzNTkyNH0.fIuOrhS9HEkYA9jJbMV7M7MXfMkItQZudkTt_FaWkR0';
+const HEADERS = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+
+let studentId = localStorage.getItem('sci_poll_sid');
+if (!studentId) {
+  studentId = 'stu_' + Math.random().toString(36).slice(2, 11);
+  localStorage.setItem('sci_poll_sid', studentId);
+}
+
+let curPollKey = null;
+let myChoices = JSON.parse(localStorage.getItem('sci_poll_choices') || '{}');
+
+async function fetchPoll() {
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/live_polls?id=eq.active&select=*`, { headers: HEADERS });
+    const rows = await res.json();
+    if (!rows || !rows.length) {
+      document.getElementById('waiting-card').classList.remove('hidden');
+      document.getElementById('poll-card').classList.add('hidden');
+      return;
+    }
+    const p = rows[0];
+    curPollKey = p.poll_key;
+    document.getElementById('waiting-card').classList.add('hidden');
+    document.getElementById('poll-card').classList.remove('hidden');
+    document.getElementById('q-title').textContent = p.question;
+
+    const myPick = myChoices[curPollKey];
+    const list = document.getElementById('opts-list');
+    list.innerHTML = '';
+    const letters = ['أ', 'ب', 'ج', 'د'];
+
+    p.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      let cls = 'opt-btn w-full text-right px-4 py-3.5 rounded-2xl font-bold text-base border-2 flex items-center gap-3 ';
+      if (p.is_revealed) {
+        if (i === p.correct_idx) cls += 'bg-emerald-700 border-emerald-400 text-white';
+        else if (i === myPick) cls += 'bg-rose-700 border-rose-400 text-white';
+        else cls += 'bg-slate-800/60 border-slate-700 text-slate-400';
+        btn.disabled = true;
+      } else if (myPick !== undefined) {
+        cls += (i === myPick) ? 'bg-blue-600 border-sky-400 text-white' : 'bg-slate-800/60 border-slate-700 text-slate-400';
+        btn.disabled = true;
+      } else {
+        cls += 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white';
+        btn.onclick = () => submitVote(i);
+      }
+      btn.className = cls;
+      btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-black/25 flex items-center justify-center shrink-0 font-black">${letters[i]}</span><span>${opt}</span>`;
+      list.appendChild(btn);
+    });
+
+    const fb = document.getElementById('feedback');
+    if (p.is_revealed) {
+      fb.classList.remove('hidden');
+      if (myPick === p.correct_idx) {
+        fb.className = 'p-4 rounded-2xl text-center font-extrabold text-base bg-emerald-950 border border-emerald-500 text-emerald-300';
+        fb.textContent = '🎉 أحسنت! إجابتك صحيحة!';
+      } else if (myPick !== undefined) {
+        fb.className = 'p-4 rounded-2xl text-center font-extrabold text-base bg-rose-950 border border-rose-500 text-rose-300';
+        fb.textContent = `الإجابة الصحيحة هي: (${letters[p.correct_idx]}) ${p.options[p.correct_idx]}`;
+      } else {
+        fb.className = 'p-4 rounded-2xl text-center font-extrabold text-base bg-slate-800 border border-slate-600 text-slate-300';
+        fb.textContent = `الإجابة الصحيحة هي: (${letters[p.correct_idx]}) ${p.options[p.correct_idx]}`;
+      }
+    } else if (myPick !== undefined) {
+      fb.classList.remove('hidden');
+      fb.className = 'p-4 rounded-2xl text-center font-extrabold text-sm bg-blue-950 border border-blue-600 text-blue-300';
+      fb.textContent = '✅ تم إرسال إجابتك بنجاح! انتظر كشف الإجابة من المعلم.';
+    } else {
+      fb.classList.add('hidden');
+    }
+  } catch (e) {}
+}
+
+async function submitVote(idx) {
+  if (!curPollKey) return;
+  myChoices[curPollKey] = idx;
+  localStorage.setItem('sci_poll_choices', JSON.stringify(myChoices));
+  fetchPoll();
+  try {
+    await fetch(`${SB_URL}/rest/v1/live_votes`, {
+      method: 'POST',
+      headers: { ...HEADERS, 'Prefer': 'resolution=ignore-duplicates' },
+      body: JSON.stringify({ poll_key: curPollKey, student_id: studentId, choice_idx: idx })
+    });
+  } catch (e) {}
+}
+
+fetchPoll();
+setInterval(fetchPoll, 2500);
+</script>
+</body>
+</html>

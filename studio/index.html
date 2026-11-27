@@ -157,16 +157,40 @@
       <iframe id="frame-lab" src="" class="w-full h-full border-0 bg-slate-950"></iframe>
     </div>
 
-    <!-- 7. Quiz -->
-    <div id="view-quiz" class="hidden w-full h-full p-6 flex items-center justify-center">
-      <div class="max-w-4xl w-full bg-slate-900 border-2 border-slate-700 rounded-3xl p-7 shadow-2xl space-y-5">
-        <div class="flex items-center justify-between">
-          <span id="q-counter" class="px-4 py-1.5 rounded-full bg-blue-950 text-blue-300 border border-blue-700 font-extrabold text-sm">سؤال ١</span>
-          <span id="q-tag" class="px-4 py-1.5 rounded-full bg-red-950 text-red-300 border border-red-700 font-extrabold text-sm">[فهم]</span>
+    <!-- 7. Quiz + Live Student Poll -->
+    <div id="view-quiz" class="hidden w-full h-full p-4 flex items-center justify-center overflow-auto">
+      <div class="max-w-5xl w-full bg-slate-900 border-2 border-slate-700 rounded-3xl p-6 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="q-counter" class="px-4 py-1 rounded-full bg-blue-950 text-blue-300 border border-blue-700 font-extrabold text-sm">سؤال ١</span>
+            <span id="q-tag" class="px-4 py-1 rounded-full bg-red-950 text-red-300 border border-red-700 font-extrabold text-sm">[فهم]</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="broadcastQuestion()" id="btn-broadcast" class="tool-btn bg-indigo-600 hover:bg-indigo-500 border-indigo-400 text-white">📡 بث للطلاب</button>
+            <button onclick="copyVoteLink()" class="tool-btn text-xs">🔗 نسخ رابط التصويت</button>
+          </div>
         </div>
-        <h2 id="q-text" class="text-2xl font-black text-white leading-relaxed"></h2>
-        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        <div id="q-answer-box" class="hidden p-4 rounded-2xl bg-emerald-950/70 border-2 border-emerald-500 text-emerald-200 text-base font-bold leading-relaxed"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          <div class="lg:col-span-2 space-y-4">
+            <h2 id="q-text" class="text-xl sm:text-2xl font-black text-white leading-relaxed"></h2>
+            <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div id="q-answer-box" class="hidden p-4 rounded-2xl bg-emerald-950/70 border-2 border-emerald-500 text-emerald-200 text-base font-bold leading-relaxed"></div>
+          </div>
+
+          <!-- Live Poll Results & QR Panel -->
+          <div id="live-poll-panel" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-black text-indigo-300">📊 التصويت الحيّ</span>
+              <span id="vote-total" class="px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 text-xs font-extrabold">٠ صوت</span>
+            </div>
+            <div class="bg-white p-2 rounded-xl w-32 h-32 mx-auto flex items-center justify-center">
+              <img id="poll-qr" src="" alt="QR التصويت" class="w-full h-full" />
+            </div>
+            <div id="poll-bars" class="space-y-2 text-xs font-bold"></div>
+          </div>
+        </div>
+
         <div class="flex items-center justify-between pt-2 border-t border-slate-800">
           <div class="flex gap-2">
             <button onclick="navQuestion(-1)" class="tool-btn">◀ السابق</button>
@@ -432,6 +456,53 @@ function revealAnswer() {
   const q = questions[qIdx];
   Array.from(document.getElementById('q-options').children).forEach((el, i) => { if (i === q.answer) el.className = 'p-4 rounded-2xl bg-emerald-700 border-2 border-emerald-400 text-lg font-black text-white'; });
   const box = document.getElementById('q-answer-box'); box.textContent = `✅ ${q.options[q.answer]} — ${q.explanation}`; box.classList.remove('hidden');
+  if (activePollKey) {
+    fetch(`${SB_URL}/rest/v1/live_polls?id=eq.active`, {
+      method: 'PATCH', headers: SB_HDR, body: JSON.stringify({ is_revealed: true })
+    }).catch(()=>{});
+  }
+}
+
+// Live Classroom Poll (Supabase)
+const SB_URL = 'https://kjhmeqisvvpsvcurarpl.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqaG1lcWlzdnZwc3ZjdXJhcnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY2NTk5MjQsImV4cCI6MjA4MjIzNTkyNH0.fIuOrhS9HEkYA9jJbMV7M7MXfMkItQZudkTt_FaWkR0';
+const SB_HDR = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+const VOTE_URL = 'https://abodahmaj.github.io/science-virtual-labs/studio/vote.html';
+let activePollKey = null, pollTimer = null;
+
+function copyVoteLink() { navigator.clipboard.writeText(VOTE_URL); }
+
+async function broadcastQuestion() {
+  if (!questions.length) return;
+  const q = questions[qIdx];
+  activePollKey = 'p_' + Date.now();
+  document.getElementById('live-poll-panel').classList.remove('hidden');
+  document.getElementById('poll-qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(VOTE_URL);
+  await fetch(`${SB_URL}/rest/v1/live_polls`, {
+    method: 'POST',
+    headers: { ...SB_HDR, 'Prefer': 'resolution=merge-duplicates' },
+    body: JSON.stringify({ id:'active', poll_key:activePollKey, question:q.question, options:q.options, correct_idx:q.answer, is_revealed:false, updated_at:new Date().toISOString() })
+  });
+  if (pollTimer) clearInterval(pollTimer);
+  fetchLiveVotes();
+  pollTimer = setInterval(fetchLiveVotes, 2000);
+}
+
+async function fetchLiveVotes() {
+  if (!activePollKey) return;
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/live_votes?poll_key=eq.${activePollKey}&select=choice_idx`, { headers: SB_HDR });
+    const rows = await res.json();
+    const counts = [0, 0, 0, 0];
+    rows.forEach(r => { if (counts[r.choice_idx] !== undefined) counts[r.choice_idx]++; });
+    const total = rows.length;
+    document.getElementById('vote-total').textContent = `${total} صوت`;
+    const letters = ['أ','ب','ج','د'], colors = ['bg-amber-500','bg-sky-500','bg-purple-500','bg-emerald-500'];
+    document.getElementById('poll-bars').innerHTML = counts.map((c, i) => {
+      const pct = total ? Math.round((c / total) * 100) : 0;
+      return `<div><div class="flex justify-between mb-0.5"><span>${letters[i]}</span><span>${c} (${pct}%)</span></div><div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="${colors[i]} h-full transition-all" style="width:${pct}%"></div></div></div>`;
+    }).join('');
+  } catch (e) {}
 }
 
 // Whiteboard, Laser, Spotlight, Curtain, Sticky
