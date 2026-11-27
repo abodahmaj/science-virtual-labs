@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-79NTQJD241"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-79NTQJD241');
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>مقدمة في الجدول الدوري — الصف الثالث المتوسط</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="بوابة العلوم التفاعلية — أ. علي جبريل" />
+  <meta property="og:title" content="مقدمة في الجدول الدوري — الصف الثالث المتوسط" />
+  <meta property="og:description" content="بوابة العلوم التفاعلية — مختبرات افتراضية، اختبارات محاكية لنافس، مراجعات وتقارير | أ. علي جبريل" />
+  <meta property="og:image" content="https://abodahmaj.github.io/science-virtual-labs/assets/og-science.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://abodahmaj.github.io/science-virtual-labs/grade3/periodic-table-intro/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="مقدمة في الجدول الدوري — الصف الثالث المتوسط" />
+  <meta name="twitter:description" content="بوابة العلوم التفاعلية — مختبرات افتراضية، اختبارات محاكية لنافس، مراجعات وتقارير | أ. علي جبريل" />
+  <meta name="twitter:image" content="https://abodahmaj.github.io/science-virtual-labs/assets/og-science.jpg" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+        (function() {
+            if (localStorage.getItem('science_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+            color: #ffffff !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .quiz-option { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); min-height: 54px; }
+        .quiz-option:active { transform: scale(0.98); }
+        .lvl-pill {
+            display: inline-block; background: #fee2e2; color: #dc2626;
+            border: 1px solid #ef4444; font-weight: 800; font-size: 13px;
+            padding: 2px 10px; border-radius: 999px;
+        }
+    </style>
+<script defer src="https://abodahmaj.github.io/science-virtual-labs/assets/visitor-counter.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <header class="bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2.5 sticky top-0 z-50 backdrop-blur flex items-center justify-between gap-2 shadow-sm">
+        <a href="../../index.html#grade3" class="min-h-[44px] flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 transition">
+            <span>←</span><span>الرئيسية</span>
+        </a>
+        <div class="flex items-center gap-2 text-center min-w-0">
+            <span class="text-xl sm:text-2xl shrink-0">💎</span>
+            <div class="min-w-0">
+                <h1 class="text-sm sm:text-lg font-black text-slate-900 dark:text-white truncate">مقدمة في الجدول الدوري</h1>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 truncate">الصف الثالث المتوسط</p>
+            </div>
+        </div>
+        <button onclick="toggleTheme()" id="theme-toggle" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-sm font-bold flex items-center gap-1 transition">
+            <span id="theme-icon">🌙</span>
+            <span id="theme-label" class="hidden sm:inline">ليلي</span>
+        </button>
+    </header>
+
+    <!-- Strict RTL Tab Order: الملخص -> الخريطة -> المختبر -> الاختبار الذاتي -->
+    <nav class="bg-white/90 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-4 py-2 sticky top-[64px] z-40 backdrop-blur">
+        <div class="max-w-5xl mx-auto grid grid-cols-4 gap-1.5 sm:gap-2">
+            <button onclick="switchTab('summary')" id="tab-btn-summary" class="tab-btn active min-h-[50px] flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1 rounded-xl text-xs sm:text-base font-bold border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition">
+                <span>📄</span><span>الملخص</span>
+            </button>
+            <button onclick="switchTab('mindmap')" id="tab-btn-mindmap" class="tab-btn min-h-[50px] flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1 rounded-xl text-xs sm:text-base font-bold border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition">
+                <span>🗺️</span><span>الخريطة</span>
+            </button>
+            <button onclick="switchTab('lab')" id="tab-btn-lab" class="tab-btn min-h-[50px] flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1 rounded-xl text-xs sm:text-base font-bold border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition">
+                <span>🔬</span><span>المختبر</span>
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-btn-quiz" class="tab-btn min-h-[50px] flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1 rounded-xl text-xs sm:text-base font-bold border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition">
+                <span>📝</span><span>الاختبار الذاتي</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+        <!-- TAB 1: SUMMARY -->
+        <section id="tab-summary" class="space-y-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span>📄</span><span>الملخص السبوري المعتمد (8 صفحات)</span>
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">شامل لتطور الجدول الدوري، قطاعاته، الفلزات واللافلزات، ومفتاح العنصر.</p>
+                </div>
+                <a href="summary.pdf" download="periodic_table_intro_summary.pdf" class="w-full sm:w-auto min-h-[48px] px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
+                    <span>⬇️</span><span>تحميل الملخص PDF</span>
+                </a>
+            </div>
+            <div data-pdf-viewer data-pdf="summary.pdf" data-pages="8" data-accent="emerald"></div>
+        </section>
+
+        <!-- TAB 2: MINDMAP -->
+        <section id="tab-mindmap" class="hidden space-y-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">🗺️ الخريطة الذهنية التفاعلية</h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">بدّل بين شجرة المفاهيم القابلة للطي والخريطة البصرية فائقة الدقة (2400×1450).</p>
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="setMapMode('tree')" id="map-btn-tree" class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white">🌳 شجرة المفاهيم</button>
+                    <button onclick="setMapMode('img')" id="map-btn-img" class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700">🖼️ الخريطة البصرية</button>
+                </div>
+            </div>
+
+            <div id="map-tree-view" class="space-y-3">
+
+                <details open class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <summary class="cursor-pointer font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center justify-between gap-2">
+                        <span>١. تطور الجدول الدوري (مندليف وموزلي)</span><span class="lvl-pill shrink-0">[تذكر وفهم]</span>
+                    </summary>
+                    <ul class="mt-3 text-sm sm:text-base text-slate-700 dark:text-slate-300 space-y-2 list-disc pr-5 leading-relaxed">
+                        <li><b>مندليف (١٨٦٩م):</b> رتب العناصر حسب الكتلة الذرية وترك ٣ فراغات (الجاليوم، السكانديوم، الجرمانيوم).</li>
+                        <li><b>موزلي:</b> رتب العناصر حسب العدد الذري (عدد البروتونات) وهو أساس الجدول الحديث.</li>
+                    </ul>
+                </details>
+                <details class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <summary class="cursor-pointer font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center justify-between gap-2">
+                        <span>٢. التنظيم والقطاعات (٧ دورات × ١٨ مجموعة)</span><span class="lvl-pill shrink-0">[فهم وتحليل]</span>
+                    </summary>
+                    <ul class="mt-3 text-sm sm:text-base text-slate-700 dark:text-slate-300 space-y-2 list-disc pr-5 leading-relaxed">
+                        <li><b>الممثلة:</b> المجموعات (١–٢ و ١٣–١٨). | <b>الانتقالية:</b> المجموعات (٣–١٢) وجميعها فلزات.</li>
+                        <li><b>الانتقالية الداخلية:</b> اللانثانيدات (٥٧) والأكتنيدات (٨٩) أسفل الجدول.</li>
+                    </ul>
+                </details>
+                <details class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <summary class="cursor-pointer font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center justify-between gap-2">
+                        <span>٣. تصنيف العناصر ومفتاح العنصر</span><span class="lvl-pill shrink-0">[تطبيق]</span>
+                    </summary>
+                    <ul class="mt-3 text-sm sm:text-base text-slate-700 dark:text-slate-300 space-y-2 list-disc pr-5 leading-relaxed">
+                        <li><b>الفلزات:</b> لامعة وموصلة وقابلة للطرق والسحب (عدا الزئبق السائل).</li>
+                        <li><b>اللافلزات (١٧ عنصراً):</b> هشة/غازية رديئة التوصيل. | <b>أشباه الفلزات:</b> كالبورون والسيليكون.</li>
+                        <li><b>مفتاح العنصر:</b> الاسم، العدد الذري، الرمز، الكتلة الذرية، وحالة المادة (السائلان: Hg و Br).</li>
+                    </ul>
+                </details>
+
+            </div>
+
+            <div id="map-img-view" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 space-y-3 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex gap-2">
+                        <button onclick="zoomMap(1.2)" class="min-h-[44px] px-3.5 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold">+ تكبير</button>
+                        <button onclick="zoomMap(0.8)" class="min-h-[44px] px-3.5 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold">- تصغير</button>
+                        <button onclick="resetMap()" class="min-h-[44px] px-3.5 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold">↺ ضبط</button>
+                    </div>
+                    <a href="infographic.png" download="periodic_table_intro_infographic.png" class="min-h-[44px] px-4 py-2 bg-blue-600 text-white text-sm font-bold rounded-xl flex items-center">📊 الإنفوجرافيك</a>
+                    <a href="mindmap.png" download="periodic_table_intro_mindmap.png" class="min-h-[44px] px-4 py-2 bg-emerald-600 text-white text-sm font-bold rounded-xl flex items-center">⬇️ تحميل الصورة</a>
+                </div>
+                <div id="panzoom-box" class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 h-[62vh] flex items-center justify-center cursor-grab touch-none">
+                    <img id="panzoom-img" src="mindmap.png" alt="الخريطة الذهنية" class="max-w-full max-h-full select-none pointer-events-none transition-transform duration-75" draggable="false">
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: VIRTUAL LAB -->
+        <section id="tab-lab" class="hidden space-y-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">🔬 المختبر الافتراضي التفاعلي</h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">مستكشف قطاعات الجدول الدوري، معمل التوصيل الكهربائي، وتحدي تحديد موقع العنصر.</p>
+                </div>
+                <a href="lab.html" target="_blank" class="w-full sm:w-auto min-h-[48px] px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-bold rounded-xl shadow flex items-center justify-center gap-2">↗️ فتح في نافذة مستقلة</a>
+            </div>
+            <div class="bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-md">
+                <iframe src="lab.html" class="w-full h-[640px] sm:h-[760px] border-0" title="المختبر الافتراضي"></iframe>
+            </div>
+        </section>
+
+        <!-- TAB 4: SELF QUIZ -->
+        <section id="tab-quiz" class="hidden space-y-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">📝 الاختبار الذاتي التفاعلي</h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">١٢ سؤالاً متدرجة في المستويات المعرفية مع تصحيح وتفسير فوري.</p>
+                </div>
+                <div id="quiz-score" class="px-4 py-2 bg-emerald-100 dark:bg-emerald-950 rounded-xl text-sm sm:text-base font-extrabold text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">النتيجة: ٠ / ١٢</div>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-5 text-center text-sm text-slate-600 dark:text-slate-400">
+        معلم المادة: علي جبريل - مجمع الثقافة التعليمي
+    </footer>
+
+    <script>
+        function syncThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+            document.getElementById('theme-label').textContent = isDark ? 'نهاري' : 'ليلي';
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('science_theme', isDark ? 'dark' : 'light');
+            syncThemeUI();
+        }
+        syncThemeUI();
+
+        function switchTab(name) {
+            ['summary', 'mindmap', 'lab', 'quiz'].forEach(t => {
+                document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+                document.getElementById('tab-btn-' + t).classList.toggle('active', t === name);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function setMapMode(m) {
+            document.getElementById('map-tree-view').classList.toggle('hidden', m !== 'tree');
+            document.getElementById('map-img-view').classList.toggle('hidden', m !== 'img');
+            document.getElementById('map-btn-tree').className = m === 'tree'
+                ? 'flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white'
+                : 'flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700';
+            document.getElementById('map-btn-img').className = m === 'img'
+                ? 'flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white'
+                : 'flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700';
+        }
+        let scale = 1, tx = 0, ty = 0, dragging = false, sx = 0, sy = 0;
+        const box = document.getElementById('panzoom-box'), img = document.getElementById('panzoom-img');
+        function applyTransform() { img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; }
+        function zoomMap(f) { scale = Math.min(4, Math.max(0.7, scale * f)); applyTransform(); }
+        function resetMap() { scale = 1; tx = 0; ty = 0; applyTransform(); }
+        box.addEventListener('pointerdown', e => { dragging = true; sx = e.clientX - tx; sy = e.clientY - ty; });
+        window.addEventListener('pointermove', e => { if (!dragging) return; tx = e.clientX - sx; ty = e.clientY - sy; applyTransform(); });
+        window.addEventListener('pointerup', () => dragging = false);
+
+        let questionsData = [], answered = {};
+        fetch('questions.json').then(r => r.json()).then(data => {
+            questionsData = data;
+            renderQuiz();
+        });
+
+        function renderQuiz() {
+            const c = document.getElementById('quiz-container');
+            c.innerHTML = '';
+            questionsData.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="font-bold text-base sm:text-lg text-blue-900 dark:text-blue-200 leading-relaxed">${idx + 1}. ${q.question}</div>
+                        <span class="lvl-pill shrink-0">${q.tag}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="opts-${q.id}"></div>
+                    <div id="exp-${q.id}" class="hidden text-sm sm:text-base p-3.5 rounded-xl border leading-relaxed"></div>
+                `;
+                c.appendChild(card);
+                const optsEl = card.querySelector(`#opts-${q.id}`);
+                q.options.forEach((opt, oi) => {
+                    const b = document.createElement('button');
+                    b.className = 'quiz-option text-right px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100';
+                    b.textContent = opt;
+                    b.onclick = () => pickOption(q, oi, optsEl);
+                    optsEl.appendChild(b);
+                });
+            });
+        }
+
+        function pickOption(q, oi, optsEl) {
+            if (answered[q.id] !== undefined) return;
+            answered[q.id] = (oi === q.answer);
+            Array.from(optsEl.children).forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) btn.className = 'quiz-option text-right px-4 py-3 rounded-xl bg-emerald-600 border border-emerald-700 text-sm sm:text-base font-bold text-white';
+                else if (idx === oi) btn.className = 'quiz-option text-right px-4 py-3 rounded-xl bg-rose-600 border border-rose-700 text-sm sm:text-base font-bold text-white';
+            });
+            const exp = document.getElementById(`exp-${q.id}`);
+            exp.classList.remove('hidden');
+            exp.className = (oi === q.answer)
+                ? 'text-sm sm:text-base p-3.5 rounded-xl border bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 leading-relaxed'
+                : 'text-sm sm:text-base p-3.5 rounded-xl border bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-200 leading-relaxed';
+            exp.innerHTML = `<b>${oi === q.answer ? '✅ إجابة صحيحة:' : '❌ الإجابة الصحيحة موضحة أعلاه:'}</b> ${q.explanation}`;
+            const score = Object.values(answered).filter(Boolean).length;
+            document.getElementById('quiz-score').textContent = `النتيجة: ${score} / ${questionsData.length}`;
+        }
+    </script>
+    <script src="../../assets/pdf-viewer.js"></script>
+</body>
+</html>

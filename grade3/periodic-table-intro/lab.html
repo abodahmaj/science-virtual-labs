@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>المختبر الافتراضي: مقدمة في الجدول الدوري</title>
+<style>
+  :root { --bg:#0B1120; --panel:#111827; --border:#1E293B; --accent:#38BDF8; --text:#F8FAFC; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'Tahoma','Segoe UI',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
+  header { background:linear-gradient(90deg,#1E3A8A,#0369A1); padding:14px 24px; border-bottom:3px solid var(--accent); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+  header h1 { font-size:22px; font-weight:800; }
+  .badge-red { background:#FEE2E2; color:#DC2626; border:2px solid #EF4444; padding:4px 12px; border-radius:999px; font-size:14px; font-weight:800; }
+  .tabs { display:flex; flex-wrap:wrap; gap:10px; padding:12px 24px; background:#0F172A; border-bottom:1px solid var(--border); }
+  .tab-btn { min-height:54px; padding:10px 20px; border-radius:14px; border:2px solid #334155; background:#1E293B; color:#FFF; font-size:17px; font-weight:700; cursor:pointer; }
+  .tab-btn.active { background:var(--accent); color:#0B1120; border-color:#BAE6FD; }
+  main { flex:1; padding:16px 24px; display:grid; grid-template-columns:340px 1fr; gap:18px; align-items:start; }
+  .controls { background:var(--panel); border:1px solid var(--border); border-radius:18px; padding:18px; display:flex; flex-direction:column; gap:14px; }
+  .act-btn { min-height:54px; width:100%; padding:10px 14px; border-radius:12px; border:2px solid #334155; background:#1E293B; color:#FFF; font-size:16px; font-weight:700; cursor:pointer; margin-bottom:6px; }
+  .act-btn.selected { background:#0284C7; border-color:#38BDF8; }
+  .act-btn.primary { background:#16A34A; border-color:#4ADE80; }
+  .readout { background:#0F172A; border:1px solid #334155; border-radius:14px; padding:14px; font-size:16px; line-height:1.6; }
+  .canvas-wrap { background:#060A14; border:2px solid #334155; border-radius:20px; padding:12px; display:flex; flex-direction:column; gap:10px; align-items:center; }
+  canvas { width:100%; max-width:1300px; height:auto; aspect-ratio:1300/580; border-radius:12px; background:#0B1120; touch-action:none; }
+  footer { background:#0F172A; border-top:1px solid var(--border); padding:12px 24px; text-align:center; font-size:15px; color:#94A3B8; font-weight:700; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>⚛️ المختبر الافتراضي: مقدمة في الجدول الدوري</h1><div style="font-size:14px;color:#BFDBFE;">الصف الثالث المتوسط — العلوم | مستكشف القطاعات والتحدي الاستقصائي</div></div>
+  <span class="badge-red">[تطبيق وتحليل واستقصاء]</span>
+</header>
+<div class="tabs">
+  <button class="tab-btn active" onclick="setMode('explore', this)">🗺️ ١. مستكشف الجدول الدوري والقطاعات</button>
+  <button class="tab-btn" onclick="setMode('test', this)">⚡ ٢. معمل فحص التوصيل والطرق</button>
+  <button class="tab-btn" onclick="setMode('challenge', this)">🔍 ٣. تحدي تحديد موقع العنصر</button>
+</div>
+<main>
+  <section class="controls" id="ctrl"></section>
+  <section class="canvas-wrap"><canvas id="c" width="1300" height="580"></canvas></section>
+</main>
+<footer>معلم المادة: علي جبريل — مجمع الثقافة التعليمي</footer>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+['touchstart','touchmove','touchend'].forEach(e=>canvas.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));
+
+let mode = 'explore';
+let filterSector = 'all';
+let testElem = 'Cu';
+let isTesting = false;
+let chIdx = 0;
+let score = 0;
+let chMsg = 'افحص خصائص العنصر المجهول ثم حدد قطاعه في الجدول الدوري!';
+let revealed = new Set();
+
+const elems = {
+  Cu: { name:'النحاس', sym:'Cu', z:29, mass:63.55, state:'صلب', type:'فلز (انتقالي)', cond:true, mall:true, shine:'لامع' },
+  C:  { name:'الكربون', sym:'C', z:6, mass:12.01, state:'صلب', type:'لافلز (ممثل)', cond:false, mall:false, shine:'باهت/هش' },
+  B:  { name:'البورون', sym:'B', z:5, mass:10.81, state:'صلب', type:'شبه فلز (ممثل)', cond:'عند الحرارة العالية', mall:false, shine:'لمعان بسيط' },
+  Hg: { name:'الزئبق', sym:'Hg', z:80, mass:200.59, state:'سائل', type:'فلز (انتقالي)', cond:true, mall:false, shine:'سائل فضي لامع' }
+};
+
+const challenges = [
+  { z:11, sym:'Na', grp:1, per:3, cond:'موصل ممتاز للكهرباء', shine:'لامع وقابل للطرق', ans:'عناصر ممثلة (فلز)', hint:'المجموعة ١ تقع ضمن العناصر الممثلة يسار الجدول.' },
+  { z:26, sym:'Fe', grp:8, per:4, cond:'موصل ممتاز للحرارة والكهرباء', shine:'لامع وقابل للسحب', ans:'عناصر انتقالية (فلز)', hint:'المجموعات ٣–١٢ في الوسط هي العناصر الانتقالية.' },
+  { z:17, sym:'Cl', grp:17, per:3, cond:'رديء التوصيل', shine:'غاز أصفر مخضر', ans:'عناصر ممثلة (لافلز)', hint:'المجموعة ١٧ يمين الجدول تضم لافلزات ممثلة.' },
+  { z:14, sym:'Si', grp:14, per:3, cond:'شبه موصل', shine:'لمعان بسيط وهش', ans:'شبه فلز (ممثل)', hint:'يقع بين الفلزات واللافلزات ويشترك في صفاتهما.' }
+];
+
+function setMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderCtrl();
+}
+
+function renderCtrl() {
+  const p = document.getElementById('ctrl');
+  if (mode === 'explore') {
+    p.innerHTML = `
+      <div style="font-weight:700;color:#BAE6FD;">تظليل قطاعات الجدول الدوري:</div>
+      <button class="act-btn ${filterSector==='all'?'selected':''}" onclick="filterSector='all';renderCtrl();">عرض جميع القطاعات</button>
+      <button class="act-btn ${filterSector==='rep'?'selected':''}" onclick="filterSector='rep';renderCtrl();">العناصر الممثلة (١–٢، ١٣–١٨)</button>
+      <button class="act-btn ${filterSector==='trans'?'selected':''}" onclick="filterSector='trans';renderCtrl();">العناصر الانتقالية (٣–١٢)</button>
+      <button class="act-btn ${filterSector==='inner'?'selected':''}" onclick="filterSector='inner';renderCtrl();">الانتقالية الداخلية (اللانثانيدات/الأكتنيدات)</button>
+      <div class="readout"><b>القاعدة:</b><br>• ٧ دورات أفقية.<br>• ١٨ مجموعة رأسية.<br>• الترتيب حسب تزايد العدد الذري.</div>
+    `;
+  } else if (mode === 'test') {
+    const el = elems[testElem];
+    p.innerHTML = `
+      <div style="font-weight:700;color:#BAE6FD;">اختر عينة للفحص المخبري:</div>
+      <button class="act-btn ${testElem==='Cu'?'selected':''}" onclick="testElem='Cu';isTesting=false;renderCtrl();">النحاس (Cu)</button>
+      <button class="act-btn ${testElem==='C'?'selected':''}" onclick="testElem='C';isTesting=false;renderCtrl();">الكربون (C)</button>
+      <button class="act-btn ${testElem==='B'?'selected':''}" onclick="testElem='B';isTesting=false;renderCtrl();">البورون (B)</button>
+      <button class="act-btn ${testElem==='Hg'?'selected':''}" onclick="testElem='Hg';isTesting=false;renderCtrl();">الزئبق (Hg)</button>
+      <button class="act-btn primary" onclick="isTesting=true;renderCtrl();">⚡ تشغيل دائرة التوصيل والطرق</button>
+      <div class="readout"><b>مفتاح العنصر:</b> ${el.name} (${el.sym})<br>العدد الذري: ${el.z} | الكتلة: ${el.mass}<br>الحالة: ${el.state} | التصنيف: ${el.type}</div>
+    `;
+  } else {
+    p.innerHTML = `
+      <div style="font-weight:700;color:#BAE6FD;">التحدي (${chIdx+1}/${challenges.length}) | النقاط: ${score}</div>
+      <button class="act-btn ${revealed.has('pos')?'selected':''}" onclick="revealed.add('pos');renderCtrl();">📍 كشف المجموعة والدورة</button>
+      <button class="act-btn ${revealed.has('cond')?'selected':''}" onclick="revealed.add('cond');renderCtrl();">⚡ فحص التوصيل الكهربائي</button>
+      <button class="act-btn ${revealed.has('shine')?'selected':''}" onclick="revealed.add('shine');renderCtrl();">✨ فحص المظهر</button>
+      <div class="readout">${chMsg}</div>
+      <div style="font-weight:700;color:#FDE68A;">استنتج التصنيف الصحيح:</div>
+      ${['عناصر ممثلة (فلز)','عناصر انتقالية (فلز)','عناصر ممثلة (لافلز)','شبه فلز (ممثل)'].map(a=>`<button class="act-btn primary" onclick="checkCh('${a}')">${a}</button>`).join('')}
+      <button class="act-btn" onclick="chIdx=(chIdx+1)%challenges.length;revealed.clear();chMsg='افحص العنصر الجديد أولاً!';renderCtrl();">⏭ العنصر التالي</button>
+    `;
+  }
+}
+
+function checkCh(ans) {
+  if (revealed.size < 2) { chMsg = '⚠️ افحص خاصيتين على الأقل قبل الإجابة!'; renderCtrl(); return; }
+  const c = challenges[chIdx];
+  if (ans === c.ans) { score += 10; chMsg = `✅ ممتاز! (${c.sym}) هو ${c.ans}.`; }
+  else { chMsg = `❌ حاول مجدداً — تلميح: ${c.hint}`; }
+  renderCtrl();
+}
+
+function draw() {
+  ctx.clearRect(0,0,1300,580);
+  if (mode === 'explore') {
+    ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 26px Tahoma'; ctx.textAlign = 'center';
+    ctx.fillText('مخطط قطاعات الجدول الدوري الحديث (١٨ مجموعة × ٧ دورات)', 650, 45);
+    const cellW = 58, cellH = 44, startX = 128, startY = 80;
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 18; c++) {
+        if (r === 0 && c > 0 && c < 17) continue;
+        if ((r === 1 || r === 2) && c >= 2 && c <= 11) continue;
+        const isRep = (c <= 1 || c >= 12);
+        const isTrans = (c >= 2 && c <= 11);
+        let col = isRep ? '#FACC15' : '#38BDF8';
+        let alpha = 1.0;
+        if (filterSector === 'rep' && !isRep) alpha = 0.2;
+        if (filterSector === 'trans' && !isTrans) alpha = 0.2;
+        if (filterSector === 'inner') alpha = 0.2;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = col;
+        ctx.fillRect(startX + c*cellW, startY + r*cellH, cellW-4, cellH-4);
+        ctx.globalAlpha = 1;
+      }
+    }
+    // Inner transition
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 14; c++) {
+        ctx.globalAlpha = (filterSector === 'all' || filterSector === 'inner') ? 1.0 : 0.2;
+        ctx.fillStyle = r === 0 ? '#C084FC' : '#F472B6';
+        ctx.fillRect(startX + (c+2)*cellW, 425 + r*44, cellW-4, 40);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 20px Tahoma';
+    ctx.fillText('الأصفر: العناصر الممثلة  |  الأزرق: العناصر الانتقالية  |  الأسفل: اللانثانيدات والأكتنيدات', 650, 545);
+  } else if (mode === 'test') {
+    const el = elems[testElem];
+    ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 28px Tahoma'; ctx.textAlign = 'center';
+    ctx.fillText(`محطة الفحص المخبري: ${el.name} (${el.sym})`, 650, 50);
+
+    // Element Key Box
+    ctx.fillStyle = '#FEF08A'; ctx.strokeStyle = '#EAB308'; ctx.lineWidth = 4;
+    ctx.fillRect(100, 120, 260, 300); ctx.strokeRect(100, 120, 260, 300);
+    ctx.fillStyle = '#0F172A'; ctx.font = 'bold 26px Tahoma';
+    ctx.fillText(el.name, 230, 165);
+    ctx.font = 'bold 34px Tahoma'; ctx.fillText(el.z, 230, 225);
+    ctx.font = 'bold 64px Tahoma'; ctx.fillText(el.sym, 230, 310);
+    ctx.font = 'bold 24px Tahoma'; ctx.fillText(el.mass, 230, 380);
+
+    // Circuit Bulb
+    ctx.strokeStyle = '#64748B'; ctx.lineWidth = 6;
+    ctx.strokeRect(520, 150, 620, 260);
+    const lit = isTesting && (el.cond === true || el.cond === 'عند الحرارة العالية');
+    ctx.beginPath(); ctx.arc(830, 150, 48, 0, Math.PI*2);
+    ctx.fillStyle = lit ? (el.cond===true ? '#FACC15' : '#FDE047') : '#1E293B';
+    ctx.fill(); ctx.strokeStyle = '#94A3B8'; ctx.stroke();
+
+    ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 24px Tahoma';
+    ctx.fillText(isTesting ? `التوصيل: ${el.cond===true?'ممتاز (أضاء المصباح)':el.cond===false?'رديء (لم يضئ)':el.cond}` : 'اضغط تشغيل لاختبار التوصيل الكهربائي', 830, 480);
+    ctx.fillText(`المظهر والقابلية للطرق: ${el.shine} | ${el.mall?'قابل للطرق والسحب':'غير قابل للطرق'}`, 830, 525);
+  } else {
+    const c = challenges[chIdx];
+    ctx.fillStyle = '#BAE6FD'; ctx.font = 'bold 28px Tahoma'; ctx.textAlign = 'center';
+    ctx.fillText(`عينة مجهولة — العدد الذري (${c.z})`, 650, 60);
+    ctx.textAlign = 'right'; ctx.font = 'bold 24px Tahoma';
+    const items = [
+      ['pos',   `📍 الموقع: المجموعة ${c.grp}، الدورة ${c.per}`],
+      ['cond',  `⚡ التوصيل الكهربائي: ${c.cond}`],
+      ['shine', `✨ المظهر: ${c.shine}`]
+    ];
+    let y = 180;
+    for (const [k, txt] of items) {
+      ctx.fillStyle = revealed.has(k) ? '#34D399' : '#475569';
+      ctx.fillText(revealed.has(k) ? txt : '🔒 خاصية غير مفحوصة (استخدم أزرار الفحص)', 1140, y);
+      y += 80;
+    }
+  }
+  requestAnimationFrame(draw);
+}
+renderCtrl(); draw();
+</script>
+</body>
+</html>

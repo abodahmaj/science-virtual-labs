@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>المختبر الافتراضي: أنواع الصخور ودورة الصخر</title>
+<style>
+  :root {
+    --bg: #0B1120;
+    --panel: #111827;
+    --border: #1E293B;
+    --accent: #F59E0B;
+    --cyan: #38BDF8;
+    --green: #34D399;
+    --red: #F87171;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Tahoma', 'Segoe UI', sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  header {
+    background: linear-gradient(90deg, #7C2D12, #9A3412);
+    padding: 14px 24px; border-bottom: 3px solid var(--accent);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  header h1 { font-size: 22px; font-weight: 800; color: #FFFFFF; }
+  .badge-red {
+    background: #FEE2E2; color: #DC2626; border: 2px solid #EF4444;
+    padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 800;
+  }
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 24px;
+    background: #0F172A; border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    min-height: 54px; padding: 10px 20px; border-radius: 14px; border: 2px solid #334155;
+    background: #1E293B; color: var(--text); font-size: 17px; font-weight: 700;
+    cursor: pointer; transition: 0.2s;
+  }
+  .tab-btn.active { background: var(--accent); color: #0B1120; border-color: #FDE68A; }
+
+  main {
+    flex: 1; padding: 16px 24px; display: grid;
+    grid-template-columns: 340px 1fr; gap: 18px; align-items: start;
+  }
+  .controls {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .ctrl-group label { display: block; font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #FDE68A; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .act-btn {
+    min-height: 54px; flex: 1; min-width: 120px; padding: 10px 14px; border-radius: 12px;
+    border: 2px solid #334155; background: #1E293B; color: #FFFFFF;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .act-btn.selected { background: #0284C7; border-color: #38BDF8; }
+  .act-btn.primary { background: #16A34A; border-color: #4ADE80; color: #FFFFFF; }
+  .act-btn.warn { background: #D97706; border-color: #FCD34D; color: #0B1120; }
+
+  input[type="range"] { width: 100%; height: 36px; accent-color: var(--accent); }
+  .readout {
+    background: #0F172A; border: 1px solid #334155; border-radius: 14px; padding: 14px;
+    font-size: 16px; line-height: 1.6;
+  }
+  .canvas-wrap {
+    background: #060A14; border: 2px solid #334155; border-radius: 20px;
+    padding: 12px; display: flex; flex-direction: column; gap: 10px; align-items: center;
+  }
+  canvas {
+    width: 100%; max-width: 1300px; height: auto; aspect-ratio: 1300 / 580;
+    border-radius: 12px; background: #0B1120; touch-action: none;
+  }
+  .log-table {
+    width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px;
+  }
+  .log-table th, .log-table td {
+    border: 1px solid #334155; padding: 8px 10px; text-align: right;
+  }
+  .log-table th { background: #1E293B; color: #FDE68A; }
+
+  footer {
+    background: #0F172A; border-top: 1px solid var(--border); padding: 12px 24px;
+    text-align: center; font-size: 15px; color: var(--muted); font-weight: 700;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    canvas { aspect-ratio: 720 / 520; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🧪 المختبر الافتراضي العلمي: أنواع الصخور ودورة الصخر</h1>
+    <div style="font-size:14px; color:#FDE68A; margin-top:4px;">الصف الأول المتوسط — العلوم | محاكاة تفاعلية فيزيائية وجيولوجية</div>
+  </div>
+  <span class="badge-red">[تطبيق وتحليل واستقصاء]</span>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchMode('igneous', this)">🌋 ١. مختبر تبريد الصهارة واللابة</button>
+  <button class="tab-btn" onclick="switchMode('cycle', this)">🔄 ٢. محاكي دورة الصخر التفاعلي</button>
+  <button class="tab-btn" onclick="switchMode('challenge', this)">🔍 ٣. تحدي استقصاء العينات المجهولة</button>
+</div>
+
+<main>
+  <section class="controls" id="controls-panel"></section>
+  <section class="canvas-wrap">
+    <canvas id="labCanvas" width="1300" height="580"></canvas>
+    <div id="notebook-wrap" style="width:100%;"></div>
+  </section>
+</main>
+
+<footer>معلم المادة: علي جبريل — مجمع الثقافة التعليمي</footer>
+
+<script>
+const canvas = document.getElementById('labCanvas');
+const ctx = canvas.getContext('2d');
+let mode = 'igneous';
+let animId = null;
+
+// Prevent page scroll when touching canvas on iPad
+['touchstart', 'touchmove', 'touchend'].forEach(ev => {
+  canvas.addEventListener(ev, e => e.preventDefault(), { passive: false });
+});
+
+// --- MODE 1: IGNEOUS COOLING SIMULATION ---
+let coolingType = 'surface'; // 'surface' or 'intrusive'
+let silicaPct = 70;          // 45% (basaltic/dark) .. 75% (granitic/light)
+let coolingProgress = 0;     // 0 .. 100
+let isRunning = false;
+let particles = [];
+
+function initParticles() {
+  particles = [];
+  const count = coolingType === 'intrusive' ? 42 : 130;
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: 160 + Math.random() * 980,
+      y: 120 + Math.random() * 340,
+      vx: (Math.random() - 0.5) * 4,
+      vy: (Math.random() - 0.5) * 4,
+      size: coolingType === 'intrusive' ? 24 + Math.random() * 18 : 5 + Math.random() * 6,
+      angle: Math.random() * Math.PI
+    });
+  }
+}
+
+// --- MODE 2: ROCK CYCLE ---
+let currentStage = 'صهارة / لابة';
+const stages = {
+  'صهارة / لابة': { x: 650, y: 490, color: '#EF4444', desc: 'مادة صخرية منصهرة شديدة الحرارة.' },
+  'صخر ناري':     { x: 230, y: 310, color: '#F97316', desc: 'نتج عن تبريد وتصلب الصهارة أو اللابة.' },
+  'رسوبيات':      { x: 350, y: 110, color: '#FACC15', desc: 'فتات صخري ناتج عن التجوية والتعرية.' },
+  'صخر رسوبي':    { x: 950, y: 110, color: '#EAB308', desc: 'تكون من تراص وتلاحم الرسوبيات في طبقات.' },
+  'صخر متحول':    { x: 1070, y: 310, color: '#38BDF8', desc: 'تكون بالضغط الكبير والحرارة المرتفعة دون انصهار.' }
+};
+const transitions = [
+  { from: 'صهارة / لابة', to: 'صخر ناري', proc: 'تبريد وتصلب' },
+  { from: 'صخر ناري', to: 'رسوبيات', proc: 'تجوية وتعرية' },
+  { from: 'رسوبيات', to: 'صخر رسوبي', proc: 'تراص وتلاحم' },
+  { from: 'صخر رسوبي', to: 'صخر متحول', proc: 'ضغط وحرارة (دون انصهار)' },
+  { from: 'صخر متحول', to: 'صهارة / لابة', proc: 'انصهار' },
+  { from: 'صخر ناري', to: 'صخر متحول', proc: 'ضغط وحرارة (دون انصهار)' },
+  { from: 'صخر متحول', to: 'رسوبيات', proc: 'تجوية وتعرية' }
+];
+let cycleLog = [];
+
+// --- MODE 3: INQUIRY CHALLENGE ---
+const samples = [
+  { id: 'A', crystals: 'بلورات كبيرة مرئية', layers: 'لا توجد طبقات', foliated: 'غير متورق', silica: 'عالية (فاتح)', answer: 'جرانيت (ناري جوفي)', hint: 'لاحظ كبر حجم البلورات وعدم وجود طبقات أو تورّق.' },
+  { id: 'B', crystals: 'بلورات دقيقة غير مرئية', layers: 'لا توجد طبقات', foliated: 'غير متورق', silica: 'قليلة (غامق)', answer: 'بازلت (ناري سطحي)', hint: 'لونه غامق وبلوراته دقيقة جداً بسبب التبريد السريع.' },
+  { id: 'C', crystals: 'حبيبات رمل متلاحمة', layers: 'طبقات + أثر أحفورة', foliated: 'غير متورق', silica: 'متوسطة', answer: 'حجر رملي (رسوبي فتاتي)', hint: 'وجود الطبقات والأحافير يميز الصخور الرسوبية.' },
+  { id: 'D', crystals: 'معادن مصطفة بأشرطة', layers: 'بنية ورقية واضحة', foliated: 'متورّق', silica: 'مختلطة', answer: 'أردواز / نايس (متحول متورق)', hint: 'اصطفاف المعادن على هيئة أوراق/أشرطة يدل على الضغط والحرارة.' }
+];
+let sampleIdx = 0;
+let testedProps = new Set();
+let challengeScore = 0;
+let challengeMsg = 'اختر أداة الفحص لاكتشاف خصائص العينة المجهولة قبل تصنيفها!';
+
+function switchMode(newMode, btn) {
+  mode = newMode;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderControls();
+  if (mode === 'igneous') initParticles();
+}
+
+function renderControls() {
+  const panel = document.getElementById('controls-panel');
+  const nb = document.getElementById('notebook-wrap');
+  if (mode === 'igneous') {
+    nb.innerHTML = '';
+    panel.innerHTML = `
+      <div class="ctrl-group">
+        <label>١. موقع التبريد:</label>
+        <div class="btn-row">
+          <button class="act-btn ${coolingType==='surface'?'selected':''}" onclick="coolingType='surface'; coolingProgress=0; isRunning=false; initParticles(); renderControls();">سطح الأرض (لابة)</button>
+          <button class="act-btn ${coolingType==='intrusive'?'selected':''}" onclick="coolingType='intrusive'; coolingProgress=0; isRunning=false; initParticles(); renderControls();">باطن الأرض (صهارة)</button>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <label>٢. نسبة السليكا: <span id="silVal">${silicaPct}%</span></label>
+        <input type="range" min="45" max="75" value="${silicaPct}" oninput="silicaPct=Number(this.value); document.getElementById('silVal').textContent=silicaPct+'%';">
+        <div style="font-size:13px; color:#94A3B8; margin-top:4px;">قليلة (غامق/بازلتي) ◄───► عالية (فاتح/جرانيتي)</div>
+      </div>
+      <div class="btn-row">
+        <button class="act-btn primary" onclick="isRunning=true;">▶ تشغيل التبريد</button>
+        <button class="act-btn warn" onclick="isRunning=false; coolingProgress=0; initParticles();">↺ إعادة</button>
+      </div>
+      <div class="readout" id="ig-readout">
+        <b>القراءة اللحظية:</b><br>
+        سرعة التبريد: ${coolingType==='surface'?'سريعة جداً':'بطيئة (ملايين السنين)'}<br>
+        توقّع حجم البلورات ثم اضغط تشغيل!
+      </div>
+    `;
+  } else if (mode === 'cycle') {
+    const avail = transitions.filter(t => t.from === currentStage);
+    panel.innerHTML = `
+      <div class="ctrl-group">
+        <label>الحالة الحالية في الدورة:</label>
+        <div class="readout" style="border-color:#F59E0B;">
+          <b style="color:#FDE68A; font-size:19px;">${currentStage}</b><br>
+          ${stages[currentStage].desc}
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <label>اختر العملية الجيولوجية التالية:</label>
+        <div class="btn-row" style="flex-direction:column;">
+          ${avail.map(t => `<button class="act-btn primary" onclick="applyTransition('${t.to}', '${t.proc}')">⚡ ${t.proc} ──▶ ${t.to}</button>`).join('')}
+        </div>
+      </div>
+      <button class="act-btn warn" onclick="currentStage='صهارة / لابة'; cycleLog=[]; renderControls();">↺ بدء رحلة صخر جديدة</button>
+    `;
+    nb.innerHTML = `
+      <table class="log-table">
+        <thead><tr><th>الخطوة</th><th>من</th><th>العملية الجيولوجية</th><th>إلى</th></tr></thead>
+        <tbody>${cycleLog.map((r,i)=>`<tr><td>${i+1}</td><td>${r.from}</td><td style="color:#34D399;font-weight:700;">${r.proc}</td><td>${r.to}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:#94A3B8;">اختر عملية جيولوجية لتسجيلها في دفتر الرصد</td></tr>'}</tbody>
+      </table>
+    `;
+  } else {
+    const s = samples[sampleIdx];
+    nb.innerHTML = '';
+    panel.innerHTML = `
+      <div class="ctrl-group">
+        <label>العينة المجهولة (${sampleIdx + 1} من ${samples.length}) | النقاط: ${challengeScore}</label>
+        <div class="btn-row">
+          <button class="act-btn ${testedProps.has('crystals')?'selected':''}" onclick="testedProps.add('crystals'); renderControls();">🔬 فحص البلورات</button>
+          <button class="act-btn ${testedProps.has('layers')?'selected':''}" onclick="testedProps.add('layers'); renderControls();">📏 فحص الطبقات والأحافير</button>
+          <button class="act-btn ${testedProps.has('foliated')?'selected':''}" onclick="testedProps.add('foliated'); renderControls();">📑 فحص التورّق</button>
+          <button class="act-btn ${testedProps.has('silica')?'selected':''}" onclick="testedProps.add('silica'); renderControls();">🎨 فحص اللون والسليكا</button>
+        </div>
+      </div>
+      <div class="readout">${challengeMsg}</div>
+      <div class="ctrl-group">
+        <label>استنتج نوع الصخر (بعد الفحص):</label>
+        <div class="btn-row" style="flex-direction:column;">
+          ${samples.map(opt => `<button class="act-btn primary" onclick="checkSample('${opt.answer}')">${opt.answer}</button>`).join('')}
+        </div>
+      </div>
+      <button class="act-btn warn" onclick="sampleIdx=(sampleIdx+1)%samples.length; testedProps.clear(); challengeMsg='افحص العينة الجديدة أولاً!'; renderControls();">⏭ العينة التالية</button>
+    `;
+  }
+}
+
+function applyTransition(to, proc) {
+  cycleLog.push({ from: currentStage, proc, to });
+  currentStage = to;
+  renderControls();
+}
+
+function checkSample(chosen) {
+  const s = samples[sampleIdx];
+  if (testedProps.size < 2) {
+    challengeMsg = '⚠️ افحص خاصيتين على الأقل قبل إصدار الحكم العلمي!';
+    renderControls();
+    return;
+  }
+  if (chosen === s.answer) {
+    challengeScore += 10;
+    challengeMsg = `✅ أحسنت! استنتاج صحيح: ${s.answer}.`;
+  } else {
+    challengeMsg = `❌ ليست دقيقة؛ تلميح: ${s.hint}`;
+  }
+  renderControls();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (mode === 'igneous') {
+    const isLight = silicaPct >= 60;
+    const rockHex = isLight ? '#E2E8F0' : '#334155';
+    const crystalHex = isLight ? '#F8FAFC' : '#64748B';
+
+    // Background chamber
+    ctx.fillStyle = coolingType === 'surface' ? '#0F172A' : '#1E1B18';
+    ctx.fillRect(0, 0, 1300, 580);
+
+    // Label
+    ctx.fillStyle = '#FDE68A';
+    ctx.font = 'bold 26px Tahoma';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      coolingType === 'surface'
+        ? `تبريد سريع للابة على السطح (${Math.round(coolingProgress)}%)`
+        : `تبريد بطيء للصهارة تحت السطح (${Math.round(coolingProgress)}%)`,
+      650, 48
+    );
+
+    if (isRunning && coolingProgress < 100) {
+      coolingProgress += (coolingType === 'surface' ? 1.4 : 0.35);
+      if (coolingProgress >= 100) coolingProgress = 100;
+      const ro = document.getElementById('ig-readout');
+      if (ro && coolingProgress >= 100) {
+        const name = coolingType === 'surface'
+          ? (isLight ? 'ريولايت (فاتح - سطحي)' : 'بازلت (غامق - سطحي)')
+          : (isLight ? 'جرانيت (فاتح - جوفي)' : 'جابرو (غامق - جوفي)');
+        ro.innerHTML = `✅ <b>النتيجة:</b> ${name}<br>حجم البلورات: ${coolingType==='surface'?'صغيرة / غير مرئية':'كبيرة واضحة للعين'}`;
+      }
+    }
+
+    // Rock body
+    ctx.fillStyle = rockHex;
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(140, 90, 1020, 400, 24);
+    ctx.fill();
+    ctx.stroke();
+
+    const speedFactor = Math.max(0, 1 - coolingProgress / 100);
+    for (const p of particles) {
+      p.x += p.vx * speedFactor;
+      p.y += p.vy * speedFactor;
+      if (p.x < 170 || p.x > 1130) p.vx *= -1;
+      if (p.y < 120 || p.y > 460) p.vy *= -1;
+
+      const curSize = p.size * (0.3 + 0.7 * (coolingProgress / 100));
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.fillStyle = crystalHex;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-curSize/2, -curSize/2, curSize, curSize);
+      ctx.strokeRect(-curSize/2, -curSize/2, curSize, curSize);
+      ctx.restore();
+    }
+  } else if (mode === 'cycle') {
+    ctx.fillStyle = '#0B1120';
+    ctx.fillRect(0, 0, 1300, 580);
+
+    // Draw edges
+    for (const t of transitions) {
+      const a = stages[t.from], b = stages[t.to];
+      ctx.strokeStyle = (t.from === currentStage) ? '#34D399' : '#334155';
+      ctx.lineWidth = (t.from === currentStage) ? 5 : 2.5;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+
+    // Draw nodes
+    for (const [name, st] of Object.entries(stages)) {
+      const active = (name === currentStage);
+      ctx.fillStyle = active ? st.color : '#1E293B';
+      ctx.strokeStyle = active ? '#FFFFFF' : st.color;
+      ctx.lineWidth = active ? 5 : 3;
+      ctx.beginPath(); ctx.roundRect(st.x - 115, st.y - 38, 230, 76, 18);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = active ? '#0B1120' : '#F8FAFC';
+      ctx.font = 'bold 22px Tahoma';
+      ctx.textAlign = 'center';
+      ctx.fillText(name, st.x, st.y + 8);
+    }
+  } else {
+    const s = samples[sampleIdx];
+    ctx.fillStyle = '#0B1120';
+    ctx.fillRect(0, 0, 1300, 580);
+
+    ctx.fillStyle = '#FDE68A';
+    ctx.font = 'bold 28px Tahoma';
+    ctx.textAlign = 'center';
+    ctx.fillText(`منضدة الفحص الاستقصائي — العينة (${s.id})`, 650, 55);
+
+    // Draw specimen
+    ctx.fillStyle = testedProps.has('silica') && s.silica.includes('قليلة') ? '#334155' : '#94A3B8';
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(450, 100, 400, 240, 30); ctx.fill(); ctx.stroke();
+
+    if (testedProps.has('layers') && s.layers.includes('طبقات')) {
+      ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 4;
+      for (let y = 140; y <= 300; y += 40) {
+        ctx.beginPath(); ctx.moveTo(470, y); ctx.lineTo(830, y); ctx.stroke();
+      }
+    }
+    if (testedProps.has('foliated') && s.foliated === 'متورّق') {
+      ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 5;
+      for (let y = 130; y <= 310; y += 22) {
+        ctx.beginPath(); ctx.moveTo(470, y); ctx.lineTo(830, y); ctx.stroke();
+      }
+    }
+
+    // Show discovered properties
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 22px Tahoma';
+    let py = 400;
+    const rows = [
+      ['crystals', `🔬 البلورات: ${s.crystals}`],
+      ['layers',   `📏 الطبقات والأحافير: ${s.layers}`],
+      ['foliated', `📑 التورّق: ${s.foliated}`],
+      ['silica',   `🎨 السليكا واللون: ${s.silica}`]
+    ];
+    for (const [k, txt] of rows) {
+      ctx.fillStyle = testedProps.has(k) ? '#34D399' : '#475569';
+      ctx.fillText(testedProps.has(k) ? txt : '🔒 خاصية غير مفحوصة بعد (اضغط زر الفحص)', 1160, py);
+      py += 40;
+    }
+  }
+
+  animId = requestAnimationFrame(draw);
+}
+
+initParticles();
+renderControls();
+draw();
+</script>
+</body>
+</html>
