@@ -8,28 +8,32 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
   body { font-family: 'Cairo', sans-serif; background: #070B14; color: #F8FAFC; overflow: hidden; user-select: none; }
-  .tool-btn { min-height: 44px; padding: 6px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #334155; background: #1E293B; color: #E2E8F0; cursor: pointer; }
+  .tool-btn { min-height: 40px; padding: 5px 11px; border-radius: 10px; font-weight: 800; font-size: 13px; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; border: 1px solid #334155; background: #1E293B; color: #E2E8F0; cursor: pointer; white-space: nowrap; }
   .tool-btn:hover { background: #334155; }
-  .tool-btn.active { background: #2563EB; border-color: #60A5FA; color: #FFF; box-shadow: 0 0 14px rgba(37,99,235,0.45); }
+  .tool-btn.active { background: #2563EB; border-color: #60A5FA; color: #FFF; box-shadow: 0 0 12px rgba(37,99,235,0.45); }
   .tool-btn.draw-active { background: #DC2626; border-color: #F87171; color: #FFF; }
   .tool-btn.laser-active { background: #E11D48; border-color: #FDA4AF; color: #FFF; }
+  .tool-btn.spot-active { background: #D97706; border-color: #FCD34D; color: #FFF; }
   #whiteboard { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
   #whiteboard.drawing { pointer-events: auto; cursor: crosshair; }
-  #laser-dot { position: fixed; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #FFF 0%, #EF4444 45%, rgba(239,68,68,0) 75%); box-shadow: 0 0 18px 6px rgba(239,68,68,0.85); pointer-events: none; z-index: 60; transform: translate(-50%, -50%); display: none; }
-  .stage-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
-  .stage-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+  #laser-dot { position: fixed; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, #FFF 0%, #EF4444 45%, rgba(239,68,68,0) 75%); box-shadow: 0 0 20px 7px rgba(239,68,68,0.85); pointer-events: none; z-index: 60; transform: translate(-50%, -50%); display: none; }
+  #spotlight-overlay { position: absolute; inset: 0; z-index: 25; pointer-events: none; display: none; }
+  #curtain-shade { position: absolute; left: 0; right: 0; top: 0; height: 55%; background: linear-gradient(180deg, #020617 0%, #0F172A 95%); border-bottom: 5px solid #F59E0B; z-index: 28; display: none; cursor: ns-resize; box-shadow: 0 12px 30px rgba(0,0,0,0.7); }
+  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 70; }
+  .zoomable { transition: transform 0.08s ease-out; transform-origin: center center; cursor: grab; }
+  .zoomable:active { cursor: grabbing; }
 </style>
 </head>
 <body class="h-screen w-screen flex flex-col">
 
 <div id="laser-dot"></div>
+<canvas id="confetti-canvas"></canvas>
 
 <!-- Top Bar -->
-<header class="h-14 bg-slate-900/95 border-b border-slate-800 px-4 flex items-center justify-between gap-3 shrink-0 z-40">
-  <div class="flex items-center gap-3">
-    <a href="../index.html" class="tool-btn text-xs" title="البوابة الرئيسية">🏠 الرئيسية</a>
-    <span class="text-lg font-black text-amber-400 hidden sm:inline">🎬 استوديو المعلم الحيّ</span>
-    <select id="lesson-select" onchange="loadLesson(this.value)" class="bg-slate-800 border border-slate-700 text-white text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500">
+<header class="h-14 bg-slate-900/95 border-b border-slate-800 px-3 flex items-center justify-between gap-2 shrink-0 z-40 overflow-x-auto">
+  <div class="flex items-center gap-2">
+    <a href="../index.html" class="tool-btn text-xs">🏠</a>
+    <select id="lesson-select" onchange="loadLesson(this.value)" class="bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-bold rounded-xl px-2.5 py-2 focus:outline-none">
       <option value="rocks">🪨 أول متوسط — أنواع الصخور</option>
       <option value="periodic">⚛️ ثالث متوسط — مقدمة في الجدول الدوري</option>
       <option value="minerals">💎 أول متوسط — المعادن: جواهر الأرض</option>
@@ -37,48 +41,74 @@
       <option value="atoms">⚛️ ثالث متوسط — نماذج الذرة</option>
       <option value="nucleus">☢️ ثالث متوسط — النواة</option>
     </select>
+
+    <!-- Zoom Controls -->
+    <div class="flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-xl px-1.5 py-1">
+      <button onclick="zoomStage(-0.2)" class="px-2 py-0.5 text-sm font-black bg-slate-700 hover:bg-slate-600 rounded" title="تصغير (-)">－</button>
+      <span id="zoom-lbl" class="text-xs font-extrabold text-sky-300 w-11 text-center">100%</span>
+      <button onclick="zoomStage(0.2)" class="px-2 py-0.5 text-sm font-black bg-slate-700 hover:bg-slate-600 rounded" title="تكبير (+)">＋</button>
+      <button onclick="resetZoom()" class="px-1.5 py-0.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 rounded" title="إعادة ضبط">↺</button>
+    </div>
   </div>
 
-  <div class="flex items-center gap-2">
-    <!-- Timer Pill -->
-    <div id="timer-widget" class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1">
-      <span class="text-sm">⏱️</span>
-      <span id="timer-display" class="font-black text-base text-emerald-400 w-14 text-center" style="direction:ltr;">03:00</span>
+  <!-- Live Team Scoreboard -->
+  <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2 py-1">
+    <button onclick="addScore(0)" class="px-2 py-0.5 rounded-lg bg-amber-900/60 hover:bg-amber-800 text-amber-200 text-xs font-extrabold">🦅 <span id="sc-0">0</span></button>
+    <button onclick="addScore(1)" class="px-2 py-0.5 rounded-lg bg-sky-900/60 hover:bg-sky-800 text-sky-200 text-xs font-extrabold">⭐ <span id="sc-1">0</span></button>
+    <button onclick="addScore(2)" class="px-2 py-0.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 text-xs font-extrabold">🛡️ <span id="sc-2">0</span></button>
+    <button onclick="celebrate()" class="px-2 py-0.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold" title="تشجيع واحتفال">🎉</button>
+  </div>
+
+  <div class="flex items-center gap-1.5">
+    <!-- Timer -->
+    <div class="flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-xl px-2 py-1">
+      <span id="timer-display" class="font-black text-sm text-emerald-400 w-12 text-center" style="direction:ltr;">03:00</span>
       <button onclick="setTimer(60)" class="px-1.5 py-0.5 text-xs bg-slate-700 hover:bg-slate-600 rounded font-bold">١د</button>
       <button onclick="setTimer(180)" class="px-1.5 py-0.5 text-xs bg-slate-700 hover:bg-slate-600 rounded font-bold">٣د</button>
-      <button onclick="setTimer(300)" class="px-1.5 py-0.5 text-xs bg-slate-700 hover:bg-slate-600 rounded font-bold">٥د</button>
       <button onclick="toggleTimer()" id="timer-btn" class="px-2 py-0.5 text-xs bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold">بدء</button>
     </div>
-
-    <button onclick="openPickerModal()" class="tool-btn bg-purple-700/80 hover:bg-purple-600 border-purple-500 text-white">🎡 اختيار طالب</button>
-    <button onclick="toggleFullscreen()" class="tool-btn hidden md:inline-flex" title="ملء الشاشة للبث">⛶ ملء الشاشة</button>
+    <button onclick="openPickerModal()" class="tool-btn bg-purple-700 hover:bg-purple-600 border-purple-500 text-white">🎡 طالب</button>
+    <button onclick="toggleFullscreen()" class="tool-btn hidden md:inline-flex">⛶</button>
   </div>
 </header>
 
 <!-- Main Stage -->
-<main class="flex-1 relative bg-slate-950 overflow-hidden flex items-center justify-center">
+<main id="stage-area" class="flex-1 relative bg-slate-950 overflow-hidden flex items-center justify-center">
   <canvas id="whiteboard"></canvas>
+  <div id="spotlight-overlay"></div>
+  <div id="curtain-shade" class="flex items-end justify-center pb-2">
+    <span class="text-xs font-extrabold text-amber-300 bg-slate-900/90 px-4 py-1 rounded-full border border-amber-500">↕️ اسحب الحافة للأعلى أو الأسفل لكشف المحتوى تدريجياً</span>
+  </div>
+
+  <!-- Floating Live Sticky Note -->
+  <div id="sticky-note" class="hidden absolute top-5 left-5 z-35 w-80 bg-amber-200 text-slate-900 rounded-2xl shadow-2xl border-2 border-amber-400 p-3">
+    <div class="flex items-center justify-between mb-1.5">
+      <span class="font-black text-sm">📌 ملاحظة سريعة للطلاب</span>
+      <button onclick="toggleSticky()" class="font-black text-slate-700 hover:text-black">✕</button>
+    </div>
+    <textarea rows="3" placeholder="اكتب فكرة مفتاحية أو مسألة هنا..." class="w-full bg-amber-100 rounded-xl p-2 text-base font-bold text-slate-900 focus:outline-none resize-none"></textarea>
+  </div>
 
   <!-- 1. Infographic View -->
-  <div id="view-infographic" class="w-full h-full overflow-auto stage-scroll p-4 flex justify-center items-start">
-    <img id="img-infographic" src="" alt="الإنفوجرافيك" class="max-w-3xl w-full h-auto rounded-2xl shadow-2xl border border-slate-800" />
+  <div id="view-infographic" class="w-full h-full overflow-auto p-4 flex justify-center items-start">
+    <img id="img-infographic" src="" alt="الإنفوجرافيك" class="zoomable max-w-3xl w-full h-auto rounded-2xl shadow-2xl border border-slate-800" draggable="false" />
   </div>
 
   <!-- 2. Summary Pages View -->
   <div id="view-summary" class="hidden w-full h-full flex flex-col items-center justify-center p-3 gap-2">
-    <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 px-4 py-1.5 rounded-xl z-20">
+    <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 px-4 py-1 rounded-xl z-20">
       <button onclick="changeSumPage(-1)" class="tool-btn">◀ السابق</button>
       <span id="sum-page-lbl" class="font-extrabold text-sm text-amber-300">صفحة 1 من 8</span>
       <button onclick="changeSumPage(1)" class="tool-btn">التالي ▶</button>
     </div>
-    <div class="flex-1 w-full overflow-auto stage-scroll flex justify-center items-start">
-      <img id="img-summary" src="" alt="صفحة الملخص" class="max-h-full w-auto rounded-xl shadow-2xl bg-white" />
+    <div class="flex-1 w-full overflow-auto flex justify-center items-center">
+      <img id="img-summary" src="" alt="صفحة الملخص" class="zoomable max-h-full w-auto rounded-xl shadow-2xl bg-white" draggable="false" />
     </div>
   </div>
 
   <!-- 3. Mindmap View -->
-  <div id="view-mindmap" class="hidden w-full h-full p-4 flex items-center justify-center">
-    <img id="img-mindmap" src="" alt="الخريطة الذهنية" class="max-w-full max-h-full rounded-2xl shadow-2xl border border-slate-800" />
+  <div id="view-mindmap" class="hidden w-full h-full overflow-hidden p-4 flex items-center justify-center">
+    <img id="img-mindmap" src="" alt="الخريطة الذهنية" class="zoomable max-w-full max-h-full rounded-2xl shadow-2xl border border-slate-800" draggable="false" />
   </div>
 
   <!-- 4. Virtual Lab View -->
@@ -88,7 +118,7 @@
 
   <!-- 5. Challenge Quiz Cards View -->
   <div id="view-quiz" class="hidden w-full h-full p-6 flex items-center justify-center">
-    <div class="max-w-4xl w-full bg-slate-900 border-2 border-slate-700 rounded-3xl p-8 shadow-2xl space-y-6">
+    <div class="max-w-4xl w-full bg-slate-900 border-2 border-slate-700 rounded-3xl p-8 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
         <span id="q-counter" class="px-4 py-1.5 rounded-full bg-blue-950 text-blue-300 border border-blue-700 font-extrabold text-sm">سؤال ١ من ١٢</span>
         <span id="q-tag" class="px-4 py-1.5 rounded-full bg-red-950 text-red-300 border border-red-700 font-extrabold text-sm">[فهم]</span>
@@ -98,8 +128,8 @@
       <div id="q-answer-box" class="hidden p-5 rounded-2xl bg-emerald-950/70 border-2 border-emerald-500 text-emerald-200 text-lg font-bold leading-relaxed"></div>
       <div class="flex items-center justify-between pt-2 border-t border-slate-800">
         <div class="flex gap-2">
-          <button onclick="navQuestion(-1)" class="tool-btn">◀ السؤال السابق</button>
-          <button onclick="navQuestion(1)" class="tool-btn">السؤال التالي ▶</button>
+          <button onclick="navQuestion(-1)" class="tool-btn">◀ السابق</button>
+          <button onclick="navQuestion(1)" class="tool-btn">التالي ▶</button>
         </div>
         <button onclick="revealAnswer()" class="tool-btn bg-emerald-600 hover:bg-emerald-500 border-emerald-400 text-white text-base px-6">💡 اكشف الإجابة والتعليل</button>
       </div>
@@ -108,26 +138,29 @@
 </main>
 
 <!-- Bottom Dock -->
-<footer class="h-16 bg-slate-900/95 border-t border-slate-800 px-4 flex items-center justify-between gap-2 shrink-0 z-40 overflow-x-auto">
-  <div class="flex items-center gap-2">
+<footer class="h-15 bg-slate-900/95 border-t border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-40 overflow-x-auto">
+  <div class="flex items-center gap-1.5">
     <button onclick="setStage('infographic')" id="btn-infographic" class="tool-btn active">📊 الإنفوجرافيك</button>
     <button onclick="setStage('summary')" id="btn-summary" class="tool-btn">📄 الملخص</button>
     <button onclick="setStage('mindmap')" id="btn-mindmap" class="tool-btn">🗺️ الخريطة</button>
-    <button onclick="setStage('lab')" id="btn-lab" class="tool-btn">🔬 المختبر الحيّ</button>
-    <button onclick="setStage('quiz')" id="btn-quiz" class="tool-btn">⚡ تحدي الأسئلة</button>
+    <button onclick="setStage('lab')" id="btn-lab" class="tool-btn">🔬 المختبر</button>
+    <button onclick="setStage('quiz')" id="btn-quiz" class="tool-btn">⚡ التحدي</button>
   </div>
 
-  <!-- Whiteboard & Laser Controls -->
-  <div class="flex items-center gap-2">
-    <button onclick="toggleLaser()" id="btn-laser" class="tool-btn">🔴 ليزر</button>
-    <button onclick="toggleDraw()" id="btn-draw" class="tool-btn">🖍️ قلم السبورة</button>
-    <div id="pen-colors" class="hidden items-center gap-1.5 bg-slate-800 px-2 py-1 rounded-xl border border-slate-700">
-      <button onclick="setPenColor('#FACC15')" class="w-6 h-6 rounded-full bg-yellow-400 border-2 border-white"></button>
-      <button onclick="setPenColor('#38BDF8')" class="w-6 h-6 rounded-full bg-sky-400 border-2 border-white"></button>
-      <button onclick="setPenColor('#4ADE80')" class="w-6 h-6 rounded-full bg-green-400 border-2 border-white"></button>
-      <button onclick="setPenColor('#F87171')" class="w-6 h-6 rounded-full bg-red-400 border-2 border-white"></button>
+  <!-- Creative Teaching Tools -->
+  <div class="flex items-center gap-1.5">
+    <button onclick="toggleSpotlight()" id="btn-spot" class="tool-btn" title="كشاف التركيز (S)">🔦 كشاف</button>
+    <button onclick="toggleCurtain()" id="btn-curtain" class="tool-btn" title="ستارة الإخفاء (C)">🎭 ستارة</button>
+    <button onclick="toggleSticky()" class="tool-btn" title="ملاحظة سريعة">📌 ملاحظة</button>
+    <button onclick="toggleLaser()" id="btn-laser" class="tool-btn" title="مؤشر الليزر (L)">🔴 ليزر</button>
+    <button onclick="toggleDraw()" id="btn-draw" class="tool-btn" title="قلم السبورة (D)">🖍️ قلم</button>
+    <div id="pen-colors" class="hidden items-center gap-1 bg-slate-800 px-2 py-1 rounded-xl border border-slate-700">
+      <button onclick="setPenColor('#FACC15')" class="w-5 h-5 rounded-full bg-yellow-400 border border-white"></button>
+      <button onclick="setPenColor('#38BDF8')" class="w-5 h-5 rounded-full bg-sky-400 border border-white"></button>
+      <button onclick="setPenColor('#4ADE80')" class="w-5 h-5 rounded-full bg-green-400 border border-white"></button>
+      <button onclick="setPenColor('#F87171')" class="w-5 h-5 rounded-full bg-red-400 border border-white"></button>
     </div>
-    <button onclick="clearBoard()" class="tool-btn text-rose-300 border-rose-800 hover:bg-rose-950">🧹 مسح</button>
+    <button onclick="clearBoard()" class="tool-btn text-rose-300 border-rose-800">🧹</button>
   </div>
 </footer>
 
@@ -144,7 +177,7 @@
     <div id="picker-remaining" class="text-sm text-slate-400 font-bold"></div>
     <div class="flex gap-3 justify-center">
       <button onclick="spinStudent()" class="tool-btn bg-purple-600 hover:bg-purple-500 border-purple-400 text-white text-lg px-8 py-3">🎲 سحب اسم</button>
-      <button onclick="resetPool()" class="tool-btn">↺ إعادة القائمة</button>
+      <button onclick="resetPool()" class="tool-btn">↺ إعادة</button>
     </div>
   </div>
 </div>
@@ -159,27 +192,49 @@ const LESSONS = {
   nucleus:  { grade:'g3', path:'../grade3/nucleus', pages:8, hasInfo:false }
 };
 
-let curLesson = LESSONS.rocks;
-let curPage = 1, curStage = 'infographic';
-let questions = [], qIdx = 0;
-let studentsData = { g1: [], g3: [] };
-let pool = [];
+let curLesson = LESSONS.rocks, curPage = 1, curStage = 'infographic';
+let questions = [], qIdx = 0, studentsData = { g1:[], g3:[] }, pool = [];
 
-fetch('students.json').then(r => r.json()).then(d => {
-  studentsData = d;
-  resetPool();
+// Zoom & Pan Engine
+let zoom = 1.0, panX = 0, panY = 0, panning = false, pStartX = 0, pStartY = 0;
+function applyZoom() {
+  document.querySelectorAll('.zoomable').forEach(el => {
+    el.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+  });
+  document.getElementById('zoom-lbl').textContent = Math.round(zoom * 100) + '%';
+}
+function zoomStage(delta) { zoom = Math.min(3.5, Math.max(0.5, +(zoom + delta).toFixed(2))); applyZoom(); }
+function resetZoom() { zoom = 1.0; panX = 0; panY = 0; applyZoom(); }
+
+document.getElementById('stage-area').addEventListener('wheel', e => {
+  if (curStage === 'lab' || curStage === 'quiz') return;
+  if (e.ctrlKey || curStage === 'mindmap' || curStage === 'summary') {
+    e.preventDefault();
+    zoomStage(e.deltaY < 0 ? 0.15 : -0.15);
+  }
+}, { passive: false });
+
+document.querySelectorAll('.zoomable').forEach(el => {
+  el.addEventListener('pointerdown', e => {
+    if (drawMode) return;
+    panning = true; pStartX = e.clientX - panX; pStartY = e.clientY - panY;
+  });
 });
+window.addEventListener('pointermove', e => {
+  if (!panning) return;
+  panX = e.clientX - pStartX; panY = e.clientY - pStartY; applyZoom();
+});
+window.addEventListener('pointerup', () => panning = false);
+
+fetch('students.json').then(r => r.json()).then(d => { studentsData = d; resetPool(); });
 
 function loadLesson(key) {
-  curLesson = LESSONS[key];
-  curPage = 1;
+  curLesson = LESSONS[key]; curPage = 1; resetZoom();
   document.getElementById('img-infographic').src = curLesson.hasInfo ? `${curLesson.path}/infographic.png` : `${curLesson.path}/mindmap.png`;
   document.getElementById('img-mindmap').src = `${curLesson.path}/mindmap.png`;
   document.getElementById('frame-lab').src = `${curLesson.path}/lab.html`;
   updateSummaryImg();
-  fetch(`${curLesson.path}/questions.json`).then(r => r.json()).then(qs => {
-    questions = qs; qIdx = 0; renderQuestion();
-  });
+  fetch(`${curLesson.path}/questions.json`).then(r => r.json()).then(qs => { questions = qs; qIdx = 0; renderQuestion(); });
   resetPool();
 }
 
@@ -187,20 +242,17 @@ function updateSummaryImg() {
   document.getElementById('img-summary').src = `${curLesson.path}/pages/page-${curPage}.webp`;
   document.getElementById('sum-page-lbl').textContent = `صفحة ${curPage} من ${curLesson.pages}`;
 }
-function changeSumPage(delta) {
-  curPage = Math.max(1, Math.min(curLesson.pages, curPage + delta));
-  updateSummaryImg();
-}
+function changeSumPage(d) { curPage = Math.max(1, Math.min(curLesson.pages, curPage + d)); updateSummaryImg(); }
 
 function setStage(name) {
-  curStage = name;
+  curStage = name; resetZoom();
   ['infographic','summary','mindmap','lab','quiz'].forEach(s => {
     document.getElementById('view-' + s).classList.toggle('hidden', s !== name);
     document.getElementById('btn-' + s).classList.toggle('active', s === name);
   });
 }
 
-// Quiz Cards
+// Quiz
 function renderQuestion() {
   if (!questions.length) return;
   const q = questions[qIdx];
@@ -208,21 +260,15 @@ function renderQuestion() {
   document.getElementById('q-tag').textContent = q.tag || '';
   document.getElementById('q-text').textContent = q.question;
   document.getElementById('q-answer-box').classList.add('hidden');
-  const opts = document.getElementById('q-options');
-  opts.innerHTML = '';
+  const opts = document.getElementById('q-options'); opts.innerHTML = '';
   q.options.forEach((o, i) => {
     const div = document.createElement('div');
     div.className = 'p-4 rounded-2xl bg-slate-800 border border-slate-700 text-lg font-bold text-slate-100';
-    div.dataset.idx = i;
-    div.textContent = `${['أ', 'ب', 'ج', 'د'][i]}) ${o}`;
+    div.textContent = `${['أ','ب','ج','د'][i]}) ${o}`;
     opts.appendChild(div);
   });
 }
-function navQuestion(d) {
-  if (!questions.length) return;
-  qIdx = (qIdx + d + questions.length) % questions.length;
-  renderQuestion();
-}
+function navQuestion(d) { if (questions.length) { qIdx = (qIdx + d + questions.length) % questions.length; renderQuestion(); } }
 function revealAnswer() {
   if (!questions.length) return;
   const q = questions[qIdx];
@@ -234,16 +280,14 @@ function revealAnswer() {
   box.classList.remove('hidden');
 }
 
-// Whiteboard & Laser
-const wb = document.getElementById('whiteboard');
-const wctx = wb.getContext('2d');
-let drawMode = false, laserMode = false, drawing = false, penColor = '#FACC15';
+// Whiteboard, Laser, Spotlight, Curtain, Sticky
+const wb = document.getElementById('whiteboard'), wctx = wb.getContext('2d');
+let drawMode = false, laserMode = false, spotMode = false, curtainOpen = false, drawing = false, penColor = '#FACC15';
 function resizeWB() { wb.width = wb.parentElement.clientWidth; wb.height = wb.parentElement.clientHeight; }
 window.addEventListener('resize', resizeWB); setTimeout(resizeWB, 100);
 
 function toggleDraw() {
-  drawMode = !drawMode;
-  if (drawMode && laserMode) toggleLaser();
+  drawMode = !drawMode; if (drawMode && laserMode) toggleLaser();
   wb.classList.toggle('drawing', drawMode);
   document.getElementById('btn-draw').classList.toggle('draw-active', drawMode);
   document.getElementById('pen-colors').classList.toggle('hidden', !drawMode);
@@ -251,35 +295,78 @@ function toggleDraw() {
 }
 function setPenColor(c) { penColor = c; }
 function clearBoard() { wctx.clearRect(0, 0, wb.width, wb.height); }
-
-wb.addEventListener('pointerdown', e => {
-  if (!drawMode) return;
-  drawing = true;
-  const r = wb.getBoundingClientRect();
-  wctx.beginPath(); wctx.moveTo(e.clientX - r.left, e.clientY - r.top);
-});
-wb.addEventListener('pointermove', e => {
-  if (!drawing || !drawMode) return;
-  const r = wb.getBoundingClientRect();
-  wctx.strokeStyle = penColor; wctx.lineWidth = 4; wctx.lineCap = 'round';
-  wctx.lineTo(e.clientX - r.left, e.clientY - r.top); wctx.stroke();
-});
+wb.addEventListener('pointerdown', e => { if (!drawMode) return; drawing = true; const r = wb.getBoundingClientRect(); wctx.beginPath(); wctx.moveTo(e.clientX-r.left, e.clientY-r.top); });
+wb.addEventListener('pointermove', e => { if (!drawing || !drawMode) return; const r = wb.getBoundingClientRect(); wctx.strokeStyle = penColor; wctx.lineWidth = 4; wctx.lineCap = 'round'; wctx.lineTo(e.clientX-r.left, e.clientY-r.top); wctx.stroke(); });
 window.addEventListener('pointerup', () => drawing = false);
 
 const laserDot = document.getElementById('laser-dot');
 function toggleLaser() {
-  laserMode = !laserMode;
-  if (laserMode && drawMode) toggleDraw();
+  laserMode = !laserMode; if (laserMode && drawMode) toggleDraw();
   document.getElementById('btn-laser').classList.toggle('laser-active', laserMode);
   laserDot.style.display = laserMode ? 'block' : 'none';
 }
+
+const spotEl = document.getElementById('spotlight-overlay');
+function toggleSpotlight() {
+  spotMode = !spotMode;
+  document.getElementById('btn-spot').classList.toggle('spot-active', spotMode);
+  spotEl.style.display = spotMode ? 'block' : 'none';
+}
 window.addEventListener('mousemove', e => {
-  if (!laserMode) return;
-  laserDot.style.left = e.clientX + 'px';
-  laserDot.style.top = e.clientY + 'px';
+  if (laserMode) { laserDot.style.left = e.clientX+'px'; laserDot.style.top = e.clientY+'px'; }
+  if (spotMode) {
+    const r = document.getElementById('stage-area').getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    spotEl.style.background = `radial-gradient(circle 140px at ${x}px ${y}px, transparent 0%, rgba(2,6,23,0.86) 100%)`;
+  }
 });
 
-// Timer
+// Curtain Shade
+const curtain = document.getElementById('curtain-shade');
+let dragCurtain = false;
+function toggleCurtain() {
+  curtainOpen = !curtainOpen;
+  curtain.style.display = curtainOpen ? 'flex' : 'none';
+  document.getElementById('btn-curtain').classList.toggle('active', curtainOpen);
+}
+curtain.addEventListener('pointerdown', () => dragCurtain = true);
+window.addEventListener('pointermove', e => {
+  if (!dragCurtain) return;
+  const r = document.getElementById('stage-area').getBoundingClientRect();
+  const pct = Math.max(8, Math.min(95, ((e.clientY - r.top) / r.height) * 100));
+  curtain.style.height = pct + '%';
+});
+window.addEventListener('pointerup', () => dragCurtain = false);
+
+function toggleSticky() { document.getElementById('sticky-note').classList.toggle('hidden'); }
+
+// Scores & Confetti
+const scores = [0, 0, 0];
+function addScore(idx) { scores[idx]++; document.getElementById('sc-' + idx).textContent = scores[idx]; celebrate(35); }
+function celebrate(count = 90) {
+  const cc = document.getElementById('confetti-canvas'), ctx = cc.getContext('2d');
+  cc.width = window.innerWidth; cc.height = window.innerHeight;
+  const cols = ['#FACC15','#38BDF8','#4ADE80','#F87171','#C084FC'];
+  const pcs = Array.from({length:count}, () => ({
+    x: Math.random()*cc.width, y: -20, vx: (Math.random()-0.5)*6, vy: 4+Math.random()*5,
+    s: 7+Math.random()*7, c: cols[Math.floor(Math.random()*cols.length)], a: Math.random()*6
+  }));
+  try {
+    const ac = new AudioContext();
+    [523, 659, 784].forEach((f, i) => {
+      const o = ac.createOscillator(); o.connect(ac.destination); o.frequency.value = f;
+      o.start(ac.currentTime + i*0.08); o.stop(ac.currentTime + i*0.08 + 0.12);
+    });
+  } catch(e){}
+  let frame = 0;
+  (function step() {
+    ctx.clearRect(0,0,cc.width,cc.height);
+    pcs.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.a+=0.1; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s); ctx.restore(); });
+    if (++frame < 95) requestAnimationFrame(step); else ctx.clearRect(0,0,cc.width,cc.height);
+  })();
+}
+
+// Timer & Picker
 let timerSec = 180, timerInt = null;
 function fmtTime(s) { return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
 function setTimer(s) { clearInterval(timerInt); timerInt = null; timerSec = s; document.getElementById('timer-display').textContent = fmtTime(s); document.getElementById('timer-btn').textContent = 'بدء'; }
@@ -288,33 +375,33 @@ function toggleTimer() {
   document.getElementById('timer-btn').textContent = 'إيقاف';
   timerInt = setInterval(() => {
     if (timerSec > 0) { timerSec--; document.getElementById('timer-display').textContent = fmtTime(timerSec); }
-    else {
-      clearInterval(timerInt); timerInt = null; document.getElementById('timer-btn').textContent = 'انتهى!';
-      try { const ac = new AudioContext(); const osc = ac.createOscillator(); osc.connect(ac.destination); osc.frequency.value = 880; osc.start(); setTimeout(()=>osc.stop(), 350); } catch(e){}
-    }
+    else { clearInterval(timerInt); timerInt = null; document.getElementById('timer-btn').textContent = 'انتهى!'; celebrate(50); }
   }, 1000);
 }
 
-// Student Picker
-function resetPool() {
-  pool = [...(studentsData[curLesson.grade] || [])];
-  document.getElementById('picker-remaining').textContent = `المتبقي في القائمة: ${pool.length} طالباً`;
-}
+function resetPool() { pool = [...(studentsData[curLesson.grade]||[])]; document.getElementById('picker-remaining').textContent = `المتبقي في القائمة: ${pool.length} طالباً`; }
 function openPickerModal() { document.getElementById('picker-modal').classList.remove('hidden'); }
 function closePickerModal() { document.getElementById('picker-modal').classList.add('hidden'); }
 function spinStudent() {
-  if (!pool.length) resetPool();
-  if (!pool.length) return;
-  const idx = Math.floor(Math.random() * pool.length);
-  const chosen = pool.splice(idx, 1)[0];
+  if (!pool.length) resetPool(); if (!pool.length) return;
+  const chosen = pool.splice(Math.floor(Math.random()*pool.length), 1)[0];
   document.getElementById('picked-name').textContent = `🌟 ${chosen}`;
   document.getElementById('picker-remaining').textContent = `المتبقي في القائمة: ${pool.length} طالباً`;
 }
+function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
 
-function toggleFullscreen() {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
-  else document.exitFullscreen();
-}
+// Keyboard shortcuts
+window.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'l') toggleLaser();
+  else if (k === 'd') toggleDraw();
+  else if (k === 's') toggleSpotlight();
+  else if (k === 'c') toggleCurtain();
+  else if (k === '+' || k === '=') zoomStage(0.2);
+  else if (k === '-') zoomStage(-0.2);
+  else if (k === ' ' && curStage === 'quiz') { e.preventDefault(); revealAnswer(); }
+});
 
 loadLesson('rocks');
 </script>
