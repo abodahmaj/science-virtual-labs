@@ -188,6 +188,13 @@
               <img id="poll-qr" src="" alt="QR التصويت" class="w-full h-full" />
             </div>
             <div id="poll-bars" class="space-y-2 text-xs font-bold"></div>
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-400">👥 المصوّتون:</span>
+                <button onclick="awardPollWinners()" id="btn-award-winners" class="hidden px-2 py-0.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-extrabold">⭐ رصد الفائزين</button>
+              </div>
+              <div id="poll-voters" class="flex flex-wrap gap-1 max-h-28 overflow-auto"></div>
+            </div>
           </div>
         </div>
 
@@ -457,6 +464,9 @@ function revealAnswer() {
   Array.from(document.getElementById('q-options').children).forEach((el, i) => { if (i === q.answer) el.className = 'p-4 rounded-2xl bg-emerald-700 border-2 border-emerald-400 text-lg font-black text-white'; });
   const box = document.getElementById('q-answer-box'); box.textContent = `✅ ${q.options[q.answer]} — ${q.explanation}`; box.classList.remove('hidden');
   if (activePollKey) {
+    pollRevealed = true;
+    document.getElementById('btn-award-winners').classList.remove('hidden');
+    renderPollVoters();
     fetch(`${SB_URL}/rest/v1/live_polls?id=eq.active`, {
       method: 'PATCH', headers: SB_HDR, body: JSON.stringify({ is_revealed: true })
     }).catch(()=>{});
@@ -468,7 +478,7 @@ const SB_URL = 'https://kjhmeqisvvpsvcurarpl.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqaG1lcWlzdnZwc3ZjdXJhcnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY2NTk5MjQsImV4cCI6MjA4MjIzNTkyNH0.fIuOrhS9HEkYA9jJbMV7M7MXfMkItQZudkTt_FaWkR0';
 const SB_HDR = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
 const VOTE_URL = 'https://abodahmaj.github.io/science-virtual-labs/studio/vote.html';
-let activePollKey = null, pollTimer = null;
+let activePollKey = null, pollTimer = null, pollRevealed = false, lastVoteRows = [];
 
 function copyVoteLink() { navigator.clipboard.writeText(VOTE_URL); }
 
@@ -476,12 +486,14 @@ async function broadcastQuestion() {
   if (!questions.length) return;
   const q = questions[qIdx];
   activePollKey = 'p_' + Date.now();
+  pollRevealed = false;
+  document.getElementById('btn-award-winners').classList.add('hidden');
   document.getElementById('live-poll-panel').classList.remove('hidden');
   document.getElementById('poll-qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(VOTE_URL);
   await fetch(`${SB_URL}/rest/v1/live_polls`, {
     method: 'POST',
     headers: { ...SB_HDR, 'Prefer': 'resolution=merge-duplicates' },
-    body: JSON.stringify({ id:'active', poll_key:activePollKey, question:q.question, options:q.options, correct_idx:q.answer, is_revealed:false, updated_at:new Date().toISOString() })
+    body: JSON.stringify({ id:'active', poll_key:activePollKey, grade:curLesson.grade, question:q.question, options:q.options, correct_idx:q.answer, is_revealed:false, updated_at:new Date().toISOString() })
   });
   if (pollTimer) clearInterval(pollTimer);
   fetchLiveVotes();
@@ -491,18 +503,50 @@ async function broadcastQuestion() {
 async function fetchLiveVotes() {
   if (!activePollKey) return;
   try {
-    const res = await fetch(`${SB_URL}/rest/v1/live_votes?poll_key=eq.${activePollKey}&select=choice_idx`, { headers: SB_HDR });
+    const res = await fetch(`${SB_URL}/rest/v1/live_votes?poll_key=eq.${activePollKey}&select=choice_idx,student_name`, { headers: SB_HDR });
     const rows = await res.json();
+    lastVoteRows = rows || [];
     const counts = [0, 0, 0, 0];
-    rows.forEach(r => { if (counts[r.choice_idx] !== undefined) counts[r.choice_idx]++; });
-    const total = rows.length;
+    lastVoteRows.forEach(r => { if (counts[r.choice_idx] !== undefined) counts[r.choice_idx]++; });
+    const total = lastVoteRows.length;
     document.getElementById('vote-total').textContent = `${total} صوت`;
     const letters = ['أ','ب','ج','د'], colors = ['bg-amber-500','bg-sky-500','bg-purple-500','bg-emerald-500'];
     document.getElementById('poll-bars').innerHTML = counts.map((c, i) => {
       const pct = total ? Math.round((c / total) * 100) : 0;
       return `<div><div class="flex justify-between mb-0.5"><span>${letters[i]}</span><span>${c} (${pct}%)</span></div><div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="${colors[i]} h-full transition-all" style="width:${pct}%"></div></div></div>`;
     }).join('');
+    renderPollVoters();
   } catch (e) {}
+}
+
+function renderPollVoters() {
+  const q = questions[qIdx];
+  const box = document.getElementById('poll-voters');
+  box.innerHTML = lastVoteRows.map(r => {
+    const shortName = (r.student_name || 'طالب').split(' ').slice(0, 2).join(' ');
+    let cls = 'px-2 py-0.5 rounded-lg text-[11px] font-bold border ';
+    if (pollRevealed && q) {
+      cls += (r.choice_idx === q.answer)
+        ? 'bg-emerald-950 text-emerald-300 border-emerald-600'
+        : 'bg-rose-950/70 text-rose-300 border-rose-800';
+    } else {
+      cls += 'bg-sky-950 text-sky-300 border-sky-800';
+    }
+    return `<span class="${cls}">${shortName}</span>`;
+  }).join('');
+}
+
+function awardPollWinners() {
+  const q = questions[qIdx]; if (!q) return;
+  let added = 0;
+  lastVoteRows.forEach(r => {
+    if (r.choice_idx === q.answer && r.student_name && !participants.includes(r.student_name)) {
+      participants.push(r.student_name); added++;
+    }
+  });
+  document.getElementById('part-badge').textContent = participants.length;
+  document.getElementById('participants-list').textContent = participants.join(' • ') || 'لم يُسجّل مشاركون بعد.';
+  if (added) celebrate(60);
 }
 
 // Whiteboard, Laser, Spotlight, Curtain, Sticky
