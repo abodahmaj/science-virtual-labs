@@ -36,9 +36,11 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
 #presentation-toggle{position:fixed;top:auto;bottom:12px;inset-inline-end:12px;z-index:70;min-height:44px;background:#153047;color:#fff;border:1px solid #63e3ce;border-radius:9px;padding:6px 12px;font-weight:bold}#presentation-toggle[hidden]{display:none}
 .presentation #studio-workspace{grid-template-columns:minmax(0,1fr)}.presentation #lesson-rail,.presentation header,.presentation .teacher-only,.presentation #live-poll-panel,.presentation #split-board-pane button{display:none!important}.presentation #view-quiz .lg\:col-span-2{grid-column:1/-1}.presentation #view-quiz button{display:none!important}
 @media(max-width:900px){#studio-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.presentation #studio-workspace{grid-template-rows:minmax(0,1fr)}#lesson-rail{padding:6px;gap:4px;overflow:hidden}#lesson-pacer,#lesson-rail .studio-tools{display:flex;flex-wrap:nowrap;overflow-x:auto}#lesson-rail button,#lesson-rail a{flex-shrink:0}#lesson-rail .rail-title{display:none}}
-</style>
+
+#lesson-library{position:fixed;inset:0;z-index:80;overflow:auto;background:#101b2b;color:#eef6ff;padding:clamp(18px,5vw,64px)}#lesson-library>div{max-width:1100px;margin:auto}#lesson-library h1{font-size:2rem}#lesson-library section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin:12px 0 24px}#lesson-library article{background:#182a40;border:1px solid #38526c;border-radius:12px;padding:16px;display:grid;gap:10px}#lesson-library article h3{font-size:1.15rem}#lesson-library button{background:#63e3ce;color:#102628;border-radius:8px;min-height:44px;font-weight:bold}#studio-toolbar{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:6px;background:#142437}#studio-toolbar button{min-height:44px;padding:6px 10px;border:1px solid #49627a;border-radius:8px}#studio-toolbar button[aria-pressed=true]{background:#63e3ce;color:#102628}#lesson-library[hidden],#studio-toolbar [hidden],.presentation #studio-toolbar,#studio-workspace #lesson-pacer[hidden],#studio-workspace #phase-details:not([open]) #lesson-pacer{display:none!important}#lesson-library :focus-visible,#studio-toolbar :focus-visible{outline:2px solid #fbbf24;outline-offset:2px}body.library-open #studio-workspace,body.library-open header,body.library-open .teacher-only{visibility:hidden}
+#studio-toolbar{position:relative;z-index:39}.teacher-only.fixed.bottom-4{bottom:106px}</style>
 </head>
-<body class="h-screen w-screen flex flex-col">
+<body class="library-open h-screen w-screen flex flex-col">
 
 <div id="laser-dot"></div>
 <canvas id="confetti-canvas"></canvas>
@@ -60,6 +62,7 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
 </div>
 
 <!-- Top Bar -->
+<section id="lesson-library" aria-labelledby="library-title"><div><h1 id="library-title" tabindex="-1">مكتبة الدروس</h1><p>اختر درسًا لعرض موارده الموجودة في محطة العلوم التفاعلية.</p><div id="library-groups"></div></div></section>
 <header class="h-13 bg-slate-900/95 border-b border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-40 overflow-x-auto">
   <div class="flex items-center gap-2">
     <a href="../index.html" class="tool-btn text-xs">🏠</a>
@@ -104,11 +107,11 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
 </header>
 
 <button hidden id="presentation-toggle" type="button" onclick="togglePresentation()">إنهاء عرض الطلاب</button>
-<div id="studio-workspace"><aside id="lesson-rail" aria-label="مسار الحصة ومصادرها"><strong class="rail-title">مسار الحصة</strong><nav id="lesson-pacer" aria-label="مراحل الحصة">  <button onclick="setPacer(0)" class="pacer-step current" id="pac-0">١. تهيئة (٥د)</button>
+<div id="studio-workspace"><aside id="lesson-rail" aria-label="مسار الحصة ومصادرها"><button type="button" class="tool-btn" id="back-library">مكتبة الدروس</button><strong id="active-lesson"></strong><details id="phase-details"><summary>مراحل الحصة</summary><nav id="lesson-pacer" aria-label="مراحل الحصة">  <button onclick="setPacer(0)" class="pacer-step current" id="pac-0">١. تهيئة (٥د)</button>
   <button onclick="setPacer(1)" class="pacer-step" id="pac-1">٢. بناء المفهوم (١٢د)</button>
   <button onclick="setPacer(2)" class="pacer-step" id="pac-2">٣. الاستراتيجية (١٥د)</button>
   <button onclick="setPacer(3)" class="pacer-step" id="pac-3">٤. التطبيق (٨د)</button>
-  <button onclick="setPacer(4)" class="pacer-step" id="pac-4">٥. الغلق (٥د)</button></nav><strong class="rail-title">مصادر الدرس</strong><nav class="studio-tools" aria-label="مصادر الدرس"><button type="button" data-resource="slides" onclick="setStage(this.dataset.resource)">الشرائح</button><button type="button" data-resource="textbook" onclick="setStage(this.dataset.resource)">الكتاب</button><button type="button" data-resource="summary" onclick="setStage(this.dataset.resource)">الملخص</button><button type="button" data-resource="lab" onclick="setStage(this.dataset.resource)">المختبر</button><a id="lab-external" target="_blank" rel="noopener" hidden>فتح المختبر مستقلًا</a><button type="button" class="teacher-only" onclick="togglePresentation()">عرض الطلاب</button></nav></aside><div id="content-workspace">
+  <button onclick="setPacer(4)" class="pacer-step" id="pac-4">٥. الغلق (٥د)</button></nav></details><strong class="rail-title">مصادر الدرس</strong><button type="button" class="tool-btn" onclick="toggleMenu('sections-menu')">كل المصادر</button><nav class="studio-tools" aria-label="مصادر الدرس"><button type="button" data-resource="slides" onclick="setStage(this.dataset.resource)">الشرائح</button><button type="button" data-resource="textbook" onclick="setStage(this.dataset.resource)">الكتاب</button><button type="button" data-resource="summary" onclick="setStage(this.dataset.resource)">الملخص</button><button type="button" data-resource="lab" onclick="setStage(this.dataset.resource)">المختبر</button><a id="lab-external" target="_blank" rel="noopener" hidden>فتح المختبر مستقلًا</a></nav></aside><div id="content-workspace">
   <!-- Main Stage -->
   <main id="stage-area" class="flex-1 relative bg-slate-950 overflow-hidden flex items-center justify-center">
     <canvas id="whiteboard"></canvas>
@@ -182,6 +185,7 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
       <div class="max-w-5xl w-full bg-slate-900 border-2 border-slate-700 rounded-3xl p-6 shadow-2xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
+            <label class="teacher-only">عنصر الدرس <select id="quiz-topic" class="tool-btn text-white bg-slate-800" style="min-height:44px" onchange="filterQuiz()"></select></label>
             <span id="q-counter" class="px-4 py-1 rounded-full bg-blue-950 text-blue-300 border border-blue-700 font-extrabold text-sm">سؤال ١</span>
             <span id="q-tag" class="px-4 py-1 rounded-full bg-red-950 text-red-300 border border-red-700 font-extrabold text-sm">[فهم]</span>
           </div>
@@ -251,6 +255,7 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
 </div>
 
 </div>
+<nav id="studio-toolbar" class="teacher-only" aria-label="أدوات التقديم"><button id="studio-prev" type="button">السابق</button><button id="studio-next" type="button">التالي</button><button id="studio-pen" type="button">القلم</button><button id="studio-undo" type="button" hidden>تراجع</button><button id="studio-laser" type="button">الليزر</button><button id="studio-present" type="button" onclick="togglePresentation()">عرض الطلاب</button></nav>
 <!-- Floating Button 1 (Bottom Right): Lesson Sections ONLY -->
 <div class="teacher-only fixed bottom-4 right-4 z-40 flex flex-col items-start gap-2">
   <div id="sections-menu" class="hidden bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-2xl p-2 shadow-2xl grid grid-cols-2 gap-1.5 min-w-[260px]">
@@ -261,7 +266,7 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
     <button onclick="setStage('mindmap'); toggleMenu('sections-menu')" id="btn-mindmap" class="tool-btn justify-start">🗺️ الخريطة</button>
     <button onclick="setStage('lab'); toggleMenu('sections-menu')" id="btn-lab" class="tool-btn justify-start">🔬 المختبر</button>
   </div>
-  <button onclick="toggleMenu('sections-menu')" id="fab-sections" class="h-12 px-5 rounded-full bg-blue-600/90 hover:bg-blue-500 text-white font-black text-sm shadow-2xl border-2 border-blue-400/70 backdrop-blur flex items-center gap-2 transition active:scale-95">
+  <button hidden style="display:none" onclick="toggleMenu('sections-menu')" id="fab-sections" class="h-12 px-5 rounded-full bg-blue-600/90 hover:bg-blue-500 text-white font-black text-sm shadow-2xl border-2 border-blue-400/70 backdrop-blur flex items-center gap-2 transition active:scale-95">
     <span>📚</span><span id="cur-section-lbl">أقسام الدرس</span><span>▴</span>
   </button>
 </div>
@@ -350,10 +355,12 @@ const LESSONS = {
 };
 
 let curLesson = LESSONS.rocks, curPage = 1, curBook = 1, curSlide = 1, curStage = 'infographic';
+const quizTopics = {"types-of-rocks": [["الصخور النارية", [1, 2, 3]], ["الصخور الرسوبية", [4, 5, 6]], ["الأحافير والطبقات", [7, 8, 11]], ["الصخور المتحولة ودورة الصخر", [9, 10, 12]]], "minerals-jewels-of-earth": [["تعريف المعدن وتكوّن البلورات", [1, 2, 3]], ["خصائص المعادن الأساسية", [4, 5, 6, 7]], ["مجموعات المعادن واختباراتها", [8, 9, 11]], ["التعدين واستدامة الموارد", [10, 12]]], "mixtures-and-compounds": [["العناصر وبنية الذرة", [1, 4, 5, 12, 16, 18]], ["تصنيف العناصر وخصائصها", [2, 3, 6, 7, 8, 13]], ["المركبات وتكوّن مواد جديدة", [9, 11, 17]], ["المخاليط والمحاليل وفصلها", [10, 14, 15, 19]]], "atomic-models": [["الأفكار الأولى ونموذج دالتون", [1, 2, 11, 12]], ["الأشعة المهبطية ونموذج طومسون", [3, 4, 5, 6, 7, 13]], ["رذرفورد والنواة وجسيماتها", [8, 9, 10, 14, 15, 17, 18, 19]], ["بور والسحابة الإلكترونية", [16, 20]]], "nucleus": [["العدد الذري والعدد الكتلي", [1, 2, 3]], ["النظائر واستقرار النواة", [4, 5, 6, 7]], ["التحلل الإشعاعي وأنواع الإشعاع", [8, 9, 10, 11, 12]], ["عمر النصف وتطبيقات الإشعاع", [13, 14, 15, 16, 17, 18, 19, 20]]], "periodic-table-intro": [["تطور ترتيب العناصر", [1, 2]], ["بنية الجدول والمجموعات", [3, 4, 5]], ["الفلزات واللافلزات وأشباه الفلزات", [6, 7, 8, 9]], ["دورية الخصائص والرموز الكيميائية", [10, 11, 12]]]};
+let allQuestions=[], quizRequest=0;
 let questions = [], qIdx = 0, studentsData = { g1:[], g3:[] }, pool = [], lastPicked = '', participants = [];
 
 // Pacer
-function togglePresentation(){const on=document.body.classList.toggle('presentation');const exit=document.getElementById('presentation-toggle');exit.hidden=!on;if(on){for(const id of ['sections-menu','tools-menu','picker-modal','video-modal'])document.getElementById(id).classList.add('hidden');exit.focus();}else document.querySelector('#lesson-rail [onclick="togglePresentation()"]').focus();}
+function togglePresentation(){const on=document.body.classList.toggle('presentation');const exit=document.getElementById('presentation-toggle');exit.hidden=!on;if(on){for(const id of ['sections-menu','tools-menu','picker-modal','video-modal'])document.getElementById(id).classList.add('hidden');exit.focus();}else document.getElementById('studio-present').focus();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('presentation'))togglePresentation();});
 function setPacer(idx) {
   for (let i = 0; i < 5; i++) {
@@ -396,7 +403,11 @@ function loadLesson(key) {
   for (const [name,count] of [['textbook',curLesson.bookPages],['slides',curLesson.slides]]) document.querySelector(`[data-resource="${name}"]`).hidden=!count;
   document.getElementById('lab-external').href=`${curLesson.path}/lab.html`;
   setStage((curStage==='textbook'&&!curLesson.bookPages)||(curStage==='slides'&&!curLesson.slides)?'summary':curStage);
-  fetch(`${curLesson.path}/questions.json`).then(r => r.json()).then(qs => { questions = qs; qIdx = 0; renderQuestion(); });
+  const request=++quizRequest;
+  allQuestions=[]; filterQuiz();
+  const select=document.getElementById('quiz-topic');
+  select.replaceChildren(new Option('الدرس كاملًا','all'),...(quizTopics[curLesson.path.split('/').pop()]||[]).map(([label],i)=>new Option(`الحصة ${['١','٢','٣','٤'][i]} — ${label}`,String(i))));
+  fetch(`${curLesson.path}/questions.json`).then(r=>{if(!r.ok)throw Error();return r.json();}).then(qs=>{if(request!==quizRequest)return;allQuestions=qs;filterQuiz();}).catch(()=>{if(request===quizRequest)document.getElementById('q-counter').textContent='تعذّر تحميل الأسئلة';});
   resetPool();
 }
 
@@ -428,7 +439,7 @@ function setStage(name) {
     document.getElementById('btn-' + s).classList.toggle('active', s === name);
   });
   document.getElementById('cur-section-lbl').textContent = STAGE_LABELS[name] || 'أقسام الدرس';
-  if (name === 'board' && !drawMode) toggleDraw();
+  if (name === 'board' && !drawMode) toggleDraw(); refreshToolbar();
 }
 
 function toggleBoardTheme() {
@@ -492,8 +503,9 @@ function closeVideoModal() {
 }
 
 // Quiz
+function filterQuiz(){const value=document.getElementById('quiz-topic').value, groups=quizTopics[curLesson.path.split('/').pop()];const ids=groups?.[Number(value)]?.[1];questions=value==='all'||!ids?allQuestions:allQuestions.filter(q=>ids.includes(q.id));qIdx=0;renderQuestion();}
 function renderQuestion() {
-  if (!questions.length) return;
+  if (!questions.length) { document.getElementById("q-counter").textContent="لا توجد أسئلة معروضة"; return; }
   const q = questions[qIdx];
   document.getElementById('q-counter').textContent = `سؤال ${qIdx+1} من ${questions.length}`;
   document.getElementById('q-tag').textContent = q.tag || '';
@@ -614,7 +626,7 @@ function toggleDraw() {
   wb.classList.toggle('drawing', drawMode);
   document.getElementById('btn-draw').classList.toggle('draw-active', drawMode);
   document.getElementById('pen-colors').classList.toggle('hidden', !drawMode);
-  document.getElementById('pen-colors').classList.toggle('flex', drawMode);
+  document.getElementById('pen-colors').classList.toggle('flex', drawMode); refreshToolbar();
 }
 function setPenColor(c) { penColor = c; }
 function clearBoard(){if(strokes().length && confirm('مسح رسم المصدر الحالي؟')){ink.delete(viewKey());redrawInk();}}
@@ -625,7 +637,7 @@ wb.addEventListener('pointermove',e=>{if(drawMode&&e.isPrimary&&activeInk?.key==
 for(const event of ['pointerup','pointercancel','lostpointercapture'])wb.addEventListener(event,()=>{activeInk=null;});
 
 const laserDot = document.getElementById('laser-dot');
-function toggleLaser() { laserMode = !laserMode; if (laserMode && drawMode) toggleDraw(); document.getElementById('btn-laser').classList.toggle('laser-active', laserMode); laserDot.style.display = laserMode ? 'block' : 'none'; }
+function toggleLaser() { laserMode = !laserMode; if (laserMode && drawMode) toggleDraw(); document.getElementById('btn-laser').classList.toggle('laser-active', laserMode); laserDot.style.display = laserMode ? 'block' : 'none'; refreshToolbar(); }
 const spotEl = document.getElementById('spotlight-overlay');
 function toggleSpotlight() { spotMode = !spotMode; document.getElementById('btn-spot').classList.toggle('spot-active', spotMode); spotEl.style.display = spotMode ? 'block' : 'none'; }
 window.addEventListener('mousemove', e => {
@@ -726,6 +738,20 @@ if (sessionStorage.getItem('studio_unlocked') === '1') {
   document.getElementById('pin-lock').classList.add('hidden');
 }
 
+const lib = document.getElementById('lesson-library');
+const sourceOptions = [...document.getElementById('lesson-select').options];
+const groups = new Map();
+const resourcesFor = item => [item.bookPages && 'الكتاب', item.pages && 'الملخص', item.slides && 'الشرائح', 'المختبر', 'الأسئلة'].filter(Boolean).join(' · ');
+for(const option of sourceOptions){
+ const item=LESSONS[option.value];if(!item)continue;
+ const [grade,title]=option.textContent.split(' — ');const label=grade.replace(/^.*?(أول|ثالث)/,'$1');
+ if(!groups.has(label)){const h=document.createElement('h2'),group=document.createElement('section');h.textContent=label;document.getElementById('library-groups').append(h,group);groups.set(label,group);}
+ const card=document.createElement('article'),h=document.createElement('h3'),info=document.createElement('p'),start=document.createElement('button');h.textContent=title;info.textContent=resourcesFor(item);start.textContent='ابدأ العرض';start.type='button';start.dataset.start=option.value;start.setAttribute('aria-label',`ابدأ العرض: ${title}`);start.onclick=()=>{lib.hidden=true;document.body.classList.remove('library-open');document.getElementById('lesson-select').value=option.value;loadLesson(option.value);setStage(item.slides?'slides':'summary');document.querySelector('[data-resource][aria-pressed=true]').focus();};card.append(h,info,start);groups.get(label).append(card);
+}
+document.getElementById('back-library').onclick=()=>{document.body.classList.add('library-open');lib.hidden=false;document.getElementById('library-title').focus();};
+function refreshToolbar(){const nav=['slides','summary','textbook','quiz'].includes(curStage);for(const name of ['prev','next'])document.getElementById('studio-'+name).hidden=!nav;for(const name of ['pen','laser'])document.getElementById('studio-'+name).hidden=curStage==='lab';document.getElementById('studio-undo').hidden=!drawMode||curStage==='lab';document.getElementById('studio-pen').setAttribute('aria-pressed',String(drawMode));document.getElementById('studio-laser').setAttribute('aria-pressed',String(laserMode));const active=sourceOptions.find(o=>o.value===document.getElementById('lesson-select').value);document.getElementById('active-lesson').textContent=active?.textContent.split(' — ')[1]||'';}
+const navigate=d=>({slides:changeSlide,summary:changeSumPage,textbook:changeBookPage,quiz:navQuestion})[curStage]?.(d);
+for(const [id,fn] of Object.entries({prev:()=>navigate(-1),next:()=>navigate(1),pen:toggleDraw,laser:toggleLaser,undo:undoStroke}))document.getElementById('studio-'+id).onclick=()=>{fn();refreshToolbar();};
 loadLesson('rocks');
 </script>
 </body>
