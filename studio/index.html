@@ -38,7 +38,7 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
 @media(max-width:900px){#studio-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.presentation #studio-workspace{grid-template-rows:minmax(0,1fr)}#lesson-rail{padding:6px;gap:4px;overflow:hidden}#lesson-pacer,#lesson-rail .studio-tools{display:flex;flex-wrap:nowrap;overflow-x:auto}#lesson-rail button,#lesson-rail a{flex-shrink:0}#lesson-rail .rail-title{display:none}}
 
 #lesson-library{position:fixed;inset:0;z-index:80;overflow:auto;background:#101b2b;color:#eef6ff;padding:clamp(18px,5vw,64px)}#lesson-library>div{max-width:1100px;margin:auto}#lesson-library h1{font-size:2rem}#lesson-library section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin:12px 0 24px}#lesson-library article{background:#182a40;border:1px solid #38526c;border-radius:12px;padding:16px;display:grid;gap:10px}#lesson-library article h3{font-size:1.15rem}#lesson-library button{background:#63e3ce;color:#102628;border-radius:8px;min-height:44px;font-weight:bold}#studio-toolbar{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:6px;background:#142437}#studio-toolbar button{min-height:44px;padding:6px 10px;border:1px solid #49627a;border-radius:8px}#studio-toolbar button[aria-pressed=true]{background:#63e3ce;color:#102628}#lesson-library[hidden],#studio-toolbar [hidden],.presentation #studio-toolbar,#studio-workspace #lesson-pacer[hidden],#studio-workspace #phase-details:not([open]) #lesson-pacer{display:none!important}#lesson-library :focus-visible,#studio-toolbar :focus-visible{outline:2px solid #fbbf24;outline-offset:2px}body.library-open #studio-workspace,body.library-open header,body.library-open .teacher-only{visibility:hidden}
-#studio-toolbar{position:relative;z-index:39}.teacher-only.fixed.bottom-4{bottom:106px}</style>
+#studio-toolbar{position:relative;z-index:39}.teacher-only.fixed.bottom-4{bottom:106px}#local-surface{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}#local-surface canvas{max-width:100%;max-height:100%;object-fit:contain}#local-surface iframe{width:100%;height:100%;border:0}</style>
 </head>
 <body class="library-open h-screen w-screen flex flex-col">
 
@@ -62,7 +62,7 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
 </div>
 
 <!-- Top Bar -->
-<section id="lesson-library" aria-labelledby="library-title"><div><h1 id="library-title" tabindex="-1">مكتبة الدروس</h1><p>اختر درسًا لعرض موارده الموجودة في محطة العلوم التفاعلية.</p><div id="library-groups"></div></div></section>
+<section id="lesson-library" aria-labelledby="library-title"><div><h1 id="library-title" tabindex="-1">مكتبة الدروس</h1><p>اختر درسًا لعرض موارده الموجودة في محطة العلوم التفاعلية.</p><button type="button" onclick="document.getElementById('local-file').click()">عرض ملف من الجهاز (PDF)</button><div id="library-groups"></div></div></section>
 <header class="h-13 bg-slate-900/95 border-b border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-40 overflow-x-auto">
   <div class="flex items-center gap-2">
     <a href="../index.html" class="tool-btn text-xs">🏠</a>
@@ -104,7 +104,7 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
     <button onclick="lockStudio()" class="tool-btn text-amber-300 border-amber-700/70" title="قفل الاستوديو">🔒</button>
     <button onclick="toggleFullscreen()" class="tool-btn hidden md:inline-flex">⛶</button>
   </div>
-</header>
+<button type="button" onclick="document.getElementById('local-file').click()">فتح ملف محلي</button></header><input hidden id="local-file" type="file" accept=".pdf,application/pdf">
 
 <button hidden id="presentation-toggle" type="button" onclick="togglePresentation()">إنهاء عرض الطلاب</button>
 <div id="studio-workspace"><aside id="lesson-rail" aria-label="مسار الحصة ومصادرها"><button type="button" class="tool-btn" id="back-library">مكتبة الدروس</button><strong id="active-lesson"></strong><details id="phase-details"><summary>مراحل الحصة</summary><nav id="lesson-pacer" aria-label="مراحل الحصة">  <button onclick="setPacer(0)" class="pacer-step current" id="pac-0">١. تهيئة (٥د)</button>
@@ -233,7 +233,7 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
     </div>
 
     <!-- 8. Full Blank Board -->
-    <div id="view-board" class="hidden w-full h-full dot-grid-dark relative flex flex-col">
+    <section id="view-local" class="hidden w-full h-full flex flex-col"><output id="local-status" class="text-center" aria-live="polite"></output><div id="local-surface"></div></section><div id="view-board" class="hidden w-full h-full dot-grid-dark relative flex flex-col">
       <div class="p-2 flex items-center justify-between bg-slate-900/70 border-b border-slate-800 z-35">
         <span class="text-xs font-extrabold text-slate-300">📝 السبورة الحرة (فعّل قلم السبورة للكتابة)</span>
         <button onclick="toggleBoardTheme()" class="tool-btn text-xs">🌗 تبديل خلفية السبورة</button>
@@ -434,9 +434,9 @@ function setStage(name) {
   redrawInk();
   document.querySelectorAll('[data-resource]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.resource===name));});
   document.getElementById('lab-external').hidden=name!=='lab';
-  ['infographic','slides','textbook','summary','mindmap','lab','quiz','board'].forEach(s => {
+  ['infographic','slides','textbook','summary','mindmap','lab','quiz','board','local'].forEach(s => {
     document.getElementById('view-' + s).classList.toggle('hidden', s !== name);
-    document.getElementById('btn-' + s).classList.toggle('active', s === name);
+    document.getElementById('btn-' + s)?.classList.toggle('active', s === name);
   });
   document.getElementById('cur-section-lbl').textContent = STAGE_LABELS[name] || 'أقسام الدرس';
   if (name === 'board' && !drawMode) toggleDraw(); refreshToolbar();
@@ -615,7 +615,7 @@ function awardPollWinners() {
 const wb = document.getElementById('whiteboard'), wctx = wb.getContext('2d');
 let drawMode = false, laserMode = false, spotMode = false, curtainOpen = false, drawing = false, penColor = '#FACC15';
 const ink = new Map(), viewZoom = new Map();
-const viewKey = () => `${curLesson.path}:${curStage}:${({textbook:curBook,summary:curPage,slides:curSlide})[curStage] || 0}`;
+const viewKey = () => `${curStage==='local'?window.localFileRevision:curLesson.path}:${curStage}:${({textbook:curBook,summary:curPage,slides:curSlide,local:window.localPage})[curStage] || 0}`;
 const strokes = () => {const key=viewKey(); if(!ink.has(key)) ink.set(key,[]); return ink.get(key);};
 function redrawInk(){wctx.clearRect(0,0,wb.width,wb.height);for(const s of strokes()){if(!s.points.length)continue;wctx.beginPath();wctx.strokeStyle=s.color;wctx.lineWidth=4;wctx.lineCap='round';wctx.lineJoin='round';for(const [i,[x,y]] of s.points.entries()) i?wctx.lineTo(x*wb.width,y*wb.height):wctx.moveTo(x*wb.width,y*wb.height);if(s.points.length===1){const [x,y]=s.points[0];wctx.lineTo(x*wb.width+.1,y*wb.height);}wctx.stroke();}}
 function resizeWB(){wb.width=wb.parentElement.clientWidth;wb.height=wb.parentElement.clientHeight;redrawInk();}
@@ -749,10 +749,10 @@ for(const option of sourceOptions){
  const card=document.createElement('article'),h=document.createElement('h3'),info=document.createElement('p'),start=document.createElement('button');h.textContent=title;info.textContent=resourcesFor(item);start.textContent='ابدأ العرض';start.type='button';start.dataset.start=option.value;start.setAttribute('aria-label',`ابدأ العرض: ${title}`);start.onclick=()=>{lib.hidden=true;document.body.classList.remove('library-open');document.getElementById('lesson-select').value=option.value;loadLesson(option.value);setStage(item.slides?'slides':'summary');document.querySelector('[data-resource][aria-pressed=true]').focus();};card.append(h,info,start);groups.get(label).append(card);
 }
 document.getElementById('back-library').onclick=()=>{document.body.classList.add('library-open');lib.hidden=false;document.getElementById('library-title').focus();};
-function refreshToolbar(){const nav=['slides','summary','textbook','quiz'].includes(curStage);for(const name of ['prev','next'])document.getElementById('studio-'+name).hidden=!nav;for(const name of ['pen','laser'])document.getElementById('studio-'+name).hidden=curStage==='lab';document.getElementById('studio-undo').hidden=!drawMode||curStage==='lab';document.getElementById('studio-pen').setAttribute('aria-pressed',String(drawMode));document.getElementById('studio-laser').setAttribute('aria-pressed',String(laserMode));const active=sourceOptions.find(o=>o.value===document.getElementById('lesson-select').value);document.getElementById('active-lesson').textContent=active?.textContent.split(' — ')[1]||'';}
-const navigate=d=>({slides:changeSlide,summary:changeSumPage,textbook:changeBookPage,quiz:navQuestion})[curStage]?.(d);
+function refreshToolbar(){const nav=['slides','summary','textbook','quiz','local'].includes(curStage);for(const name of ['prev','next'])document.getElementById('studio-'+name).hidden=!nav;for(const name of ['pen','laser'])document.getElementById('studio-'+name).hidden=curStage==='lab';document.getElementById('studio-undo').hidden=!drawMode||curStage==='lab';document.getElementById('studio-pen').setAttribute('aria-pressed',String(drawMode));document.getElementById('studio-laser').setAttribute('aria-pressed',String(laserMode));const active=sourceOptions.find(o=>o.value===document.getElementById('lesson-select').value);document.getElementById('active-lesson').textContent=active?.textContent.split(' — ')[1]||'';}
+const navigate=d=>({slides:changeSlide,summary:changeSumPage,textbook:changeBookPage,quiz:navQuestion,local:n=>window.moveLocal?.(n)})[curStage]?.(d);
 for(const [id,fn] of Object.entries({prev:()=>navigate(-1),next:()=>navigate(1),pen:toggleDraw,laser:toggleLaser,undo:undoStroke}))document.getElementById('studio-'+id).onclick=()=>{fn();refreshToolbar();};
 loadLesson('rocks');
 </script>
-</body>
+<script>window.openLocalStage=()=>{document.getElementById('lesson-library').hidden=true;document.body.classList.remove('library-open');setStage('local');};</script><script type="module" src="local-view.mjs"></script></body>
 </html>
