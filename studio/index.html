@@ -84,21 +84,7 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
     </div>
   </div>
 
-  <!-- Live Team Scoreboard -->
-  <div class="flex items-center gap-1 bg-slate-800/90 border border-slate-700 rounded-xl px-2 py-0.5">
-    <button onclick="addScore(0)" class="px-2 py-0.5 rounded-lg bg-amber-900/60 hover:bg-amber-800 text-amber-200 text-xs font-extrabold">🦅 <span id="sc-0">0</span></button>
-    <button onclick="addScore(1)" class="px-2 py-0.5 rounded-lg bg-sky-900/60 hover:bg-sky-800 text-sky-200 text-xs font-extrabold">⭐ <span id="sc-1">0</span></button>
-    <button onclick="addScore(2)" class="px-2 py-0.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 text-xs font-extrabold">🛡️ <span id="sc-2">0</span></button>
-    <button onclick="celebrate()" class="px-2 py-0.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">🎉</button>
-  </div>
-
   <div class="flex items-center gap-1.5">
-    <div class="flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-xl px-2 py-0.5">
-      <span id="timer-display" class="font-black text-sm text-emerald-400 w-12 text-center" style="direction:ltr;">03:00</span>
-      <button onclick="setTimer(60)" class="px-1.5 py-0.5 text-xs bg-slate-700 hover:bg-slate-600 rounded font-bold">١د</button>
-      <button onclick="setTimer(180)" class="px-1.5 py-0.5 text-xs bg-slate-700 hover:bg-slate-600 rounded font-bold">٣د</button>
-      <button onclick="toggleTimer()" id="timer-btn" class="px-2 py-0.5 text-xs bg-emerald-600 hover:bg-emerald-500 text-white rounded font-bold">بدء</button>
-    </div>
     <button onclick="openVideoModal()" class="tool-btn bg-rose-700/80 hover:bg-rose-600 border-rose-500 text-white">🎬 فيديو</button>
     <button onclick="openPickerModal()" class="tool-btn bg-purple-700 hover:bg-purple-600 border-purple-500 text-white">🎡 طالب <span id="part-badge" class="bg-purple-950 px-1.5 rounded text-xs">0</span></button>
     <button onclick="lockStudio()" class="tool-btn text-amber-300 border-amber-700/70" title="قفل الاستوديو">🔒</button>
@@ -652,8 +638,6 @@ window.addEventListener('pointerup', () => dragCurtain = false);
 function toggleSticky() { document.getElementById('sticky-note').classList.toggle('hidden'); }
 
 // Scores & Confetti
-const scores = [0, 0, 0];
-function addScore(i) { scores[i]++; document.getElementById('sc-'+i).textContent = scores[i]; celebrate(35); }
 function celebrate(count = 90) {
   const cc = document.getElementById('confetti-canvas'), ctx = cc.getContext('2d');
   cc.width = window.innerWidth; cc.height = window.innerHeight;
@@ -669,17 +653,7 @@ function celebrate(count = 90) {
 }
 
 // Timer & Picker + Participation
-let timerSec = 180, timerInt = null;
-function fmtTime(s) { return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
-function setTimer(s) { clearInterval(timerInt); timerInt = null; timerSec = s; document.getElementById('timer-display').textContent = fmtTime(s); document.getElementById('timer-btn').textContent = 'بدء'; }
-function toggleTimer() {
-  if (timerInt) { clearInterval(timerInt); timerInt = null; document.getElementById('timer-btn').textContent = 'بدء'; return; }
-  document.getElementById('timer-btn').textContent = 'إيقاف';
-  timerInt = setInterval(() => {
-    if (timerSec > 0) { timerSec--; document.getElementById('timer-display').textContent = fmtTime(timerSec); }
-    else { clearInterval(timerInt); timerInt = null; document.getElementById('timer-btn').textContent = 'انتهى!'; celebrate(50); }
-  }, 1000);
-}
+
 function resetPool() { pool = [...(studentsData[curLesson.grade]||[])]; document.getElementById('picker-remaining').textContent = `المتبقي في القائمة: ${pool.length} طالباً`; }
 function openPickerModal() { document.getElementById('picker-modal').classList.remove('hidden'); }
 function closePickerModal() { document.getElementById('picker-modal').classList.add('hidden'); }
