@@ -1,1 +1,560 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حصر مشكلات منصة اختبار</title><style>*{box-sizing:border-box}body{margin:0;background:#eef5f3;color:#163936;font:16px/1.65 system-ui}main{max-width:640px;margin:auto;padding:16px}header,form{background:white;border:1px solid #cededa;border-radius:18px;padding:clamp(16px,5vw,32px);margin-bottom:16px}header img{width:78px;float:left}h1{font-size:clamp(23px,5vw,32px);margin:8px 0}.badge{color:#075b54;font-weight:700}.notice{background:#fff1cf;padding:12px;border-radius:10px}label{display:block;font-weight:700;margin-top:15px}input,select,button{width:100%;min-width:0;min-height:46px;border:1px solid #77928d;border-radius:9px;padding:8px 12px;font:inherit;color:inherit;background:white}button{background:#075b54;color:white;margin-top:20px;cursor:pointer}:focus-visible{outline:3px solid #b56b1b;outline-offset:2px}small{display:block}output{display:block;margin-top:10px}</style><main><header><img src="moe-logo.png" alt="وزارة التعليم"><span class="badge">ابتدائية الثقافة · متوسطة الثقافة</span><h1>حصر مشكلات منصة اختبار</h1><p>الاختبار المعياري</p></header><p class="notice"><strong>معاينة تجريبية:</strong> استخدم بيانات وهمية فقط. لا تُرسل البيانات ولا تُحفظ.</p><form autocomplete="off"><label for="grade">الصف الدراسي</label><select id="grade" required><option value="">اختر الصف</option><option>الرابع الابتدائي</option><option>الثاني المتوسط</option></select><small id="school" aria-live="polite"></small><label for="student">اسم الطالب الرباعي</label><input id="student" required maxlength="120"><label for="identity">رقم الهوية / الإقامة</label><input id="identity" dir="ltr" required inputmode="numeric" pattern="[0-9]{10}" aria-describedby="id-hint"><small id="id-hint">10 أرقام إنجليزية فقط (0–9).</small><label for="account">معرف الطالب في منصة مدرستي (الحساب التعليمي)</label><input id="account" dir="ltr" required maxlength="100" autocapitalize="off" spellcheck="false" aria-describedby="suffix"><small id="suffix">اكتب الجزء السابق لـ @ فقط، أو الصق المعرّف كاملًا بالنطاق <bdi>@asrb.moe.gov.sa</bdi>.</small><button>تحقق من الإدخال التجريبي</button><output role="status"></output></form></main><script>const $=id=>document.getElementById(id),form=document.querySelector('form'),out=document.querySelector('output'),suffix='@asrb.moe.gov.sa',schools={'الرابع الابتدائي':['ابتدائية الثقافة','67111'],'الثاني المتوسط':['متوسطة الثقافة','67175']};$('grade').onchange=()=>{$('school').textContent=schools[$('grade').value]?.join(' · ')||''};form.oninput=e=>{out.textContent='';e.target.setCustomValidity('')};form.onsubmit=e=>{e.preventDefault();const account=$('account'),raw=account.value.trim(),prefix=raw.toLowerCase().endsWith(suffix)?raw.slice(0,-suffix.length):raw;if(!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(prefix)){account.setCustomValidity('أدخل معرّفًا صحيحًا بالنطاق المحدد.');account.reportValidity();return}if($('student').value.trim().split(/\s+/).length<4){$('student').setCustomValidity('أدخل الاسم الرباعي.');$('student').reportValidity();return}out.textContent='اجتازت البيانات التجريبية التحقق. لم يُرسل أو يُحفظ شيء.'};</script></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حصر مشكلات منصة اختبار — ابتدائية ومتوسطة الثقافة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script defer src="https://abodahmaj.github.io/science-virtual-labs/assets/visitor-counter.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #f0fdfa;
+      --navy: #1e3a8a;
+      --navy-light: #eff6ff;
+      --success: #166534;
+      --success-bg: #f0fdf4;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #ccfbf1 0%, var(--bg) 45%, #e0e7ff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 70px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card);
+      border-radius: 22px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.09);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0f766e 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 24px 22px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .header-badges {
+      text-align: right;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      opacity: 0.95;
+    }
+
+    .header-badges strong {
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .header img {
+      width: 64px;
+      height: auto;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 5px 7px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 1.38rem;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 0.92rem;
+      opacity: 0.92;
+      line-height: 1.6;
+    }
+
+    .body {
+      padding: 22px;
+    }
+
+    .section-label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .grade-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .grade-btn {
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 13px 10px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .grade-btn span {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .grade-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      box-shadow: 0 6px 14px rgba(15, 118, 110, 0.14);
+    }
+
+    .grade-btn.active span {
+      color: var(--primary);
+    }
+
+    .auto-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-item .k {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .meta-item .v {
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .req {
+      color: var(--danger);
+      margin-right: 3px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      min-height: 48px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .preview-box {
+      margin-top: 7px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-box.valid {
+      display: flex;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .preview-box.invalid {
+      display: flex;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary) 0%, #0d9488 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.24);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .alert {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      line-height: 1.7;
+    }
+
+    .alert.show { display: block; }
+
+    .alert.success {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1.5px solid #86efac;
+    }
+
+    .alert.error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1.5px solid #fca5a5;
+    }
+
+    .reset-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: #166534;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="header-top">
+        <div class="header-badges">
+          <strong>تعليم عسير · إدارة تقويم الأداء المعرفي والمهاري</strong>
+          <span>ابتدائية الثقافة (67111) · متوسطة الثقافة (67175)</span>
+        </div>
+        <img src="moe-logo.png" alt="شعار وزارة التعليم" onerror="this.style.display='none'" />
+      </div>
+      <h1>حصر مشكلات حسابات الطلبة في منصة اختبار</h1>
+      <p>للطلاب الذين لم يتمكنوا من تأدية الاختبار المعياري - الفتري المركزي</p>
+    </header>
+
+    <div class="body">
+      <form id="intakeForm" novalidate autocomplete="off">
+        <span class="section-label">1. اختر الصف الدراسي <span class="req">*</span></span>
+        <div class="grade-tabs" role="radiogroup" aria-label="الصف الدراسي">
+          <button type="button" class="grade-btn active" data-grade="رابع ابتدائي">
+            رابع ابتدائي
+            <span>ابتدائية الثقافة · 67111</span>
+          </button>
+          <button type="button" class="grade-btn" data-grade="ثاني متوسط">
+            ثاني متوسط
+            <span>متوسطة الثقافة · 67175</span>
+          </button>
+        </div>
+
+        <div class="auto-meta" aria-live="polite">
+          <div class="meta-item">
+            <span class="k">اسم المدرسة</span>
+            <span class="v" id="metaSchool">ابتدائية الثقافة</span>
+          </div>
+          <div class="meta-item">
+            <span class="k">الرقم الإحصائي</span>
+            <span class="v" id="metaCode">67111</span>
+          </div>
+          <div class="meta-item">
+            <span class="k">الجنس</span>
+            <span class="v">بنين</span>
+          </div>
+          <div class="meta-item">
+            <span class="k">نوع الاختبار</span>
+            <span class="v">معياري</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="student">2. اسم الطالب الرباعي <span class="req">*</span></label>
+          <input type="text" id="student" name="student" maxlength="120" required placeholder="مثال: محمد عبدالله سعيد القحطاني" />
+          <div class="hint">اكتب الاسم الرباعي كاملاً كما هو في نظام نور.</div>
+        </div>
+
+        <div class="field">
+          <label for="identity">3. رقم الهوية / الإقامة <span class="req">*</span></label>
+          <input type="text" id="identity" name="identity" dir="ltr" inputmode="numeric" maxlength="10" required placeholder="10XXXXXXXX" />
+          <div class="hint">يجب أن يتكون من 10 أرقام فقط.</div>
+          <div id="idPreview" class="preview-box"></div>
+        </div>
+
+        <div class="field">
+          <label for="account">4. حساب الطالب (معرّف منصة مدرستي) <span class="req">*</span></label>
+          <input type="text" id="account" name="account" dir="ltr" maxlength="100" autocapitalize="off" spellcheck="false" required placeholder="مثال: s12345 أو s12345@asrb.moe.gov.sa" />
+          <div class="hint">اكتب معرف الطالب فقط وسيُضاف النطاق <bdi dir="ltr">@asrb.moe.gov.sa</bdi> تلقائياً، أو الصق الحساب التعليمي كاملاً.</div>
+          <div id="accPreview" class="preview-box"></div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">إرسال البيانات ✅</button>
+
+        <div id="resultAlert" class="alert" role="status"></div>
+      </form>
+    </div>
+  </main>
+
+  <p class="footer-note">بياناتك تُرسل مباشرة ومشفّرة إلى سجل المدرسة لمعالجة مشكلة الحساب في منصة اختبار.</p>
+
+  <script>
+    const API_URL = "https://culture-exam-intake.pages.dev/api/submit";
+    const DEFAULT_DOMAIN = "@asrb.moe.gov.sa";
+
+    const SCHOOLS = {
+      "رابع ابتدائي": { school: "ابتدائية الثقافة", code: "67111" },
+      "ثاني متوسط": { school: "متوسطة الثقافة", code: "67175" }
+    };
+
+    let selectedGrade = "رابع ابتدائي";
+
+    const gradeBtns = document.querySelectorAll(".grade-btn");
+    const metaSchool = document.getElementById("metaSchool");
+    const metaCode = document.getElementById("metaCode");
+    const studentInput = document.getElementById("student");
+    const identityInput = document.getElementById("identity");
+    const accountInput = document.getElementById("account");
+    const idPreview = document.getElementById("idPreview");
+    const accPreview = document.getElementById("accPreview");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultAlert = document.getElementById("resultAlert");
+    const form = document.getElementById("intakeForm");
+
+    function toWesternDigits(str) {
+      return String(str || "")
+        .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+        .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+    }
+
+    function normalizeAccount(raw) {
+      let val = toWesternDigits(raw).trim().toLowerCase();
+      if (!val) return "";
+      if (!val.includes("@")) val += DEFAULT_DOMAIN;
+      return val;
+    }
+
+    function isValidAccount(acc) {
+      const parts = acc.split("@");
+      if (parts.length !== 2) return false;
+      const [local, domain] = parts;
+      return /^[a-z0-9][a-z0-9._-]{1,63}$/.test(local) && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain);
+    }
+
+    gradeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        gradeBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedGrade = btn.dataset.grade;
+        metaSchool.textContent = SCHOOLS[selectedGrade].school;
+        metaCode.textContent = SCHOOLS[selectedGrade].code;
+      });
+    });
+
+    identityInput.addEventListener("input", () => {
+      const clean = toWesternDigits(identityInput.value).replace(/\D/g, "").slice(0, 10);
+      identityInput.value = clean;
+      if (!clean) {
+        idPreview.className = "preview-box";
+        return;
+      }
+      if (/^\d{10}$/.test(clean)) {
+        idPreview.className = "preview-box valid";
+        idPreview.innerHTML = `<span>✅ رقم هوية مكتمل (10 أرقام)</span><strong dir="ltr">${clean}</strong>`;
+      } else {
+        idPreview.className = "preview-box invalid";
+        idPreview.innerHTML = `<span>⚠️ متبقي ${10 - clean.length} أرقام (${clean.length}/10)</span>`;
+      }
+    });
+
+    accountInput.addEventListener("input", () => {
+      const raw = accountInput.value.trim();
+      if (!raw) {
+        accPreview.className = "preview-box";
+        return;
+      }
+      const norm = normalizeAccount(raw);
+      if (isValidAccount(norm)) {
+        accPreview.className = "preview-box valid";
+        accPreview.innerHTML = `<span>✅ الحساب المعتمد:</span><strong dir="ltr">${norm}</strong>`;
+      } else {
+        accPreview.className = "preview-box invalid";
+        accPreview.innerHTML = `<span>⚠️ تأكد من كتابة معرف الطالب بشكل صحيح (حروف إنجليزية وأرقام فقط)</span>`;
+      }
+    });
+
+    function showAlert(type, html) {
+      resultAlert.className = `alert show ${type}`;
+      resultAlert.innerHTML = html;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      resultAlert.className = "alert";
+
+      const student = studentInput.value.trim().replace(/\s+/g, " ");
+      const identity = toWesternDigits(identityInput.value).replace(/\D/g, "");
+      const account = normalizeAccount(accountInput.value);
+
+      if (student.split(" ").filter(Boolean).length < 4) {
+        showAlert("error", "⚠️ يرجى كتابة اسم الطالب الرباعي كاملاً (4 كلمات على الأقل).");
+        studentInput.focus();
+        return;
+      }
+      if (!/^\d{10}$/.test(identity)) {
+        showAlert("error", "⚠️ رقم الهوية / الإقامة يجب أن يتكون من 10 أرقام صحيحة.");
+        identityInput.focus();
+        return;
+      }
+      if (!isValidAccount(account)) {
+        showAlert("error", "⚠️ يرجى إدخال معرف الطالب للحساب التعليمي (مدرستي) بشكل صحيح.");
+        accountInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جاري الإرسال والحفظ...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            grade: selectedGrade,
+            student,
+            identity,
+            account
+          })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.ok) {
+          const r = data.record;
+          showAlert(
+            "success",
+            `<strong>🎉 ${data.message}</strong><br>
+             • المدرسة: <strong>${r.school}</strong> (${r.code})<br>
+             • الصف: <strong>${r.grade}</strong> · نوع الاختبار: <strong>${r.exam}</strong><br>
+             • الطالب: <strong>${r.student}</strong><br>
+             • الهوية: <strong dir="ltr">${r.identity}</strong><br>
+             • الحساب: <strong dir="ltr">${r.account}</strong><br>
+             <button type="button" class="reset-link" id="anotherBtn">تسجيل طالب آخر</button>`
+          );
+          form.reset();
+          idPreview.className = "preview-box";
+          accPreview.className = "preview-box";
+          document.getElementById("anotherBtn")?.addEventListener("click", () => {
+            resultAlert.className = "alert";
+            studentInput.focus();
+          });
+        } else {
+          showAlert("error", `❌ ${data.error || "تعذر حفظ البيانات، حاول مرة أخرى."}`);
+        }
+      } catch (err) {
+        showAlert("error", "❌ تعذر الاتصال بالخادم. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "إرسال البيانات ✅";
+      }
+    });
+  </script>
+</body>
+</html>
