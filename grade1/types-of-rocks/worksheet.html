@@ -318,42 +318,67 @@
       <div id="classifyList"></div>
     </div>
 
-    <!-- السؤال الثالث -->
+    <!-- السؤال الثالث (موضوعي - تحليل) -->
     <div class="card">
       <div class="q-header">
-        <span>٣. فسّر علمياً ما يلي:</span>
+        <span>٣. اختر التفسير العلمي الصحيح لكل حالة مما يلي:</span>
         <span class="cog-tag">تحليل</span>
       </div>
-      <div style="margin-bottom:14px;">
-        <label class="field-label" for="q3a">أ) لا توجد بلورات واضحة في صخر الزجاج البركاني (الأوبسيديان):</label>
-        <textarea id="q3a" rows="2" required placeholder="اكتب التفسير العلمي هنا..."></textarea>
+      <div class="mcq-item">
+        <div class="mcq-prompt">أ) لا توجد بلورات واضحة في صخر الزجاج البركاني (الأوبسيديان)؛ لأن:</div>
+        <div class="options-grid" style="grid-template-columns: 1fr;">
+          <label class="opt-label"><input type="radio" name="q3a" value="اللابة بردت بسرعة كبيرة جداً على السطح فلم تتاح فرصة لتشكل البلورات" required /> اللابة بردت بسرعة كبيرة جداً على السطح فلم تتاح فرصة لتشكل البلورات</label>
+          <label class="opt-label"><input type="radio" name="q3a" value="الصهارة بردت ببطء شديد في باطن الأرض خلال ملايين السنين" /> الصهارة بردت ببطء شديد في باطن الأرض خلال ملايين السنين</label>
+          <label class="opt-label"><input type="radio" name="q3a" value="الصخر تكوّن من تراص وتلاحم فتات الرسوبيات عبر الزمن" /> الصخر تكوّن من تراص وتلاحم فتات الرسوبيات عبر الزمن</label>
+          <label class="opt-label"><input type="radio" name="q3a" value="الصخر تعرّض لضغط وحرارة مرتفعة دون أن ينصهر" /> الصخر تعرّض لضغط وحرارة مرتفعة دون أن ينصهر</label>
+        </div>
       </div>
-      <div>
-        <label class="field-label" for="q3b">ب) تكثر أحافير الرخويات ذات الهيكل الخارجي مقارنة بالكائنات الرخوة:</label>
-        <textarea id="q3b" rows="2" required placeholder="اكتب التفسير العلمي هنا..."></textarea>
+      <div class="mcq-item" style="margin-bottom:0;">
+        <div class="mcq-prompt">ب) تكثر أحافير الرخويات ذات الهيكل الخارجي مقارنة بالكائنات الرخوة؛ لأن:</div>
+        <div class="options-grid" style="grid-template-columns: 1fr;">
+          <label class="opt-label"><input type="radio" name="q3b" value="لها هيكلاً خارجياً صلباً يقاوم التحلل ويُحفظ بالدفن السريع" required /> لها هيكلاً خارجياً صلباً يقاوم التحلل ويُحفظ بالدفن السريع</label>
+          <label class="opt-label"><input type="radio" name="q3b" value="تعيش في الصخور النارية السطحية فقط" /> تعيش في الصخور النارية السطحية فقط</label>
+          <label class="opt-label"><input type="radio" name="q3b" value="أجسامها تذوب في ماء البحر وتكوّن ملح الهاليت" /> أجسامها تذوب في ماء البحر وتكوّن ملح الهاليت</label>
+          <label class="opt-label"><input type="radio" name="q3b" value="لا تتأثر بالعوامل الجوية حتى لو بقيت مكشوفة تماماً" /> لا تتأثر بالعوامل الجوية حتى لو بقيت مكشوفة تماماً</label>
+        </div>
       </div>
     </div>
 
-    <!-- السؤال الرابع -->
+    <!-- السؤال الرابع (موضوعي - تقويم) -->
     <div class="card">
       <div class="q-header">
-        <span>٤. تتبّع في المخطط كيف يتحول صخر رسوبي إلى متحول ثم إلى ناري:</span>
+        <span>٤. أكمل مخطط دورة الصخر باختيار العملية الصحيحة في كل مرحلة:</span>
         <span class="cog-tag">تقويم</span>
       </div>
       <div class="flow-box">
         <div class="flow-step">
           <span class="rock-chip">صخر رسوبي</span>
           <span>⬅ (بفعل:</span>
-          <input type="text" id="q4a" required placeholder="العاملان المؤثران دون انصهار..." style="flex:1; min-width:200px;" />
+          <select id="q4a" required style="flex:1; min-width:230px;">
+            <option value="">-- اختر العملية --</option>
+            <option value="ضغط كبير وحرارة مرتفعة دون انصهار">ضغط كبير وحرارة مرتفعة دون انصهار</option>
+            <option value="تبريد سريع للابة على السطح">تبريد سريع للابة على السطح</option>
+            <option value="تجوية وتعرية ونقل الفتات">تجوية وتعرية ونقل الفتات</option>
+          </select>
           <span>) ⬅</span>
           <span class="rock-chip">صخر متحول</span>
         </div>
         <div class="flow-step">
           <span class="rock-chip">صخر متحول</span>
           <span>⬅ (يحدث:</span>
-          <input type="text" id="q4b" required placeholder="التحول إلى صهارة..." style="flex:1; min-width:140px;" />
+          <select id="q4b" required style="flex:1; min-width:170px;">
+            <option value="">-- الخطوة ١ --</option>
+            <option value="انصهار إلى صهارة">انصهار إلى صهارة</option>
+            <option value="تراص وتلاحم">تراص وتلاحم</option>
+            <option value="تبخر ماء البحر">تبخر ماء البحر</option>
+          </select>
           <span>ثم</span>
-          <input type="text" id="q4c" required placeholder="ما يحدث للصهارة..." style="flex:1; min-width:140px;" />
+          <select id="q4c" required style="flex:1; min-width:170px;">
+            <option value="">-- الخطوة ٢ --</option>
+            <option value="تبريد وتصلب">تبريد وتصلب</option>
+            <option value="دفن سريع للأحافير">دفن سريع للأحافير</option>
+            <option value="تحلل عضوي">تحلل عضوي</option>
+          </select>
           <span>) ⬅</span>
           <span class="rock-chip">صخر ناري</span>
         </div>
@@ -438,14 +463,14 @@
     const q1b = document.querySelector('input[name="q1b"]:checked')?.value || "";
 
     let autoScore = 0;
-    const maxAuto = 8;
+    const maxAuto = 13;
     const feedback = [];
 
     if (q1a === "الجرانيت") { autoScore++; feedback.push({ ok: true, txt: "س١-أ: إجابة صحيحة (الجرانيت)." }); }
-    else { feedback.push({ ok: false, txt: `س١-أ: إجابتك (${q1a}) — الصحيح: الجرانيت.` }); }
+    else { feedback.push({ ok: false, txt: `س١-أ: اخترت (${q1a}) — الصحيح: الجرانيت.` }); }
 
     if (q1b === "الرسوبية") { autoScore++; feedback.push({ ok: true, txt: "س١-ب: إجابة صحيحة (الرسوبية)." }); }
-    else { feedback.push({ ok: false, txt: `س١-ب: إجابتك (${q1b}) — الصحيح: الرسوبية.` }); }
+    else { feedback.push({ ok: false, txt: `س١-ب: اخترت (${q1b}) — الصحيح: الرسوبية.` }); }
 
     const classifyAnswers = {};
     CLASSIFY_ITEMS.forEach(item => {
@@ -459,6 +484,32 @@
       }
     });
 
+    const q3a = document.querySelector('input[name="q3a"]:checked')?.value || "";
+    const q3b = document.querySelector('input[name="q3b"]:checked')?.value || "";
+    const q3aAns = "اللابة بردت بسرعة كبيرة جداً على السطح فلم تتاح فرصة لتشكل البلورات";
+    const q3bAns = "لها هيكلاً خارجياً صلباً يقاوم التحلل ويُحفظ بالدفن السريع";
+
+    if (q3a === q3aAns) { autoScore++; feedback.push({ ok: true, txt: "س٣-أ: تفسير صحيح." }); }
+    else { feedback.push({ ok: false, txt: `س٣-أ: إجابة غير دقيقة — الصحيح: ${q3aAns}.` }); }
+
+    if (q3b === q3bAns) { autoScore++; feedback.push({ ok: true, txt: "س٣-ب: تفسير صحيح." }); }
+    else { feedback.push({ ok: false, txt: `س٣-ب: إجابة غير دقيقة — الصحيح: ${q3bAns}.` }); }
+
+    const q4a = document.getElementById("q4a").value;
+    const q4b = document.getElementById("q4b").value;
+    const q4c = document.getElementById("q4c").value;
+
+    if (q4a === "ضغط كبير وحرارة مرتفعة دون انصهار") { autoScore++; feedback.push({ ok: true, txt: "س٤ (التحول): صحيح." }); }
+    else { feedback.push({ ok: false, txt: `س٤ (التحول): اخترت (${q4a}) — الصحيح: ضغط كبير وحرارة مرتفعة دون انصهار.` }); }
+
+    if (q4b === "انصهار إلى صهارة") { autoScore++; feedback.push({ ok: true, txt: "س٤ (الخطوة ١): صحيح (انصهار إلى صهارة)." }); }
+    else { feedback.push({ ok: false, txt: `س٤ (الخطوة ١): اخترت (${q4b}) — الصحيح: انصهار إلى صهارة.` }); }
+
+    if (q4c === "تبريد وتصلب") { autoScore++; feedback.push({ ok: true, txt: "س٤ (الخطوة ٢): صحيح (تبريد وتصلب)." }); }
+    else { feedback.push({ ok: false, txt: `س٤ (الخطوة ٢): اخترت (${q4c}) — الصحيح: تبريد وتصلب.` }); }
+
+    const pct = Math.round((autoScore / maxAuto) * 100);
+
     const payload = {
       timestamp: new Date().toISOString(),
       lessonId: LESSON_ID,
@@ -471,13 +522,13 @@
         q1a,
         q1b,
         classify: classifyAnswers,
-        q3a: document.getElementById("q3a").value.trim(),
-        q3b: document.getElementById("q3b").value.trim(),
-        q4: `${document.getElementById("q4a").value.trim()} -> ${document.getElementById("q4b").value.trim()} ثم ${document.getElementById("q4c").value.trim()}`
+        q3a,
+        q3b,
+        q4: `${q4a} -> ${q4b} ثم ${q4c}`
       }
     };
 
-    let syncNote = "تم حفظ الإجابة محلياً (بانتظار ربط رابط Google Apps Script في الصفحة).";
+    let syncNote = "تم التصحيح الآلي الفوري (بانتظار ربط رابط Google Apps Script لإرسال النتيجة إلى السجل).";
     if (APPS_SCRIPT_URL) {
       try {
         await fetch(APPS_SCRIPT_URL, {
@@ -486,7 +537,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        syncNote = "تم إرسال إجاباتك بنجاح إلى سجل المعلم!";
+        syncNote = "تم إرسال إجاباتك ودرجتك بنجاح إلى سجل المعلم!";
       } catch (err) {
         syncNote = "تعذر الاتصال بالخادم، يرجى إعادة المحاولة أو تصوير الشاشة للمعلم.";
       }
@@ -496,9 +547,8 @@
     rBox.style.display = "block";
     document.getElementById("resultSummary").innerHTML = `
       الطالب: <strong>${studentName}</strong> (${studentClass})<br>
-      الدرجة الآلية (الأسئلة الموضوعية): <strong>${autoScore} / ${maxAuto}</strong><br>
-      <span style="color:#0f766e;">${syncNote}</span><br>
-      <span style="font-size:13px; color:#475569;">(الأسئلة المقالية س٣ وس٤ محفوظة وستتم مراجعتها من المعلم)</span>
+      الدرجة النهائية الآلية: <strong>${autoScore} / ${maxAuto} (${pct}%)</strong><br>
+      <span style="color:#0f766e;">${syncNote}</span>
     `;
     const fbEl = document.getElementById("feedbackList");
     fbEl.innerHTML = feedback.map(f => `<div class="${f.ok ? 'fb-ok' : 'fb-err'}">${f.ok ? '✅' : '❌'} ${f.txt}</div>`).join("");
