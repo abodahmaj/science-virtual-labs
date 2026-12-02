@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة أوراق العمل التفاعلية | أ. علي جبريل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 16px;
+      padding-bottom: 60px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 12px 28px rgba(15, 118, 110, 0.22);
+    }
+    .hero h1 { font-size: 26px; font-weight: 900; }
+    .hero p { font-size: 14px; opacity: 0.92; margin-top: 4px; }
+    .back-btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .grade-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      font-family: 'Cairo', sans-serif;
+      padding: 10px 22px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .ws-card {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .ws-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tag-g1 { background: #ffedd5; color: #9a3412; }
+    .tag-g3 { background: #ccfbf1; color: #115e59; }
+    .ws-title { font-size: 20px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+    .ws-desc { font-size: 14px; color: #475569; font-weight: 600; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      flex: 1;
+      text-decoration: none;
+      text-align: center;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      background: #0f766e;
+    }
+    .btn-primary.orange { background: #c2410c; }
+    .btn-secondary {
+      flex: 1;
+      text-decoration: none;
+      text-align: center;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+    }
+    .footer-note { text-align: center; margin-top: 28px; font-size: 13px; font-weight: 700; color: #64748b; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div>
+      <h1>✍️ بوابة أوراق العمل التفاعلية</h1>
+      <p>حل أوراق العمل عن بُعد بالتصحيح الآلي الفوري من ١٠ درجات، ومتابعة تقارير الإنجاز</p>
+    </div>
+    <a class="back-btn" href="../index.html">🏠 الرئيسية</a>
+  </div>
+
+  <div class="grade-tabs">
+    <button class="tab-btn active" onclick="filterGrade('all', this)">الجميع</button>
+    <button class="tab-btn" onclick="filterGrade('g1', this)">🪨 الأول المتوسط</button>
+    <button class="tab-btn" onclick="filterGrade('g3', this)">⚛️ الثالث المتوسط</button>
+  </div>
+
+  <div class="cards-grid" id="cardsGrid">
+    <div class="ws-card" data-grade="g3">
+      <div>
+        <span class="ws-tag tag-g3">ثالث متوسط — الفصل السادس</span>
+        <div class="ws-title">⚛️ مقدمة في الجدول الدوري</div>
+        <div class="ws-desc">ورقة عمل موضوعية بالكامل (اختيار من متعدد وتصنيف العناصر ومفتاح العنصر) من ١٠ درجات.</div>
+      </div>
+      <div class="actions">
+        <a class="btn-primary" href="../grade3/periodic-table-intro/worksheet.html">حل الورقة ←</a>
+        <a class="btn-secondary" href="../reports/remote-worksheets/?lesson=g3_periodic_table_intro">📊 التقرير</a>
+      </div>
+    </div>
+
+    <div class="ws-card" data-grade="g1">
+      <div>
+        <span class="ws-tag tag-g1">أول متوسط — الفصل الخامس</span>
+        <div class="ws-title">🪨 أنواع الصخور</div>
+        <div class="ws-desc">ورقة عمل موضوعية بالكامل (اختيار من متعدد، تصنيف الصخور، ودورة الصخر) من ١٠ درجات.</div>
+      </div>
+      <div class="actions">
+        <a class="btn-primary orange" href="../grade1/types-of-rocks/worksheet.html">حل الورقة ←</a>
+        <a class="btn-secondary" href="../reports/remote-worksheets/?lesson=g1_types_of_rocks">📊 التقرير</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">معلم المادة: علي جبريل - مجمع الثقافة التعليمي</div>
+</div>
+
+<script>
+  function filterGrade(grade, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.ws-card').forEach(card => {
+      card.style.display = (grade === 'all' || card.dataset.grade === grade) ? 'flex' : 'none';
+    });
+  }
+</script>
+</body>
+</html>
