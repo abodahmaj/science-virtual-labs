@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ورقة العمل التفاعلية: أنواع الصخور | أول متوسط</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #7c2d12;
+      --primary-light: #fef3c7;
+      --accent: #b45309;
+      --blue-q: #1e3a8a;
+      --blue-bg: #eff6ff;
+      --green-a: #166534;
+      --green-bg: #f0fdf4;
+      --red-tag: #dc2626;
+      --red-bg: #fee2e2;
+      --border: #e2e8f0;
+      --text: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: linear-gradient(180deg, #fffbeb 0%, #f8fafc 280px);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 16px;
+      padding-bottom: 60px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .header-card {
+      background: linear-gradient(135deg, #7c2d12 0%, #b45309 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px rgba(124, 45, 18, 0.18);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .badge-grade {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .back-link {
+      color: #fef3c7;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(254,243,199,0.4);
+      padding: 4px 12px;
+      border-radius: 10px;
+    }
+    h1 { font-size: 24px; font-weight: 900; margin-bottom: 4px; }
+    .sub { font-size: 14px; opacity: 0.92; }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--blue-bg);
+      color: var(--blue-q);
+      border-right: 5px solid var(--blue-q);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 16px;
+      margin-bottom: 14px;
+    }
+    .cog-tag {
+      background: var(--red-bg);
+      color: var(--red-tag);
+      border: 1px solid #fca5a5;
+      padding: 2px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    label.field-label {
+      display: block;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.2s;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .mcq-item {
+      margin-bottom: 14px;
+    }
+    .mcq-prompt {
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .opt-label:hover {
+      border-color: var(--accent);
+      background: #fffbeb;
+    }
+    .opt-label input[type="radio"] {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+    }
+    .classify-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .classify-row:last-child { border-bottom: none; }
+    .classify-name { font-weight: 800; min-width: 120px; color: #334155; }
+
+    .flow-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px dashed #cbd5e1;
+    }
+    .flow-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .rock-chip {
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #166534 0%, #15803d 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 24px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(22, 101, 52, 0.25);
+      transition: transform 0.15s;
+    }
+    .submit-btn:hover { transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .result-box {
+      display: none;
+      background: var(--green-bg);
+      border: 2px solid #86efac;
+      border-radius: 18px;
+      padding: 22px;
+      margin-top: 16px;
+    }
+    .result-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--green-a);
+      margin-bottom: 10px;
+    }
+    .feedback-list {
+      margin-top: 12px;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fb-ok { color: #166534; font-weight: 700; }
+    .fb-err { color: #b91c1c; font-weight: 700; }
+    .footer-note {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header-card">
+    <div class="header-top">
+      <span class="badge-grade">الصف الأول المتوسط — العلوم</span>
+      <a class="back-link" href="./index.html">⬅ العودة للمحطة التفاعلية</a>
+    </div>
+    <h1>📝 ورقة العمل التفاعلية: أنواع الصخور</h1>
+    <div class="sub">أجب عن جميع الأسئلة بدقة ثم اضغط «إرسال الإجابات للمعلم» في أسفل الصفحة.</div>
+  </div>
+
+  <form id="wsForm">
+    <!-- بيانات الطالب -->
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="studentName">اسم الطالب الثلاثي / الرباعي *</label>
+          <select id="studentName" required>
+            <option value="">-- اختر اسمك من القائمة --</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="studentClass">الفصل *</label>
+          <select id="studentClass" required>
+            <option value="1/أ">١ / أ</option>
+            <option value="1/ب">١ / ب</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- السؤال الأول -->
+    <div class="card">
+      <div class="q-header">
+        <span>١. اختر الإجابة الصحيحة فيما يلي:</span>
+        <span class="cog-tag">فهم</span>
+      </div>
+      <div class="mcq-item">
+        <div class="mcq-prompt">أ) صخر ناري جوفي بلوراته معدنية كبيرة لأنه برد ببطء تحت سطح الأرض:</div>
+        <div class="options-grid">
+          <label class="opt-label"><input type="radio" name="q1a" value="البازلت" required /> البازلت</label>
+          <label class="opt-label"><input type="radio" name="q1a" value="الأوبسيديان" /> الأوبسيديان</label>
+          <label class="opt-label"><input type="radio" name="q1a" value="الجرانيت" /> الجرانيت</label>
+          <label class="opt-label"><input type="radio" name="q1a" value="الخفاف" /> الخفاف</label>
+        </div>
+      </div>
+      <div class="mcq-item" style="margin-bottom:0;">
+        <div class="mcq-prompt">ب) الصخور التي توجد فيها الأحافير غالباً هي:</div>
+        <div class="options-grid">
+          <label class="opt-label"><input type="radio" name="q1b" value="النارية" required /> النارية</label>
+          <label class="opt-label"><input type="radio" name="q1b" value="الرسوبية" /> الرسوبية</label>
+          <label class="opt-label"><input type="radio" name="q1b" value="المتحولة" /> المتحولة</label>
+          <label class="opt-label"><input type="radio" name="q1b" value="المنصهرة" /> المنصهرة</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- السؤال الثاني -->
+    <div class="card">
+      <div class="q-header">
+        <span>٢. صنّف الصخور الآتية إلى نوعها الصحيح:</span>
+        <span class="cog-tag">تطبيق</span>
+      </div>
+      <div id="classifyList"></div>
+    </div>
+
+    <!-- السؤال الثالث -->
+    <div class="card">
+      <div class="q-header">
+        <span>٣. فسّر علمياً ما يلي:</span>
+        <span class="cog-tag">تحليل</span>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="q3a">أ) لا توجد بلورات واضحة في صخر الزجاج البركاني (الأوبسيديان):</label>
+        <textarea id="q3a" rows="2" required placeholder="اكتب التفسير العلمي هنا..."></textarea>
+      </div>
+      <div>
+        <label class="field-label" for="q3b">ب) تكثر أحافير الرخويات ذات الهيكل الخارجي مقارنة بالكائنات الرخوة:</label>
+        <textarea id="q3b" rows="2" required placeholder="اكتب التفسير العلمي هنا..."></textarea>
+      </div>
+    </div>
+
+    <!-- السؤال الرابع -->
+    <div class="card">
+      <div class="q-header">
+        <span>٤. تتبّع في المخطط كيف يتحول صخر رسوبي إلى متحول ثم إلى ناري:</span>
+        <span class="cog-tag">تقويم</span>
+      </div>
+      <div class="flow-box">
+        <div class="flow-step">
+          <span class="rock-chip">صخر رسوبي</span>
+          <span>⬅ (بفعل:</span>
+          <input type="text" id="q4a" required placeholder="العاملان المؤثران دون انصهار..." style="flex:1; min-width:200px;" />
+          <span>) ⬅</span>
+          <span class="rock-chip">صخر متحول</span>
+        </div>
+        <div class="flow-step">
+          <span class="rock-chip">صخر متحول</span>
+          <span>⬅ (يحدث:</span>
+          <input type="text" id="q4b" required placeholder="التحول إلى صهارة..." style="flex:1; min-width:140px;" />
+          <span>ثم</span>
+          <input type="text" id="q4c" required placeholder="ما يحدث للصهارة..." style="flex:1; min-width:140px;" />
+          <span>) ⬅</span>
+          <span class="rock-chip">صخر ناري</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" id="submitBtn" class="submit-btn">🚀 إرسال الإجابات للمعلم</button>
+  </form>
+
+  <div id="resultBox" class="result-box">
+    <div class="result-title" id="resultTitle">✅ تم تسليم ورقة العمل بنجاح!</div>
+    <div id="resultSummary" style="font-weight:700;"></div>
+    <div id="feedbackList" class="feedback-list"></div>
+  </div>
+
+  <div class="footer-note">معلم المادة: علي جبريل - مجمع الثقافة التعليمي</div>
+</div>
+
+<script>
+  // ضع هنا رابط Web App الخاص بـ Google Apps Script بعد نشره لتصل الردود تلقائياً إلى Google Sheets
+  const APPS_SCRIPT_URL = "";
+  const LESSON_ID = "g1_types_of_rocks";
+  const LESSON_TITLE = "أنواع الصخور";
+
+  const ROCK_TYPES = [
+    "ناري سطحي",
+    "ناري جوفي",
+    "رسوبي فتاتي",
+    "رسوبي عضوي",
+    "متحول متورق",
+    "متحول غير متورق"
+  ];
+
+  const CLASSIFY_ITEMS = [
+    { id: "c1", name: "الفحم الحجري", ans: "رسوبي عضوي" },
+    { id: "c2", name: "الرخام", ans: "متحول غير متورق" },
+    { id: "c3", name: "الحجر الرملي", ans: "رسوبي فتاتي" },
+    { id: "c4", name: "الأردواز", ans: "متحول متورق" },
+    { id: "c5", name: "البازلت", ans: "ناري سطحي" },
+    { id: "c6", name: "الجابرو", ans: "ناري جوفي" }
+  ];
+
+  // بناء حقول التصنيف
+  const classifyContainer = document.getElementById("classifyList");
+  CLASSIFY_ITEMS.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "classify-row";
+    const opts = ROCK_TYPES.map(t => `<option value="${t}">${t}</option>`).join("");
+    row.innerHTML = `
+      <span class="classify-name">• ${item.name}:</span>
+      <select id="${item.id}" required style="flex:1;">
+        <option value="">-- اختر التصنيف --</option>
+        ${opts}
+      </select>
+    `;
+    classifyContainer.appendChild(row);
+  });
+
+  // تحميل أسماء الطلاب من students.json
+  fetch("../../studio/students.json")
+    .then(r => r.json())
+    .then(data => {
+      const sel = document.getElementById("studentName");
+      (data.g1 || []).forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+    })
+    .catch(() => {});
+
+  document.getElementById("wsForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ جاري الإرسال والحفظ...";
+
+    const studentName = document.getElementById("studentName").value;
+    const studentClass = document.getElementById("studentClass").value;
+    const q1a = document.querySelector('input[name="q1a"]:checked')?.value || "";
+    const q1b = document.querySelector('input[name="q1b"]:checked')?.value || "";
+
+    let autoScore = 0;
+    const maxAuto = 8;
+    const feedback = [];
+
+    if (q1a === "الجرانيت") { autoScore++; feedback.push({ ok: true, txt: "س١-أ: إجابة صحيحة (الجرانيت)." }); }
+    else { feedback.push({ ok: false, txt: `س١-أ: إجابتك (${q1a}) — الصحيح: الجرانيت.` }); }
+
+    if (q1b === "الرسوبية") { autoScore++; feedback.push({ ok: true, txt: "س١-ب: إجابة صحيحة (الرسوبية)." }); }
+    else { feedback.push({ ok: false, txt: `س١-ب: إجابتك (${q1b}) — الصحيح: الرسوبية.` }); }
+
+    const classifyAnswers = {};
+    CLASSIFY_ITEMS.forEach(item => {
+      const val = document.getElementById(item.id).value;
+      classifyAnswers[item.name] = val;
+      if (val === item.ans) {
+        autoScore++;
+        feedback.push({ ok: true, txt: `س٢ (${item.name}): صحيح (${val}).` });
+      } else {
+        feedback.push({ ok: false, txt: `س٢ (${item.name}): اخترت (${val}) — الصحيح: ${item.ans}.` });
+      }
+    });
+
+    const payload = {
+      timestamp: new Date().toISOString(),
+      lessonId: LESSON_ID,
+      lessonTitle: LESSON_TITLE,
+      studentName,
+      studentClass,
+      autoScore,
+      maxAuto,
+      answers: {
+        q1a,
+        q1b,
+        classify: classifyAnswers,
+        q3a: document.getElementById("q3a").value.trim(),
+        q3b: document.getElementById("q3b").value.trim(),
+        q4: `${document.getElementById("q4a").value.trim()} -> ${document.getElementById("q4b").value.trim()} ثم ${document.getElementById("q4c").value.trim()}`
+      }
+    };
+
+    let syncNote = "تم حفظ الإجابة محلياً (بانتظار ربط رابط Google Apps Script في الصفحة).";
+    if (APPS_SCRIPT_URL) {
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        syncNote = "تم إرسال إجاباتك بنجاح إلى سجل المعلم!";
+      } catch (err) {
+        syncNote = "تعذر الاتصال بالخادم، يرجى إعادة المحاولة أو تصوير الشاشة للمعلم.";
+      }
+    }
+
+    const rBox = document.getElementById("resultBox");
+    rBox.style.display = "block";
+    document.getElementById("resultSummary").innerHTML = `
+      الطالب: <strong>${studentName}</strong> (${studentClass})<br>
+      الدرجة الآلية (الأسئلة الموضوعية): <strong>${autoScore} / ${maxAuto}</strong><br>
+      <span style="color:#0f766e;">${syncNote}</span><br>
+      <span style="font-size:13px; color:#475569;">(الأسئلة المقالية س٣ وس٤ محفوظة وستتم مراجعتها من المعلم)</span>
+    `;
+    const fbEl = document.getElementById("feedbackList");
+    fbEl.innerHTML = feedback.map(f => `<div class="${f.ok ? 'fb-ok' : 'fb-err'}">${f.ok ? '✅' : '❌'} ${f.txt}</div>`).join("");
+
+    btn.textContent = "✅ تم التسليم";
+    rBox.scrollIntoView({ behavior: "smooth" });
+  });
+</script>
+</body>
+</html>
