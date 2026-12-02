@@ -214,6 +214,7 @@
           </select>
         </div>
       </div>
+      <div id="dupWarning" style="display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:#fef2f2;border:1.5px solid #fca5a5;color:#b91c1c;font-weight:700;font-size:0.95rem;"></div>
     </div>
 
     <!-- السؤال الأول -->
@@ -316,6 +317,29 @@
     classifyContainer.appendChild(row);
   });
 
+  const submittedStudents = new Set();
+  const normName = s => String(s || "").replace(/\s+/g, " ").trim();
+
+  function updateDuplicateLock(name) {
+    const clean = normName(name);
+    const warn = document.getElementById("dupWarning");
+    const btn = document.getElementById("submitBtn");
+    const localDone = clean && localStorage.getItem(`ws_submitted_${LESSON_ID}_${clean}`) === "1";
+    const isDup = clean && (submittedStudents.has(clean) || localDone);
+    if (isDup) {
+      warn.style.display = "block";
+      warn.textContent = `⚠️ تنبيه: تم تسليم هذه الورقة مسبقاً باسم الطالب (${clean})، ولا يُسمح بأداء أو إرسال الورقة أكثر من مرة.`;
+      btn.disabled = true;
+      btn.textContent = "🔒 تم التسليم مسبقاً — لا يمكن الإرسال مرة أخرى";
+    } else {
+      warn.style.display = "none";
+      warn.textContent = "";
+      btn.disabled = false;
+      btn.textContent = "✅ تسليم الورقة والتصحيح الفوري";
+    }
+    return isDup;
+  }
+
   fetch("../../studio/students.json")
     .then(r => r.json())
     .then(data => {
@@ -329,13 +353,42 @@
     })
     .catch(() => {});
 
+  fetch(APPS_SCRIPT_URL)
+    .then(r => r.json())
+    .then(data => {
+      (data.rows || []).forEach(row => {
+        if (normName(row["معرف الدرس"]) === LESSON_ID && row["اسم الطالب"]) {
+          submittedStudents.add(normName(row["اسم الطالب"]));
+        }
+      });
+      const current = document.getElementById("studentName").value;
+      if (current) updateDuplicateLock(current);
+    })
+    .catch(() => {});
+
+  document.getElementById("studentName").addEventListener("change", function() {
+    updateDuplicateLock(this.value);
+  });
+
   document.getElementById("wsForm").addEventListener("submit", async function(e) {
     e.preventDefault();
     const btn = document.getElementById("submitBtn");
-    btn.disabled = true;
-    btn.textContent = "⏳ جاري الإرسال والحفظ...";
-
     const studentName = document.getElementById("studentName").value;
+    if (updateDuplicateLock(studentName)) return;
+
+    btn.disabled = true;
+    btn.textContent = "⏳ جاري التحقق والإرسال...";
+
+    try {
+      const chk = await fetch(`${APPS_SCRIPT_URL}?lessonId=${encodeURIComponent(LESSON_ID)}&studentName=${encodeURIComponent(studentName)}`);
+      const chkData = await chk.json();
+      if (chkData.alreadySubmitted) {
+        submittedStudents.add(normName(studentName));
+        localStorage.setItem(`ws_submitted_${LESSON_ID}_${normName(studentName)}`, "1");
+        updateDuplicateLock(studentName);
+        return;
+      }
+    } catch (_) {}
     const studentClass = document.getElementById("studentClass").value;
     const q1a = document.querySelector('input[name="q1a"]:checked')?.value || "";
     const q1b = document.querySelector('input[name="q1b"]:checked')?.value || "";
@@ -402,6 +455,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
+      submittedStudents.add(normName(studentName));
+      localStorage.setItem(`ws_submitted_${LESSON_ID}_${normName(studentName)}`, "1");
     } catch (err) {
       syncNote = "تعذر الاتصال بالخادم، يرجى إعادة المحاولة أو تصوير الشاشة للمعلم.";
     }
