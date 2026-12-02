@@ -509,6 +509,7 @@
     else { feedback.push({ ok: false, txt: `س٤ (الخطوة ٢): اخترت (${q4c}) — الصحيح: تبريد وتصلب.` }); }
 
     const pct = Math.round((autoScore / maxAuto) * 100);
+    const scoreOutOf10 = Math.round((autoScore / maxAuto) * 20) / 2;
 
     const payload = {
       timestamp: new Date().toISOString(),
@@ -516,8 +517,8 @@
       lessonTitle: LESSON_TITLE,
       studentName,
       studentClass,
-      autoScore,
-      maxAuto,
+      autoScore: scoreOutOf10,
+      maxAuto: 10,
       answers: {
         q1a,
         q1b,
@@ -547,7 +548,7 @@
     rBox.style.display = "block";
     document.getElementById("resultSummary").innerHTML = `
       الطالب: <strong>${studentName}</strong> (${studentClass})<br>
-      الدرجة النهائية الآلية: <strong>${autoScore} / ${maxAuto} (${pct}%)</strong><br>
+      الدرجة النهائية الآلية: <strong>${scoreOutOf10} / 10</strong> (${autoScore} من ${maxAuto} فقرة — ${pct}%)<br>
       <span style="color:#0f766e;">${syncNote}</span>
     `;
     const fbEl = document.getElementById("feedbackList");

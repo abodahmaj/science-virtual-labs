@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ورقة العمل التفاعلية: مقدمة في الجدول الدوري | ثالث متوسط</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --accent: #0d9488;
+      --blue-q: #1e3a8a;
+      --blue-bg: #eff6ff;
+      --green-a: #166534;
+      --green-bg: #f0fdf4;
+      --red-tag: #dc2626;
+      --red-bg: #fee2e2;
+      --border: #e2e8f0;
+      --text: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 280px);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 16px;
+      padding-bottom: 60px;
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    .header-card {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px rgba(30, 58, 138, 0.18);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .badge-grade {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .back-link {
+      color: #ccfbf1;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(204,251,241,0.45);
+      padding: 4px 12px;
+      border-radius: 10px;
+    }
+    h1 { font-size: 24px; font-weight: 900; margin-bottom: 4px; }
+    .sub { font-size: 14px; opacity: 0.92; }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--blue-bg);
+      color: var(--blue-q);
+      border-right: 5px solid var(--blue-q);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 16px;
+      margin-bottom: 14px;
+    }
+    .cog-tag {
+      background: var(--red-bg);
+      color: var(--red-tag);
+      border: 1px solid #fca5a5;
+      padding: 2px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    label.field-label {
+      display: block;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    select {
+      width: 100%;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+    }
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .mcq-item { margin-bottom: 14px; }
+    .mcq-prompt { font-weight: 700; margin-bottom: 8px; color: #0f172a; }
+    .options-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .opt-label:hover { border-color: var(--accent); background: #f0fdfa; }
+    .opt-label input[type="radio"] { accent-color: var(--primary); width: 18px; height: 18px; }
+
+    .classify-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .classify-row:last-child { border-bottom: none; }
+    .classify-name { font-weight: 800; min-width: 110px; color: #0f172a; direction: ltr; text-align: right; }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #166534 0%, #15803d 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 24px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(22, 101, 52, 0.25);
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .result-box {
+      display: none;
+      background: var(--green-bg);
+      border: 2px solid #86efac;
+      border-radius: 18px;
+      padding: 22px;
+      margin-top: 16px;
+    }
+    .result-title { font-size: 20px; font-weight: 900; color: var(--green-a); margin-bottom: 10px; }
+    .feedback-list { margin-top: 12px; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .fb-ok { color: #166534; font-weight: 700; }
+    .fb-err { color: #b91c1c; font-weight: 700; }
+    .footer-note { text-align: center; margin-top: 24px; font-size: 13px; font-weight: 700; color: #64748b; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header-card">
+    <div class="header-top">
+      <span class="badge-grade">الصف الثالث المتوسط — العلوم</span>
+      <a class="back-link" href="./index.html">⬅ العودة للمحطة التفاعلية</a>
+    </div>
+    <h1>⚛️ ورقة العمل التفاعلية: مقدمة في الجدول الدوري</h1>
+    <div class="sub">أجب عن جميع الأسئلة ثم اضغط «إرسال الإجابات للمعلم»؛ يتم التصحيح ورصد الدرجة من ١٠ تلقائياً.</div>
+  </div>
+
+  <form id="wsForm">
+    <!-- بيانات الطالب -->
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="studentName">اسم الطالب الثلاثي / الرباعي *</label>
+          <select id="studentName" required>
+            <option value="">-- اختر اسمك من القائمة --</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="studentClass">الفصل *</label>
+          <select id="studentClass" required>
+            <option value="3/أ">٣ / أ</option>
+            <option value="3/ب">٣ / ب</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- السؤال الأول -->
+    <div class="card">
+      <div class="q-header">
+        <span>١. اختر الإجابة الصحيحة فيما يلي:</span>
+        <span class="cog-tag">فهم</span>
+      </div>
+      <div class="mcq-item">
+        <div class="mcq-prompt">أ) العالم الذي رتب العناصر حسب تزايد أعدادها الذرية (عدد البروتونات) هو:</div>
+        <div class="options-grid">
+          <label class="opt-label"><input type="radio" name="q1a" value="مندليف" required /> ديمتري مندليف</label>
+          <label class="opt-label"><input type="radio" name="q1a" value="موزلي" /> هنري موزلي</label>
+          <label class="opt-label"><input type="radio" name="q1a" value="رذرفورد" /> إرنست رذرفورد</label>
+        </div>
+      </div>
+      <div class="mcq-item" style="margin-bottom:0;">
+        <div class="mcq-prompt">ب) العنصران السائلان عند درجة حرارة الغرفة هما:</div>
+        <div class="options-grid">
+          <label class="opt-label"><input type="radio" name="q1b" value="الزئبق والبروم" required /> الزئبق (Hg) والبروم (Br)</label>
+          <label class="opt-label"><input type="radio" name="q1b" value="النحاس والحديد" /> النحاس (Cu) والحديد (Fe)</label>
+          <label class="opt-label"><input type="radio" name="q1b" value="الهيدروجين والهيليوم" /> الهيدروجين (H) والهيليوم (He)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- السؤال الثاني -->
+    <div class="card">
+      <div class="q-header">
+        <span>٢. صنّف العناصر الآتية إلى (فلز / لافلز / شبه فلز):</span>
+        <span class="cog-tag">تطبيق</span>
+      </div>
+      <div id="classifyList"></div>
+    </div>
+
+    <!-- السؤال الثالث (موضوعي - تحليل) -->
+    <div class="card">
+      <div class="q-header">
+        <span>٣. مفتاح العنصر وتنظيم الجدول الدوري:</span>
+        <span class="cog-tag">تحليل</span>
+      </div>
+      <div class="mcq-item">
+        <div class="mcq-prompt">أ) بالإضافة إلى اسم العنصر، أي مجموعة مما يلي تمثل البيانات الأربع المتبقية في مفتاح العنصر؟</div>
+        <div class="options-grid">
+          <label class="opt-label"><input type="radio" name="q3a" value="العدد الذري، الرمز الكيميائي، الكتلة الذرية، وحالة المادة" required /> العدد الذري، الرمز الكيميائي، الكتلة الذرية، وحالة المادة</label>
+          <label class="opt-label"><input type="radio" name="q3a" value="عدد النيوترونات، درجة الغليان، اللون، والكثافة" /> عدد النيوترونات، درجة الغليان، اللون، والكثافة</label>
+          <label class="opt-label"><input type="radio" name="q3a" value="رقم الدورة، القساوة، اللزوجة، والذائبية" /> رقم الدورة، القساوة، اللزوجة، والذائبية</label>
+        </div>
+      </div>
+      <div class="mcq-item" style="margin-bottom:0;">
+        <div class="mcq-prompt">ب) لماذا وُضعت اللانثانيدات والأكتنيدات أسفل الجدول الدوري؟</div>
+        <div class="options-grid">
+          <label class="opt-label"><input type="radio" name="q3b" value="حتى لا يصبح الجدول الدوري عريضاً جداً" required /> حتى لا يصبح الجدول الدوري عريضاً جداً</label>
+          <label class="opt-label"><input type="radio" name="q3b" value="لأنها جميعاً غازات نبيلة لا تتحد مع غيرها" /> لأنها جميعاً غازات نبيلة لا تتحد مع غيرها</label>
+          <label class="opt-label"><input type="radio" name="q3b" value="لأنها عناصر سائلة عند درجة حرارة الغرفة" /> لأنها عناصر سائلة عند درجة حرارة الغرفة</label>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" id="submitBtn" class="submit-btn">🚀 إرسال الإجابات للمعلم</button>
+  </form>
+
+  <div id="resultBox" class="result-box">
+    <div class="result-title">✅ تم تسليم ورقة العمل بنجاح!</div>
+    <div id="resultSummary" style="font-weight:700;"></div>
+    <div id="feedbackList" class="feedback-list"></div>
+  </div>
+
+  <div class="footer-note">معلم المادة: علي جبريل - مجمع الثقافة التعليمي</div>
+</div>
+
+<script>
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbywkkaOnyAs4RcPEmpXEk4Lg6ToG1-V_3AkT4or9yoMElbRrb3pShJIYq-mXgWYDoJa4A/exec";
+  const LESSON_ID = "g3_periodic_table_intro";
+  const LESSON_TITLE = "مقدمة في الجدول الدوري";
+
+  const CATEGORIES = ["فلز", "لافلز", "شبه فلز"];
+  const ELEMENTS = [
+    { id: "e1", label: "Fe (الحديد)", ans: "فلز" },
+    { id: "e2", label: "Li (الليثيوم)", ans: "فلز" },
+    { id: "e3", label: "B (البورون)", ans: "شبه فلز" },
+    { id: "e4", label: "Cl (الكلور)", ans: "لافلز" },
+    { id: "e5", label: "Si (السيليكون)", ans: "شبه فلز" },
+    { id: "e6", label: "Na (الصوديوم)", ans: "فلز" },
+    { id: "e7", label: "Ni (النيكل)", ans: "فلز" }
+  ];
+
+  const classifyContainer = document.getElementById("classifyList");
+  ELEMENTS.forEach(el => {
+    const row = document.createElement("div");
+    row.className = "classify-row";
+    const opts = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+    row.innerHTML = `
+      <span class="classify-name">${el.label}</span>
+      <select id="${el.id}" required style="flex:1;">
+        <option value="">-- اختر التصنيف --</option>
+        ${opts}
+      </select>
+    `;
+    classifyContainer.appendChild(row);
+  });
+
+  fetch("../../studio/students.json")
+    .then(r => r.json())
+    .then(data => {
+      const sel = document.getElementById("studentName");
+      (data.g3 || []).forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+    })
+    .catch(() => {});
+
+  document.getElementById("wsForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ جاري الإرسال والحفظ...";
+
+    const studentName = document.getElementById("studentName").value;
+    const studentClass = document.getElementById("studentClass").value;
+    const q1a = document.querySelector('input[name="q1a"]:checked')?.value || "";
+    const q1b = document.querySelector('input[name="q1b"]:checked')?.value || "";
+    const q3a = document.querySelector('input[name="q3a"]:checked')?.value || "";
+    const q3b = document.querySelector('input[name="q3b"]:checked')?.value || "";
+
+    let rawScore = 0;
+    const maxRaw = 11;
+    const feedback = [];
+
+    if (q1a === "موزلي") { rawScore++; feedback.push({ ok: true, txt: "س١-أ: إجابة صحيحة (هنري موزلي)." }); }
+    else { feedback.push({ ok: false, txt: `س١-أ: اخترت (${q1a}) — الصحيح: هنري موزلي.` }); }
+
+    if (q1b === "الزئبق والبروم") { rawScore++; feedback.push({ ok: true, txt: "س١-ب: إجابة صحيحة (الزئبق والبروم)." }); }
+    else { feedback.push({ ok: false, txt: `س١-ب: اخترت (${q1b}) — الصحيح: الزئبق والبروم.` }); }
+
+    const classifyAnswers = {};
+    ELEMENTS.forEach(el => {
+      const val = document.getElementById(el.id).value;
+      classifyAnswers[el.label] = val;
+      if (val === el.ans) {
+        rawScore++;
+        feedback.push({ ok: true, txt: `س٢ (${el.label}): صحيح (${val}).` });
+      } else {
+        feedback.push({ ok: false, txt: `س٢ (${el.label}): اخترت (${val}) — الصحيح: ${el.ans}.` });
+      }
+    });
+
+    const q3aAns = "العدد الذري، الرمز الكيميائي، الكتلة الذرية، وحالة المادة";
+    const q3bAns = "حتى لا يصبح الجدول الدوري عريضاً جداً";
+
+    if (q3a === q3aAns) { rawScore++; feedback.push({ ok: true, txt: "س٣-أ: إجابة صحيحة." }); }
+    else { feedback.push({ ok: false, txt: `س٣-أ: إجابة غير دقيقة — الصحيح: ${q3aAns}.` }); }
+
+    if (q3b === q3bAns) { rawScore++; feedback.push({ ok: true, txt: "س٣-ب: تعليل صحيح." }); }
+    else { feedback.push({ ok: false, txt: `س٣-ب: إجابة غير دقيقة — الصحيح: ${q3bAns}.` }); }
+
+    const pct = Math.round((rawScore / maxRaw) * 100);
+    const scoreOutOf10 = Math.round((rawScore / maxRaw) * 20) / 2;
+
+    const payload = {
+      timestamp: new Date().toISOString(),
+      lessonId: LESSON_ID,
+      lessonTitle: LESSON_TITLE,
+      studentName,
+      studentClass,
+      autoScore: scoreOutOf10,
+      maxAuto: 10,
+      answers: {
+        q1a,
+        q1b,
+        classify: classifyAnswers,
+        q3a,
+        q3b,
+        q4: "-"
+      }
+    };
+
+    let syncNote = "تم إرسال إجاباتك ودرجتك بنجاح إلى سجل المعلم!";
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    } catch (err) {
+      syncNote = "تعذر الاتصال بالخادم، يرجى إعادة المحاولة أو تصوير الشاشة للمعلم.";
+    }
+
+    const rBox = document.getElementById("resultBox");
+    rBox.style.display = "block";
+    document.getElementById("resultSummary").innerHTML = `
+      الطالب: <strong>${studentName}</strong> (${studentClass})<br>
+      الدرجة النهائية الآلية: <strong>${scoreOutOf10} / 10</strong> (${rawScore} من ${maxRaw} فقرة — ${pct}%)<br>
+      <span style="color:#0f766e;">${syncNote}</span>
+    `;
+    const fbEl = document.getElementById("feedbackList");
+    fbEl.innerHTML = feedback.map(f => `<div class="${f.ok ? 'fb-ok' : 'fb-err'}">${f.ok ? '✅' : '❌'} ${f.txt}</div>`).join("");
+
+    btn.textContent = "✅ تم التسليم";
+    rBox.scrollIntoView({ behavior: "smooth" });
+  });
+</script>
+</body>
+</html>
