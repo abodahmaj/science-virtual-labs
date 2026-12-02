@@ -134,9 +134,9 @@
   </div>
 
   <div class="grade-tabs">
-    <button class="tab-btn active" onclick="filterGrade('all', this)">الجميع</button>
-    <button class="tab-btn" onclick="filterGrade('g1', this)">🪨 الأول المتوسط</button>
-    <button class="tab-btn" onclick="filterGrade('g3', this)">⚛️ الثالث المتوسط</button>
+    <button class="tab-btn active" data-tab="all" onclick="filterGrade('all', this)">الجميع</button>
+    <button class="tab-btn" data-tab="g1" onclick="filterGrade('g1', this)">🪨 الأول المتوسط</button>
+    <button class="tab-btn" data-tab="g3" onclick="filterGrade('g3', this)">⚛️ الثالث المتوسط</button>
   </div>
 
   <div class="cards-grid" id="cardsGrid">
@@ -171,10 +171,15 @@
 <script>
   function filterGrade(grade, btn) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    if (btn) btn.classList.add('active');
     document.querySelectorAll('.ws-card').forEach(card => {
       card.style.display = (grade === 'all' || card.dataset.grade === grade) ? 'flex' : 'none';
     });
+  }
+  const initialGrade = new URLSearchParams(location.search).get('grade');
+  if (initialGrade === 'g1' || initialGrade === 'g3') {
+    const targetBtn = document.querySelector(`.tab-btn[data-tab="${initialGrade}"]`);
+    filterGrade(initialGrade, targetBtn);
   }
 </script>
 </body>
