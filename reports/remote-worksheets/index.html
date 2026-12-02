@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تقرير أوراق العمل التفاعلية عن بُعد | أ. علي جبريل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 16px;
+      padding-bottom: 50px;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(15, 118, 110, 0.2);
+    }
+    .hero h1 { font-size: 24px; font-weight: 900; }
+    .hero p { font-size: 14px; opacity: 0.9; margin-top: 4px; }
+    .back-btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      font-family: 'Cairo', sans-serif;
+      padding: 10px 20px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 720px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-val { font-size: 28px; font-weight: 900; color: #0f766e; }
+    .stat-lbl { font-size: 13px; font-weight: 700; color: #64748b; margin-top: 4px; }
+    .panel {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .panel h2 {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 12px;
+      color: #1e3a8a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .score-pill {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .score-high { background: #dcfce7; color: #166534; }
+    .score-mid { background: #fef3c7; color: #92400e; }
+    .score-low { background: #fee2e2; color: #b91c1c; }
+    .missing-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .missing-chip {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .loading { text-align: center; padding: 30px; font-weight: 800; color: #0f766e; }
+    .footer-note { text-align: center; font-size: 13px; font-weight: 700; color: #64748b; margin-top: 16px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div>
+      <h1>📊 تقرير أوراق العمل التفاعلية (عن بُعد)</h1>
+      <p>رصد فوري مباشر لنتائج الطلاب ونسب التسليم ومقارنة الأداء</p>
+    </div>
+    <a class="back-btn" href="../../index.html">🏠 الرئيسية</a>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-g3" onclick="selectLesson('g3_periodic_table_intro')">⚛️ ثالث متوسط: مقدمة في الجدول الدوري</button>
+    <button class="tab-btn" id="tab-g1" onclick="selectLesson('g1_types_of_rocks')">🪨 أول متوسط: أنواع الصخور</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-val" id="st-submitted">-</div><div class="stat-lbl">عدد المسلّمين</div></div>
+    <div class="stat-card"><div class="stat-val" id="st-rate">-</div><div class="stat-lbl">نسبة التسليم</div></div>
+    <div class="stat-card"><div class="stat-val" id="st-avg">-</div><div class="stat-lbl">المتوسط (من ١٠)</div></div>
+    <div class="stat-card"><div class="stat-val" id="st-top">-</div><div class="stat-lbl">أعلى درجة</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>
+      <span id="tbl-title">✅ قائمة الطلاب المسلّمين</span>
+      <button onclick="loadAll()" style="font-family:'Cairo'; padding:6px 14px; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:800; cursor:pointer;">🔄 تحديث فوري</button>
+    </h2>
+    <div id="table-wrap"><div class="loading">⏳ جاري جلب الردود الحية من السجل...</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>⏳ الطلاب الذين لم يسلّموا بعد (<span id="missing-count">0</span>)</h2>
+    <div id="missing-wrap" class="missing-list"></div>
+  </div>
+
+  <div class="footer-note">معلم المادة: علي جبريل - مجمع الثقافة التعليمي</div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycby4Qc4xvPGmqs0voepX7gcnQnLAq7G8bTaFX3MiyBWoI5s70CeL7RnmHbErLwSkNiIe/exec";
+  let allRows = [];
+  let studentsMap = { g1: [], g3: [] };
+  let currentLesson = new URLSearchParams(location.search).get("lesson") || "g3_periodic_table_intro";
+
+  function normalizeRow(raw) {
+    // دعم حالة وجود صف بدون عناوين أو بعناوين قياسية
+    const vals = Object.values(raw);
+    const keys = Object.keys(raw);
+    if ("معرف الدرس" in raw) {
+      return {
+        time: raw["الطابع الزمني"],
+        lessonId: raw["معرف الدرس"],
+        lessonTitle: raw["اسم الدرس"],
+        name: raw["اسم الطالب"],
+        cls: raw["الفصل"],
+        score: Number(raw["الدرجة الآلية"]) || 0
+      };
+    }
+    // fallback إذا كان الصف الأول هو نفسه سجل طالب
+    const lid = vals.find(v => v === "g1_types_of_rocks" || v === "g3_periodic_table_intro") || "";
+    const cls = vals.find(v => typeof v === "string" && (v.includes("1/") || v.includes("3/"))) || "";
+    const nums = vals.filter(v => typeof v === "number" && v <= 10 && v >= 0);
+    const score = nums.length ? nums[nums.length - 1] : 0;
+    const allStudents = [...studentsMap.g1, ...studentsMap.g3];
+    const name = vals.find(v => allStudents.includes(v)) || "";
+    const time = vals.find(v => typeof v === "string" && v.includes("2026")) || "";
+    return { time, lessonId: lid, name, cls, score };
+  }
+
+  function extractHeaderRowIfStudent(rows) {
+    if (!rows.length) return [];
+    const keys = Object.keys(rows[0]);
+    if (keys.includes("معرف الدرس")) return [];
+    const allStudents = [...studentsMap.g1, ...studentsMap.g3];
+    const name = keys.find(k => allStudents.includes(k));
+    if (!name) return [];
+    const lid = keys.find(k => k === "g1_types_of_rocks" || k === "g3_periodic_table_intro") || "";
+    const cls = keys.find(k => k.includes("1/") || k.includes("3/")) || "";
+    const scoreKey = keys.find(k => !isNaN(Number(k)) && Number(k) <= 10 && k !== "10");
+    return [{
+      time: keys.find(k => k.includes("2026")) || "",
+      lessonId: lid,
+      name,
+      cls,
+      score: scoreKey ? Number(scoreKey) : 0
+    }];
+  }
+
+  function selectLesson(lessonId) {
+    currentLesson = lessonId;
+    document.getElementById("tab-g3").classList.toggle("active", lessonId === "g3_periodic_table_intro");
+    document.getElementById("tab-g1").classList.toggle("active", lessonId === "g1_types_of_rocks");
+    render();
+  }
+
+  function render() {
+    const gradeKey = currentLesson.startsWith("g3") ? "g3" : "g1";
+    const roster = studentsMap[gradeKey] || [];
+    const filtered = allRows.filter(r => r.lessonId === currentLesson && r.name);
+
+    // أخذ أحدث تسليم لكل طالب
+    const byStudent = new Map();
+    filtered.forEach(r => byStudent.set(r.name, r));
+    const unique = Array.from(byStudent.values()).sort((a, b) => b.score - a.score);
+
+    const totalRoster = roster.length || unique.length;
+    const submittedCount = unique.length;
+    const rate = totalRoster ? Math.round((submittedCount / totalRoster) * 100) : 0;
+    const avg = submittedCount ? (unique.reduce((s, r) => s + r.score, 0) / submittedCount).toFixed(1) : "0";
+    const top = submittedCount ? Math.max(...unique.map(r => r.score)) : 0;
+
+    document.getElementById("st-submitted").textContent = `${submittedCount} / ${totalRoster}`;
+    document.getElementById("st-rate").textContent = `${rate}%`;
+    document.getElementById("st-avg").textContent = avg;
+    document.getElementById("st-top").textContent = `${top} / 10`;
+
+    if (!unique.length) {
+      document.getElementById("table-wrap").innerHTML = `<div class="loading" style="color:#64748b;">لا توجد تسليمات مسجلة لهذا الدرس حتى الآن.</div>`;
+    } else {
+      let html = `<table><thead><tr><th>م</th><th>اسم الطالب</th><th>الفصل</th><th>الدرجة (من ١٠)</th><th>التقدير</th></tr></thead><tbody>`;
+      unique.forEach((r, idx) => {
+        const cls = r.score >= 8.5 ? "score-high" : (r.score >= 6 ? "score-mid" : "score-low");
+        const label = r.score >= 9 ? "ممتاز" : (r.score >= 7.5 ? "جيد جداً" : (r.score >= 6 ? "جيد" : "يحتاج متابعة"));
+        html += `<tr><td>${idx + 1}</td><td>${r.name}</td><td>${r.cls || "-"}</td><td><span class="score-pill ${cls}">${r.score} / 10</span></td><td>${label}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById("table-wrap").innerHTML = html;
+    }
+
+    const submittedNames = new Set(unique.map(r => r.name));
+    const missing = roster.filter(n => !submittedNames.has(n));
+    document.getElementById("missing-count").textContent = missing.length;
+    document.getElementById("missing-wrap").innerHTML = missing.length
+      ? missing.map(n => `<span class="missing-chip">${n}</span>`).join("")
+      : `<span style="color:#166534; font-weight:800;">🎉 تم تسليم جميع طلاب الصف!</span>`;
+  }
+
+  async function loadAll() {
+    document.getElementById("table-wrap").innerHTML = `<div class="loading">⏳ جاري جلب الردود الحية من السجل...</div>`;
+    try {
+      const [stRes, apiRes] = await Promise.all([
+        fetch("../../studio/students.json").then(r => r.json()),
+        fetch(API_URL).then(r => r.json())
+      ]);
+      studentsMap = stRes;
+      const rawRows = apiRes.rows || [];
+      const headerAsRow = extractHeaderRowIfStudent(rawRows);
+      allRows = [...headerAsRow, ...rawRows.map(normalizeRow)];
+      selectLesson(currentLesson);
+    } catch (e) {
+      document.getElementById("table-wrap").innerHTML = `<div class="loading" style="color:#b91c1c;">تعذر تحميل البيانات، يرجى المحاولة مجدداً.</div>`;
+    }
+  }
+
+  loadAll();
+</script>
+</body>
+</html>
