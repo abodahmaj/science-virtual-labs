@@ -436,7 +436,7 @@
       const parts = acc.split("@");
       if (parts.length !== 2) return false;
       const [local, domain] = parts;
-      return /^[a-z0-9][a-z0-9._-]{1,63}$/.test(local) && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain);
+      return /^[a-z0-9][a-z0-9._-]{1,63}$/.test(local) && /^([a-z0-9-]+\.)*moe\.gov\.sa$/.test(domain);
     }
 
     gradeBtns.forEach((btn) => {
