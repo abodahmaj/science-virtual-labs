@@ -290,6 +290,7 @@
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4Qc4xvPGmqs0voepX7gcnQnLAq7G8bTaFX3MiyBWoI5s70CeL7RnmHbErLwSkNiIe/exec";
   const LESSON_ID = "g3_periodic_table_intro";
   const LESSON_TITLE = "مقدمة في الجدول الدوري";
+  const SUBMISSIONS_CLOSED = true;
 
   const CATEGORIES = ["فلز", "لافلز", "شبه فلز"];
   const ELEMENTS = [
@@ -324,6 +325,13 @@
     const clean = normName(name);
     const warn = document.getElementById("dupWarning");
     const btn = document.getElementById("submitBtn");
+    if (SUBMISSIONS_CLOSED) {
+      warn.style.display = "block";
+      warn.textContent = "🔒 تم إغلاق استقبال الإجابات لهذه الورقة التفاعلية وانتهى وقت التسليم.";
+      btn.disabled = true;
+      btn.textContent = "🔒 الورقة مغلقة — انتهى وقت التسليم";
+      return true;
+    }
     const localDone = clean && localStorage.getItem(`ws_submitted_${LESSON_ID}_${clean}`) === "1";
     const isDup = clean && (submittedStudents.has(clean) || localDone);
     if (isDup) {
@@ -369,6 +377,10 @@
   document.getElementById("studentName").addEventListener("change", function() {
     updateDuplicateLock(this.value);
   });
+
+  if (SUBMISSIONS_CLOSED) {
+    updateDuplicateLock("");
+  }
 
   document.getElementById("wsForm").addEventListener("submit", async function(e) {
     e.preventDefault();
