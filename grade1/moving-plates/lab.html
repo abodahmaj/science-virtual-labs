@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>المختبر الافتراضي العلمي: صفائح الأرض المتحركة وبناء الجبال</title>
+<style>
+  :root {
+    --bg: #0B1120;
+    --panel: #111827;
+    --card: #1E293B;
+    --border: #334155;
+    --teal: #0EA5E9;
+    --cyan: #38BDF8;
+    --amber: #F59E0B;
+    --green: #34D399;
+    --red: #F87171;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    max-width: 100vw; overflow-x: hidden;
+  }
+  body {
+    font-family: 'Tahoma', 'Segoe UI', 'Sakkal Majalla', sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  header {
+    background: linear-gradient(90deg, #0F4C5C, #0369A1);
+    padding: 14px 22px; border-bottom: 3px solid var(--cyan);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  header h1 { font-size: 22px; font-weight: 800; color: #FFFFFF; }
+  .sub-hdr { font-size: 14px; color: #BAE6FD; margin-top: 3px; font-weight: 600; }
+  .badge-red {
+    background: #FEE2E2; color: #DC2626; border: 2px solid #EF4444;
+    padding: 5px 14px; border-radius: 999px; font-size: 14px; font-weight: 800;
+  }
+
+  .tabs {
+    display: flex; gap: 10px; padding: 12px 20px;
+    background: #0F172A; border-bottom: 1px solid var(--border);
+    overflow-x: auto; white-space: nowrap;
+  }
+  .tab-btn {
+    min-height: 54px; padding: 10px 18px; border-radius: 14px; border: 2px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 17px; font-weight: 800;
+    cursor: pointer; transition: 0.18s; flex-shrink: 0;
+  }
+  .tab-btn.active { background: var(--amber); color: #0B1120; border-color: #FDE68A; }
+
+  .sample-strip {
+    display: flex; gap: 8px; padding: 10px 20px; background: #090E1A;
+    border-bottom: 1px solid #1E293B; overflow-x: auto; white-space: nowrap;
+  }
+  .strip-pill {
+    min-height: 54px; padding: 8px 16px; border-radius: 12px; border: 2px solid #334155;
+    background: #1E293B; color: #E2E8F0; font-size: 16px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .strip-pill.active { background: #0284C7; border-color: #7DD3FC; color: #FFFFFF; }
+
+  main {
+    flex: 1; padding: 16px 20px; display: grid;
+    grid-template-columns: 355px minmax(0, 1fr); gap: 18px; align-items: start; width: 100%;
+  }
+  main > * { min-width: 0; width: 100%; }
+  .controls {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 16px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .ctrl-group label {
+    display: block; font-size: 16px; font-weight: 800; margin-bottom: 8px; color: #FDE68A;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .act-btn {
+    min-height: 54px; flex: 1; min-width: 118px; padding: 10px 12px; border-radius: 12px;
+    border: 2px solid var(--border); background: var(--card); color: #FFFFFF;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .act-btn.selected { background: #0284C7; border-color: #7DD3FC; }
+  .act-btn.primary { background: #16A34A; border-color: #4ADE80; color: #FFFFFF; }
+  .act-btn.warn { background: #D97706; border-color: #FCD34D; color: #0B1120; }
+  .act-btn.danger { background: #DC2626; border-color: #FCA5A5; color: #FFFFFF; }
+
+  input[type="range"] { width: 100%; height: 38px; accent-color: var(--amber); cursor: pointer; }
+  .readout {
+    background: #0F172A; border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px;
+    font-size: 15.5px; line-height: 1.62;
+  }
+  .stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .stat-box {
+    background: #0B1120; border: 1px solid #334155; border-radius: 10px; padding: 8px 10px; text-align: center;
+  }
+  .stat-box .v { font-size: 19px; font-weight: 900; color: var(--cyan); }
+  .stat-box .k { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  .canvas-wrap {
+    background: #060A14; border: 2px solid var(--border); border-radius: 20px;
+    padding: 12px; display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%;
+  }
+  canvas {
+    width: 100%; max-width: 1300px; height: auto; aspect-ratio: 1300 / 580;
+    border-radius: 14px; background: #080E1C; touch-action: none; display: block;
+  }
+  .log-table {
+    width: 100%; border-collapse: collapse; font-size: 14.5px;
+  }
+  .log-table th, .log-table td {
+    border: 1px solid #334155; padding: 8px 10px; text-align: right;
+  }
+  .log-table th { background: #1E293B; color: #FDE68A; font-weight: 800; }
+
+  /* Custom Modal (No alert) */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.78); display: none;
+    align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  }
+  .modal-card {
+    background: #111827; border: 3px solid var(--cyan); border-radius: 22px;
+    max-width: 520px; width: 100%; padding: 24px; text-align: right; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .modal-card h3 { font-size: 22px; margin-bottom: 10px; color: #FDE68A; }
+  .modal-card p { font-size: 17px; line-height: 1.65; margin-bottom: 18px; color: #E2E8F0; }
+
+  footer {
+    background: #0F172A; border-top: 1px solid var(--border); padding: 12px 20px;
+    text-align: center; font-size: 15px; color: var(--muted); font-weight: 700;
+  }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+    header { padding: 12px 14px; }
+    header h1 { font-size: 18px; }
+    .tabs, .sample-strip { padding: 10px 12px; width: 100%; }
+    .act-btn { min-width: 95px; font-size: 14.5px; }
+    canvas { aspect-ratio: 720 / 640; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🧪 المختبر الافتراضي العلمي: صفائح الأرض المتحركة وبناء الجبال</h1>
+    <div class="sub-hdr">الصف الأول المتوسط — العلوم | محاكاة فيزيائية وجيولوجية تفاعلية للبروجكتر والآيباد والجوال</div>
+  </div>
+  <span class="badge-red">[تطبيق وتحليل واستقصاء]</span>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchMode('seismic', this)">🌍 ١. مسبار الأمواج الزلزالية وباطن الأرض</button>
+  <button class="tab-btn" onclick="switchMode('boundaries', this)">⚡ ٢. منضدة حدود الصفائح وحساب الزحف</button>
+  <button class="tab-btn" onclick="switchMode('mountains', this)">🏔️ ٣. بناء الجبال وتوازن الجليديات</button>
+  <button class="tab-btn" onclick="switchMode('challenge', this)">🔍 ٤. التحدي الاستقصائي للمواقع المجهولة</button>
+</div>
+
+<div class="sample-strip" id="topStrip"></div>
+
+<main>
+  <section class="controls" id="controlsPanel"></section>
+  <section class="canvas-wrap">
+    <canvas id="labCanvas" width="1300" height="580"></canvas>
+    <div id="notebookWrap" style="width:100%;"></div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="labModal">
+  <div class="modal-card">
+    <h3 id="modalTitle">نتيجة الاستقصاء العلمي</h3>
+    <p id="modalBody"></p>
+    <button class="act-btn primary" style="width:100%;" onclick="closeModal()">موافق ومتابعة</button>
+  </div>
+</div>
+
+<footer>معلم المادة: علي جبريل — مجمع الثقافة التعليمي</footer>
+
+<script>
+/**
+ * المحرك الفيزيائي والجيولوجي التفاعلي — درس صفائح الأرض المتحركة (1م)
+ * يطبق معادلات انتشار الموجات الزلزالية (الأولية P والثانوية S) في الأوساط الصلبة والسائلة،
+ * ومعادلة المسافة الجيولوجية (المسافة = المعدل × الزمن)، ومبدأ التوازن الأيزوستاتيكي لطفو القشرة.
+ */
+const canvas = document.getElementById('labCanvas');
+const ctx = canvas.getContext('2d');
+let mode = 'seismic';
+let tick = 0;
+
+function resizeCanvasForViewport() {
+  const isMobile = window.innerWidth < 760;
+  const targetW = isMobile ? 720 : 1300;
+  const targetH = isMobile ? 640 : 580;
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+}
+window.addEventListener('resize', resizeCanvasForViewport);
+resizeCanvasForViewport();
+
+function showModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('labModal').style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('labModal').style.display = 'none';
+}
+
+// ==================== 1. SEISMIC WAVES STATE ====================
+let seismicWaveType = 'both'; // 'P', 'S', 'both'
+let waveFiring = false;
+let waves = [];
+let selectedLayer = 'outer_core';
+const EARTH_LAYERS = {
+  crust:      { name: 'القشرة الأرضية', state: 'صلبة رقيقة', mass: '0.5%', peach: 'قشرة الخوخ الرقيقة', temp: 'منخفضة نسبياً', note: 'رقيقة تحت المحيطات (عالية الكثافة) وسميكة في القارات.' },
+  mantle:     { name: 'الستار (الوشاح)', state: 'صلب يتحرك ببطء كالمعجون', mass: '67%', peach: 'الجزء الرطب السميك المأكول', temp: 'مرتفعة (تولد تيارات الحمل)', note: 'النطاق الأكبر حجماً وكتلة؛ يضم أعلى الستار المتماسك والغلاف اللدن.' },
+  outer_core: { name: 'اللب الخارجي', state: 'سائل منصهر', mass: '30%', peach: 'الفجوة الكبيرة حول البذرة', temp: 'عالية جداً', note: 'يتسبب في انقطاع الأمواج الثانوية (S) وانخفاض سرعة الأولية (P)!' },
+  inner_core: { name: 'اللب الداخلي', state: 'صلب عالي الكثافة (حديد)', mass: '2.5%', peach: 'البذرة الصلبة في المركز', temp: 'حوالي 5000 °س', note: 'الأعلى كثافة وضغطاً وحرارة؛ تزداد فيه سرعة الأمواج الأولية.' }
+};
+
+function launchSeismicPulse() {
+  waves = [];
+  waveFiring = true;
+  const angles = [-0.65, -0.45, -0.25, -0.08, 0.08, 0.25, 0.45, 0.65];
+  angles.forEach(a => {
+    if (seismicWaveType === 'P' || seismicWaveType === 'both') {
+      waves.push({ type: 'P', progress: 0, angle: a, alive: true, stoppedLiquid: false, speedLog: 8.0 });
+    }
+    if (seismicWaveType === 'S' || seismicWaveType === 'both') {
+      waves.push({ type: 'S', progress: 0, angle: a, alive: true, stoppedLiquid: false, speedLog: 4.5 });
+    }
+  });
+}
+
+// ==================== 2. PLATE BOUNDARIES STATE ====================
+let boundType = 'divergent'; // divergent, conv_cc, conv_oc, conv_oo, transform
+let rateCmYr = 2;
+let timeYears = 1000; // or millions via preset
+let simStrain = 0.35; // 0..1 controlled by play or touch drag
+let boundPlaying = true;
+let boundLogs = [];
+
+const BOUND_META = {
+  divergent: {
+    title: 'حدود متباعدة (قوى شد)',
+    force: 'قوى الشد في اتجاهين متعاكسين',
+    feature: 'وديان خسفية (4 مراحل) ← بحر ضيق ← ظهر محيط وقشرة جديدة',
+    example: 'البحر الأحمر • الانهدام الإفريقي العظيم (5600 كم)'
+  },
+  conv_cc: {
+    title: 'حدود متقاربة: قاري – قاري',
+    force: 'قوى الضغط التصادمية (تساوي الكثافة المنخفضة)',
+    feature: 'لا تغوصان؛ تنثني الطبقات وتلتوي مكونة جبالاً مطوية شاهقة',
+    example: 'جبال الهملايا (آسيا) • جبال زاجروس'
+  },
+  conv_oc: {
+    title: 'حدود متقاربة: محيطي – قاري (غوص)',
+    force: 'قوى الضغط + غوص الصفيحة الأعلى كثافة',
+    feature: 'تغوص المحيطية في الستار وتنصهر مكونة براكين وسلاسل جبلية',
+    example: 'جبال الأنديز في أمريكا الجنوبية'
+  },
+  conv_oo: {
+    title: 'حدود متقاربة: محيطي – محيطي',
+    force: 'قوى الضغط + غوص المحيطية الأعلى كثافة',
+    feature: 'أخاديد بحرية عميقة وتدفق لابة يكوّن جزراً بركانية',
+    example: 'الأخاديد والجزر القوسية المحيطية'
+  },
+  transform: {
+    title: 'حدود تحويلية / متحاذية (قوى قص)',
+    force: 'قوى القص المتوازية المتعاكسة',
+    feature: 'احتكاك جانبي وتحرر مفاجئ للطاقة يولّد صدوعاً وزلازل',
+    example: 'منطقة البحر الميت'
+  }
+};
+
+function recordBoundLog() {
+  const totalCm = rateCmYr * timeYears;
+  const distStr = totalCm >= 100000 ? (totalCm / 100000).toFixed(1) + ' كم' : (totalCm / 100).toFixed(1) + ' م';
+  boundLogs.unshift({
+    b: BOUND_META[boundType].title,
+    f: BOUND_META[boundType].force,
+    r: rateCmYr + ' سم/سنة',
+    t: timeYears >= 1000000 ? (timeYears / 1000000) + ' مليون سنة' : timeYears + ' سنة',
+    d: distStr
+  });
+  if (boundLogs.length > 5) boundLogs.pop();
+  renderNotebook();
+}
+
+// ==================== 3. MOUNTAINS & ISOSTASY STATE ====================
+let mntMode = 'isostasy'; // fault, folded, upwarped, volcanic, isostasy
+let iceLeftKm = 3.2;  // Thick ice sheet on left (causes greater depression & rebound)
+let iceRightKm = 1.0; // Thinner ice on right (causes shoreline tilt!)
+let meltPct = 0;      // 0..100% melted
+
+// ==================== 4. INQUIRY CHALLENGE STATE ====================
+const CHALLENGES = [
+  {
+    code: 'موقع استقصائي (١)',
+    clues: {
+      force: 'تم رصد قوى شد تسحب الصفيحتين القاريتين في اتجاهين متعاكسين.',
+      density: 'صفيحتان قاريتان متجاورتان ترتفع تحتهما صهارة ساخنة من الستار.',
+      seismic: 'زلازل ضحلة مع انزلاق ألواح صخرية لأسفل وتدفق مياه بحرية ضيقة.',
+      erosion: 'حوض خسفي حديث شبيه بالبحر الأحمر والانهدام الإفريقي.'
+    },
+    options: ['حدود متباعدة ووديان خسفية', 'حدود متقاربة (قاري-قاري)', 'حدود تحويلية (قوى قص)', 'جبال ناهضة قديمة'],
+    correct: 0,
+    explain: 'أحسنت! قوى الشد المتعاكسة وانزلاق الكتل لأسفل وتدفق البحر تميز الحدود المتباعدة والوديان الخسفية (كالبحر الأحمر).'
+  },
+  {
+    code: 'موقع استقصائي (٢)',
+    clues: {
+      force: 'قوى ضغط جانبية شديدة ناتجة عن تصادم صفيحتين.',
+      density: 'كلتا الصفيحتين قاريتان متساويتان في الكثافة وأقل كثافة من الستار فلا تغوصان.',
+      seismic: 'طيّ وثني شديد في طبقات الصخور وارتفاع مستمر بضعة سنتمترات سنوياً.',
+      erosion: 'قمم حادة جداً شديدة الوعورة والانحدار مكسوة بالثلوج (> 8800 م).'
+    },
+    options: ['جبال كتل متصدعة (سييرا نيفادا)', 'جبال مطوية حديثة (الهملايا)', 'جبال مطوية قديمة متآكلة (الأبلاش)', 'جزر بركانية محيطية (هاواي)'],
+    correct: 1,
+    explain: 'إجابة ممتازة! تصادم قاري-قاري بقوى الضغط ينتج جبالاً مطوية، وشدة وعورتها واستمرار ارتفاعها يثبت أنها حديثة كجبال الهملايا.'
+  },
+  {
+    code: 'موقع استقصائي (٣)',
+    clues: {
+      force: 'قوتان متوازيتان متعاكستان تؤثران جانبياً على طول خط التماس.',
+      density: 'لا يحدث غوص للصفائح ولا تتكون قشرة محيطية جديدة.',
+      seismic: 'تحرر مفاجئ للطاقة المختزنة يولّد زلازل قوية وصدوعاً ضخمة.',
+      erosion: 'يشبه تماماً الصدع التحويلي في منطقة البحر الميت.'
+    },
+    options: ['حدود متباعدة', 'غوص محيطي-قاري', 'حدود تحويلية (قوى قص)', 'جبال بركانية تحت الماء'],
+    correct: 2,
+    explain: 'صحيح! الحركة الجانبية المتعاكسة تولّد قوى قص وصدوعاً وزلازل عند الحدود التحويلية كمنطقة البحر الميت.'
+  },
+  {
+    code: 'موقع استقصائي (٤)',
+    clues: {
+      force: 'اندفاع صهارة من حجرة صهارة عميقة عبر أنبوب وفتحة وفوهة.',
+      density: 'صهارة أقل كثافة من الصخور المحيطة ترتفع إلى السطح.',
+      seismic: 'تراكم طبقات اللابة والرماد البركاني في شكل مخروطي.',
+      erosion: 'فوهة بركانية حديثة مماثلة للجبل الأبيض في محافظة خيبر.'
+    },
+    options: ['جبال الكتل المتصدعة', 'الجبال المطوية', 'الجبال الناهضة', 'الجبال البركانية'],
+    correct: 3,
+    explain: 'أحسنت! تراكم اللابة والرماد البركاني مخروطياً يكوّن الجبال البركانية مثل الجبل الأبيض بمحافظة خيبر وجزر هاواي.'
+  },
+  {
+    code: 'موقع استقصائي (٥)',
+    clues: {
+      force: 'توقف التصادم التكتوني وبناء الجبل منذ ملايين السنين.',
+      density: 'قشرة قارية قديمة في حالة توازن طافٍ فوق الغلاف اللدن.',
+      seismic: 'نشاط تكتوني خامل جداً مقارنة بالسلاسل الحديثة.',
+      erosion: 'تعرضت للحت والتعرية طويلاً فأصبحت قممها مستديرة منبسطة قليلة الانحدار.'
+    },
+    options: ['جبال الأبلاش (الأقدم)', 'جبال الهملايا (الأحدث)', 'جبال روكي (متوسطة الحداثة)', 'ظهر وسط المحيط'],
+    correct: 0,
+    explain: 'رائع! قلة الوعورة واستدارة القمم وانبساطها دليل حاسم على توقف تكوّن السلسلة وتآكلها بالحت ملايين السنين كجبال الأبلاش (الأقدم).'
+  }
+];
+let chIdx = 0;
+let revealedClues = new Set();
+let chScore = 0;
+let solvedChallenges = new Set();
+
+// ==================== TOUCH & DRAG INTERACTION ON CANVAS ====================
+let isDragging = false;
+let lastDragX = 0;
+
+function getCanvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (clientX - rect.left) * (canvas.width / rect.width),
+    y: (clientY - rect.top) * (canvas.height / rect.height)
+  };
+}
+
+function handlePointerDown(e) {
+  if (e.cancelable) e.preventDefault();
+  const pt = getCanvasCoords(e);
+  isDragging = true;
+  lastDragX = pt.x;
+
+  if (mode === 'seismic') {
+    const cx = canvas.width * 0.34, cy = canvas.height * 0.52;
+    const maxR = Math.min(canvas.width * 0.28, canvas.height * 0.42);
+    const dist = Math.hypot(pt.x - cx, pt.y - cy);
+    if (dist <= maxR * 1.08) {
+      const ratio = dist / maxR;
+      if (ratio < 0.27) selectedLayer = 'inner_core';
+      else if (ratio < 0.56) selectedLayer = 'outer_core';
+      else if (ratio < 0.93) selectedLayer = 'mantle';
+      else selectedLayer = 'crust';
+      renderControls();
+    }
+  }
+}
+
+function handlePointerMove(e) {
+  if (!isDragging) return;
+  if (e.cancelable) e.preventDefault();
+  const pt = getCanvasCoords(e);
+  const dx = pt.x - lastDragX;
+  lastDragX = pt.x;
+  if (mode === 'boundaries') {
+    boundPlaying = false;
+    simStrain = Math.max(0.05, Math.min(0.98, simStrain + dx / 350));
+  } else if (mode === 'mountains' && mntMode === 'isostasy') {
+    meltPct = Math.max(0, Math.min(100, Math.round(meltPct + dx / 4)));
+    const el = document.getElementById('meltVal');
+    if (el) el.textContent = meltPct + '%';
+  }
+}
+function handlePointerUp(e) {
+  if (e && e.cancelable) e.preventDefault();
+  isDragging = false;
+}
+
+canvas.addEventListener('mousedown', handlePointerDown);
+canvas.addEventListener('mousemove', handlePointerMove);
+window.addEventListener('mouseup', handlePointerUp);
+canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+canvas.addEventListener('touchmove', handlePointerMove, { passive: false });
+canvas.addEventListener('touchend', handlePointerUp, { passive: false });
+
+// ==================== UI RENDERING ====================
+function switchMode(newMode, btn) {
+  mode = newMode;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderTopStrip();
+  renderControls();
+  renderNotebook();
+}
+
+function renderTopStrip() {
+  const strip = document.getElementById('topStrip');
+  if (mode === 'seismic') {
+    strip.innerHTML = Object.entries(EARTH_LAYERS).map(([k, v]) =>
+      `<button class="strip-pill ${selectedLayer===k?'active':''}" onclick="selectedLayer='${k}'; renderTopStrip(); renderControls();">🔎 ${v.name} (${v.mass})</button>`
+    ).join('');
+  } else if (mode === 'boundaries') {
+    strip.innerHTML = Object.entries(BOUND_META).map(([k, v]) =>
+      `<button class="strip-pill ${boundType===k?'active':''}" onclick="boundType='${k}'; simStrain=0.15; boundPlaying=true; renderTopStrip(); renderControls();">${v.title}</button>`
+    ).join('');
+  } else if (mode === 'mountains') {
+    const items = [
+      ['isostasy', '🧊 توازن الجليديات والقشرة (الشكل ١٦)'],
+      ['fault', '١. جبال الكتل المتصدعة (شد)'],
+      ['folded', '٢. الجبال المطوية (ضغط)'],
+      ['upwarped', '٣. الجبال الناهضة (دفع وتعرية)'],
+      ['volcanic', '٤. الجبال البركانية (خيبر وهاواي)']
+    ];
+    strip.innerHTML = items.map(([k, lbl]) =>
+      `<button class="strip-pill ${mntMode===k?'active':''}" onclick="mntMode='${k}'; renderTopStrip(); renderControls();">${lbl}</button>`
+    ).join('');
+  } else {
+    strip.innerHTML = CHALLENGES.map((c, idx) =>
+      `<button class="strip-pill ${chIdx===idx?'active':''}" onclick="chIdx=${idx}; revealedClues=new Set(); renderTopStrip(); renderControls();">${solvedChallenges.has(idx)?'✅ ':''}${c.code}</button>`
+    ).join('');
+  }
+}
+
+function renderControls() {
+  const panel = document.getElementById('controlsPanel');
+  if (mode === 'seismic') {
+    const L = EARTH_LAYERS[selectedLayer];
+    panel.innerHTML = `
+      <div class="ctrl-group">
+        <label>١. نوع الأمواج الزلزالية المرسلة:</label>
+        <div class="btn-row">
+          <button class="act-btn ${seismicWaveType==='both'?'selected':''}" onclick="seismicWaveType='both'; renderControls();">الأولية P + الثانوية S</button>
+          <button class="act-btn ${seismicWaveType==='P'?'selected':''}" onclick="seismicWaveType='P'; renderControls();">الأولية (P) فقط</button>
+          <button class="act-btn ${seismicWaveType==='S'?'selected':''}" onclick="seismicWaveType='S'; renderControls();">الثانوية (S) فقط</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="act-btn primary" onclick="launchSeismicPulse();">⚡ إطلاق زلزال استكشافي</button>
+        <button class="act-btn warn" onclick="waves=[]; waveFiring=false;">↺ مسح المسارات</button>
+      </div>
+      <div class="readout">
+        <b style="color:#38BDF8; font-size:17px;">📌 النطاق المحدد (انقر على الكرة): ${L.name}</b><br>
+        • <b>الحالة الفيزيائية:</b> ${L.state}<br>
+        • <b>نسبة الكتلة:</b> ${L.mass} | <b>الحرارة:</b> ${L.temp}<br>
+        • <b>تشبيه ثمرة الخوخ:</b> ${L.peach}<br>
+        • <span style="color:#FDE68A;">${L.note}</span>
+      </div>
+    `;
+  } else if (mode === 'boundaries') {
+    const M = BOUND_META[boundType];
+    const totalCm = rateCmYr * timeYears;
+    const meters = (totalCm / 100).toLocaleString('ar-SA');
+    const kms = (totalCm / 100000).toFixed(2);
+    panel.innerHTML = `
+      <div class="ctrl-group">
+        <label>١. معدل زحف الصفيحة: <span id="rateLbl">${rateCmYr} سم/سنة</span></label>
+        <input type="range" min="1" max="10" value="${rateCmYr}" oninput="rateCmYr=Number(this.value); renderControls();">
+      </div>
+      <div class="ctrl-group">
+        <label>٢. الفترة الزمنية للحساب الجيولوجي:</label>
+        <div class="btn-row">
+          <button class="act-btn ${timeYears===1000?'selected':''}" onclick="timeYears=1000; renderControls();">١٠٠٠ سنة</button>
+          <button class="act-btn ${timeYears===1000000?'selected':''}" onclick="timeYears=1000000; renderControls();">مليون سنة</button>
+          <button class="act-btn ${timeYears===10000000?'selected':''}" onclick="timeYears=10000000; renderControls();">١٠ ملايين سنة</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="v">${meters} م</div><div class="k">المسافة بالمتر</div></div>
+        <div class="stat-box"><div class="v">${kms} كم</div><div class="k">المسافة بالكيلومتر</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="act-btn primary" onclick="boundPlaying=!boundPlaying; renderControls();">${boundPlaying?'⏸ إيقاف مؤقت':'▶ تشغيل الحركة'}</button>
+        <button class="act-btn warn" onclick="recordBoundLog();">📝 تسجيل في دفتر الرصد</button>
+      </div>
+      <div class="readout">
+        <b style="color:#FDE68A;">${M.title}</b><br>
+        • <b>القوة:</b> ${M.force}<br>
+        • <b>الأثر:</b> ${M.feature}<br>
+        • <b>مثال الكتاب:</b> <span style="color:#34D399;">${M.example}</span>
+      </div>
+    `;
+  } else if (mode === 'mountains') {
+    if (mntMode === 'isostasy') {
+      panel.innerHTML = `
+        <div class="ctrl-group">
+          <label>١. سُمك الجليد يميناً (منطقة أشد سمكاً): <span>${iceLeftKm.toFixed(1)} كم</span></label>
+          <input type="range" min="1" max="4" step="0.2" value="${iceLeftKm}" oninput="iceLeftKm=Number(this.value); renderControls();">
+        </div>
+        <div class="ctrl-group">
+          <label>٢. نسبة انصهار الجليد عبر الزمن: <span id="meltVal">${meltPct}%</span></label>
+          <input type="range" min="0" max="100" value="${meltPct}" oninput="meltPct=Number(this.value); renderControls();">
+        </div>
+        <div class="btn-row">
+          <button class="act-btn primary" onclick="meltPct=100; renderControls();">☀️ صهر الجليد بالكامل</button>
+          <button class="act-btn warn" onclick="meltPct=0; iceLeftKm=3.2; renderControls();">❄️ العصر الجليدي (قبل ٢٠٠٠٠ سنة)</button>
+        </div>
+        <div class="readout">
+          <b style="color:#38BDF8;">تطبيق العلوم (ص ١٧٦) وتوازن الشكل (١٦):</b><br>
+          يطفو الغلاف الصخري فوق الغلاف اللدن كالجبال الجليدية في الماء؛ وعند انصهار الجليد ترتفع القشرة في المنطقة التي كان جليدها أسمك بمقدار أكبر فتـ<b>ميل الشواطئ القديمة</b>!
+        </div>
+      `;
+    } else {
+      const mInfo = {
+        fault: ['١. جبال الكتل المتصدعة [فهم]', 'قوى الشد المتعاكسة عند الحدود المتباعدة (نموذج سحب الحلوى).', 'تنفصل كتل صخرية هشة بصدوع كبيرة وتنزلق مائلاً مكونة قمماً وودياناً.', 'جبال سييرا نيفادا (كاليفورنيا).'],
+        folded: ['٢. الجبال المطوية [فهم]', 'قوى الضغط الجانبية الشديدة عند تصادم صفيحتين قاريتين (نموذج ضغط الصلصال).', 'تنثني طبقات الصخور وتلتوي فوق بعضها مكونة سلاسل جبلية.', 'جبال زاجروس (الصفيحة العربية وأوراسيا) وجبال الهملايا.'],
+        upwarped: ['٣. الجبال الناهضة [فهم]', 'قوة دفع رأسية من باطن الأرض إلى أعلى + التعرية.', 'ترتفع القشرة وتتعرى الصخور الرسوبية العليا فتنكشف الصخور النارية والمتحولة الصلبة.', 'جبال الروكي الجنوبية.'],
+        volcanic: ['٤. الجبال البركانية [فهم]', 'اندفاع الصهارة وتدفق اللابة والرماد البركاني عبر الفوهة.', 'تتراكم الطبقات مخروطياً على اليابسة أو تنمو من قاع المحيط حتى تعلو فوق سطح البحر.', 'الجبل الأبيض بمحافظة خيبر • جزر هاواي في المحيط الهادي.']
+      }[mntMode];
+      panel.innerHTML = `
+        <div class="readout" style="border-color:#F59E0B;">
+          <b style="color:#FDE68A; font-size:18px;">${mInfo[0]}</b><br><br>
+          • <b>القوة المشكّلة:</b> ${mInfo[1]}<br><br>
+          • <b>آلية التكوّن:</b> ${mInfo[2]}<br><br>
+          • <b>مثال الكتاب:</b> <span style="color:#34D399; font-weight:700;">${mInfo[3]}</span>
+        </div>
+        <button class="act-btn primary" onclick="simStrain=0.1; boundPlaying=true;">🔄 إعادة تمثيل مراحل التكوّن</button>
+      `;
+    }
+  } else {
+    const ch = CHALLENGES[chIdx];
+    const probeLabels = [
+      ['force', '🧭 مسبار نوع القوى'],
+      ['density', '⚖️ مسبار كثافة الصفائح'],
+      ['seismic', '📈 مسبار النشاط الزلزالي'],
+      ['erosion', '🏔️ مسبار الوعورة والحت']
+    ];
+    panel.innerHTML = `
+      <div class="ctrl-group">
+        <label>١. شغّل المسابير الأربعة لاكتشاف الأدلة (${revealedClues.size}/4):</label>
+        <div class="btn-row">
+          ${probeLabels.map(([k, lbl]) =>
+            `<button class="act-btn ${revealedClues.has(k)?'selected':''}" onclick="revealedClues.add('${k}'); renderControls();">${lbl}</button>`
+          ).join('')}
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <label>٢. استنتج الظاهرة التكتونية أو الجبلية [تحليل وتقويم]:</label>
+        <div class="btn-row" style="flex-direction:column;">
+          ${ch.options.map((opt, idx) =>
+            `<button class="act-btn primary" style="text-align:right;" onclick="submitChallenge(${idx})">🔹 ${opt}</button>`
+          ).join('')}
+        </div>
+      </div>
+      <div class="readout">
+        <b>رصيد الاستقصاء الجيولوجي:</b> <span style="color:#34D399; font-weight:800;">${solvedChallenges.size} / ${CHALLENGES.length} مواقع مكتشفة</span>
+      </div>
+    `;
+  }
+}
+
+function submitChallenge(choiceIdx) {
+  const ch = CHALLENGES[chIdx];
+  if (revealedClues.size < 2) {
+    showModal('تنبيه استقصائي 🔎', 'شغّل مسبارين علميين على الأقل لجمع الأدلة من المنضدة قبل إصدار حكمك العلمي!');
+    return;
+  }
+  if (choiceIdx === ch.correct) {
+    solvedChallenges.add(chIdx);
+    renderTopStrip();
+    renderControls();
+    showModal('✅ استنتاج علمي دقيق!', ch.explain);
+  } else {
+    showModal('💡 راجع الأدلة المرصودة', 'الفرضية المختارة لا تطابق قراءات المسابير على الشاشة؛ افحص نوع القوة وكثافة الصفائح ووعورة القمم ثم حاول مجدداً!');
+  }
+}
+
+function renderNotebook() {
+  const nb = document.getElementById('notebookWrap');
+  if (mode === 'boundaries') {
+    nb.innerHTML = `
+      <table class="log-table">
+        <thead><tr><th>م</th><th>نوع الحدود</th><th>القوة المؤثرة</th><th>المعدل</th><th>الزمن</th><th>المسافة المحسوبة</th></tr></thead>
+        <tbody>
+          ${boundLogs.map((r, i) => `<tr><td>${i+1}</td><td>${r.b}</td><td>${r.f}</td><td>${r.r}</td><td>${r.t}</td><td style="color:#34D399;font-weight:800;">${r.d}</td></tr>`).join('') ||
+          '<tr><td colspan="6" style="text-align:center;color:#94A3B8;">اضغط «تسجيل في دفتر الرصد» لتوثيق نتائج تجاربك الجيولوجية وحساباتك</td></tr>'}
+        </tbody>
+      </table>
+    `;
+  } else {
+    nb.innerHTML = '';
+  }
+}
+
+// ==================== CANVAS DRAWING LOOP ====================
+function drawSeismicCanvas(W, H) {
+  const cx = W * 0.33, cy = H * 0.56;
+  const maxR = Math.min(W * 0.25, H * 0.37);
+
+  // Title banner inside canvas
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = 'bold 22px Tahoma';
+  ctx.textAlign = 'right';
+  ctx.fillText('محاكاة انتشار الأمواج الزلزالية الأولية (P) والثانوية (S) عبر نطاقات الأرض الأربع', W - 26, 38);
+
+  // Concentric Earth layers
+  const rings = [
+    { key: 'crust', r: maxR, color: '#78350F' },
+    { key: 'mantle', r: maxR * 0.94, color: '#B45309' },
+    { key: 'outer_core', r: maxR * 0.56, color: '#EA580C' },
+    { key: 'inner_core', r: maxR * 0.27, color: '#FEF08A' }
+  ];
+  rings.forEach(rg => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, rg.r, 0, Math.PI * 2);
+    ctx.fillStyle = rg.color;
+    ctx.fill();
+    if (selectedLayer === rg.key) {
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#38BDF8';
+      ctx.stroke();
+    }
+  });
+
+  // Labels on spheres
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#713F12'; ctx.font = 'bold 15px Tahoma';
+  ctx.fillText('لب داخلي صلب', cx, cy + 5);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText('لب خارجي سائل', cx, cy - maxR * 0.36);
+  ctx.fillText('الستار (67%)', cx, cy - maxR * 0.73);
+
+  // Epicenter at top of Earth
+  const epiX = cx, epiY = cy - maxR;
+  ctx.beginPath();
+  ctx.arc(epiX, epiY, 9 + Math.sin(tick * 0.15) * 3, 0, Math.PI * 2);
+  ctx.fillStyle = '#EF4444';
+  ctx.fill();
+  ctx.fillStyle = '#FCA5A5'; ctx.font = 'bold 15px Tahoma';
+  ctx.fillText('بؤرة الزلزال ⚡', epiX, epiY - 16);
+
+  // Update & draw seismic rays
+  waves.forEach(w => {
+    if (w.alive) {
+      w.progress += (w.type === 'P' ? 0.0085 : 0.0055);
+      if (w.progress >= 1) w.alive = false;
+    }
+    const steps = 45;
+    const maxStep = Math.floor(w.progress * steps);
+    ctx.beginPath();
+    let stopped = false;
+    for (let s = 0; s <= maxStep; s++) {
+      const t = s / steps;
+      const dist = t * maxR * 1.98;
+      // Curve slightly with depth refraction
+      const bend = (w.type === 'P' && t > 0.24 && t < 0.76) ? w.angle * 0.22 : 0;
+      const px = epiX + Math.sin(w.angle + bend) * dist;
+      const py = epiY + Math.cos(w.angle * 0.55) * dist;
+      const rFromCenter = Math.hypot(px - cx, py - cy);
+
+      // S-waves CANNOT enter liquid outer core!
+      if (w.type === 'S' && rFromCenter <= maxR * 0.56) {
+        stopped = true;
+        w.stoppedLiquid = true;
+        w.alive = false;
+        ctx.fillStyle = '#F87171';
+        ctx.fillRect(px - 5, py - 5, 10, 10);
+        break;
+      }
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.lineWidth = w.type === 'P' ? 3.2 : 2.6;
+    ctx.strokeStyle = w.type === 'P' ? '#38BDF8' : '#FACC15';
+    if (w.type === 'S') ctx.setLineDash([7, 5]); else ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  // Right-side Velocity vs Depth Graph & Legend
+  const gx = W * 0.65, gy = 75, gw = W * 0.31, gh = H - 120;
+  ctx.fillStyle = '#0F172A';
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+  ctx.fillRect(gx, gy, gw, gh);
+  ctx.strokeRect(gx, gy, gw, gh);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 18px Tahoma';
+  ctx.fillText('مخطط سرعة الأمواج مع العمق (كم/ث)', gx + gw - 16, gy + 30);
+
+  // Depth bands in graph
+  const bands = [
+    { y1: 50, h: 75, c: 'rgba(180,83,9,0.22)', lbl: 'القشرة والستار (صلب)' },
+    { y1: 125, h: 110, c: 'rgba(234,88,12,0.25)', lbl: 'اللب الخارجي (سائل — تنقطع S!)' },
+    { y1: 235, h: 85, c: 'rgba(250,204,21,0.22)', lbl: 'اللب الداخلي (صلب — تتسارع P)' }
+  ];
+  bands.forEach(b => {
+    ctx.fillStyle = b.c;
+    ctx.fillRect(gx + 14, gy + b.y1, gw - 28, b.h);
+    ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 14px Tahoma';
+    ctx.fillText(b.lbl, gx + gw - 24, gy + b.y1 + 24);
+  });
+
+  // Draw P-wave curve (cyan) & S-wave curve (yellow stopping at outer core)
+  ctx.beginPath();
+  ctx.moveTo(gx + 60, gy + 55);
+  ctx.lineTo(gx + gw * 0.72, gy + 125); // Speeds up in mantle
+  ctx.lineTo(gx + gw * 0.42, gy + 132); // Drops in liquid outer core!
+  ctx.lineTo(gx + gw * 0.58, gy + 235);
+  ctx.lineTo(gx + gw * 0.76, gy + 310); // Speeds up in solid inner core!
+  ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 4; ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(gx + 40, gy + 55);
+  ctx.lineTo(gx + gw * 0.46, gy + 125); // Stops completely at outer core!
+  ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 4; ctx.setLineDash([8, 5]); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Legend
+  ctx.fillStyle = '#38BDF8'; ctx.font = 'bold 15px Tahoma';
+  ctx.fillText('━━ الأمواج الأولية (P): تمر في الصلب والسائل والغاز', gx + gw - 18, gy + gh - 42);
+  ctx.fillStyle = '#FACC15';
+  ctx.fillText('┅┅ الأمواج الثانوية (S): تمر في الصلب فقط وتنقطع في السائل', gx + gw - 18, gy + gh - 16);
+}
+
+function drawConvectionLoop(cx, cy, rx, ry, dir) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(251,146,60,0.65)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 8]);
+  ctx.lineDashOffset = -tick * 0.9 * dir;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBoundariesCanvas(W, H) {
+  if (boundPlaying) {
+    simStrain += 0.0035 * (1 + rateCmYr * 0.15);
+    if (simStrain > 0.95) simStrain = 0.12;
+  }
+
+  // Sky & Asthenosphere Mantle
+  const skyH = H * 0.45;
+  ctx.fillStyle = '#0C192C';
+  ctx.fillRect(0, 0, W, skyH);
+  const mantleGrad = ctx.createLinearGradient(0, skyH, 0, H);
+  mantleGrad.addColorStop(0, '#9A3412');
+  mantleGrad.addColorStop(1, '#451A03');
+  ctx.fillStyle = mantleGrad;
+  ctx.fillRect(0, skyH, W, H - skyH);
+
+  ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 18px Tahoma'; ctx.textAlign = 'center';
+  ctx.fillText('الغلاف اللدن والستار (تيارات الحمل الحرارية الدورانية)', W * 0.5, H - 22);
+
+  const midX = W * 0.5;
+  const sep = simStrain * 145;
+
+  if (boundType === 'divergent') {
+    drawConvectionLoop(midX - 150, H * 0.75, 115, 62, -1);
+    drawConvectionLoop(midX + 150, H * 0.75, 115, 62, 1);
+
+    // Rising magma in rift
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.moveTo(midX - sep * 0.7, H * 0.65);
+    ctx.lineTo(midX, skyH - 12);
+    ctx.lineTo(midX + sep * 0.7, H * 0.65);
+    ctx.fill();
+
+    // Water filling rift (Stage C/D: Red Sea!)
+    if (simStrain > 0.35) {
+      ctx.fillStyle = 'rgba(14,165,233,0.82)';
+      ctx.fillRect(midX - sep, skyH - 22, sep * 2, 42);
+      ctx.fillStyle = '#E0F2FE'; ctx.font = 'bold 17px Tahoma';
+      ctx.fillText(simStrain < 0.68 ? 'بحر ضيق (كالبحر الأحمر)' : 'توسع حوض المحيط وظهر المحيط', midX, skyH - 30);
+    } else {
+      ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 17px Tahoma';
+      ctx.fillText('نطاق انهدام ووديان خسفية (كالانهدام الإفريقي 5600 كم)', midX, skyH - 28);
+    }
+
+    // Left & Right diverging continental plates
+    ctx.fillStyle = '#A16207';
+    ctx.fillRect(40, skyH - 52, midX - sep - 40, 92);
+    ctx.fillRect(midX + sep, skyH - 52, W - (midX + sep) - 40, 92);
+
+    // Tension arrows
+    ctx.fillStyle = '#38BDF8'; ctx.font = 'bold 22px Tahoma';
+    ctx.fillText('⬅️ قوى شد', midX - sep - 95, skyH - 8);
+    ctx.fillText('قوى شد ➡️', midX + sep + 95, skyH - 8);
+  } else if (boundType === 'conv_cc') {
+    drawConvectionLoop(midX - 160, H * 0.76, 110, 58, 1);
+    drawConvectionLoop(midX + 160, H * 0.76, 110, 58, -1);
+
+    // Two low-density continental plates colliding & folding upward (Himalayas!)
+    const foldH = 35 + simStrain * 125;
+    ctx.fillStyle = '#A16207';
+    ctx.fillRect(50, skyH - 55, W - 100, 98);
+
+    // Folded mountain layers
+    for (let layer = 0; layer < 4; layer++) {
+      ctx.beginPath();
+      const baseY = skyH + 22 - layer * 22;
+      ctx.moveTo(midX - 240, baseY);
+      ctx.quadraticCurveTo(midX - 80, baseY - foldH * 0.5, midX, baseY - foldH);
+      ctx.quadraticCurveTo(midX + 80, baseY - foldH * 0.5, midX + 240, baseY);
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = ['#78350F', '#B45309', '#D97706', '#E2E8F0'][layer];
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#4ADE80'; ctx.font = 'bold 20px Tahoma';
+    ctx.fillText('➡️ قوى ضغط (تصادم قاري-قاري: جبال الهملايا وزاجروس) ⬅️', midX, 46);
+  } else if (boundType === 'conv_oc' || boundType === 'conv_oo') {
+    drawConvectionLoop(midX - 150, H * 0.78, 110, 55, 1);
+
+    // Dense oceanic plate on left subducting beneath right plate!
+    ctx.save();
+    ctx.fillStyle = '#0369A1';
+    ctx.fillRect(40, skyH - 28, midX - 20, 32); // Ocean water
+    ctx.fillStyle = '#334155'; // Dense oceanic crust
+    ctx.beginPath();
+    ctx.moveTo(40, skyH + 4);
+    ctx.lineTo(midX - 15, skyH + 4);
+    ctx.lineTo(midX + 190, skyH + 145);
+    ctx.lineTo(midX + 165, skyH + 178);
+    ctx.lineTo(midX - 30, skyH + 38);
+    ctx.lineTo(40, skyH + 38);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Right plate (Continental or Oceanic)
+    const isOC = boundType === 'conv_oc';
+    if (!isOC) {
+      ctx.fillStyle = '#0284C7';
+      ctx.fillRect(midX - 15, skyH - 28, W - midX - 25, 32);
+    }
+    ctx.fillStyle = isOC ? '#A16207' : '#475569';
+    ctx.fillRect(midX - 5, isOC ? skyH - 48 : skyH + 4, W - midX - 35, isOC ? 88 : 42);
+
+    // Rising magma & Volcanic mountain / island arc
+    const volcX = midX + 135;
+    const volcBaseY = isOC ? skyH - 48 : skyH + 4;
+    ctx.fillStyle = '#EF4444';
+    ctx.fillRect(volcX - 6, volcBaseY - 45, 12, 165);
+    ctx.fillStyle = '#78350F';
+    ctx.beginPath();
+    ctx.moveTo(volcX - 75, volcBaseY);
+    ctx.lineTo(volcX, volcBaseY - 72);
+    ctx.lineTo(volcX + 75, volcBaseY);
+    ctx.fill();
+    ctx.fillStyle = '#F97316';
+    ctx.beginPath();
+    ctx.arc(volcX, volcBaseY - 78, 10 + Math.sin(tick * 0.25) * 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 18px Tahoma';
+    ctx.fillText('غوص الصفيحة المحيطية الأعلى كثافة + قوة السحب ↘️', midX + 55, skyH + 195);
+    ctx.fillStyle = '#38BDF8';
+    ctx.fillText(isOC ? 'تقارب محيطي-قاري: براكين وسلاسل كجبال الأنديز' : 'تقارب محيطي-محيطي: أخاديد عميقة وجزر بركانية', midX, 42);
+  } else {
+    // Transform boundary (top-down perspective block!)
+    const shift = (simStrain - 0.5) * 110;
+    ctx.fillStyle = '#92400E';
+    ctx.fillRect(W * 0.18, H * 0.22 + shift * 0.45, W * 0.31, H * 0.42);
+    ctx.fillStyle = '#B45309';
+    ctx.fillRect(W * 0.50, H * 0.22 - shift * 0.45, W * 0.31, H * 0.42);
+
+    // Fault line & seismic sparks
+    ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(W * 0.495, H * 0.16); ctx.lineTo(W * 0.495, H * 0.72); ctx.stroke();
+
+    if (Math.sin(tick * 0.35) > 0.3) {
+      ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(W * 0.495, H * 0.43, 28 + (tick % 25), 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 22px Tahoma';
+    ctx.fillText('⬇️ صفيحة تتحرك جنوباً', W * 0.33, H * 0.44 + shift * 0.45);
+    ctx.fillText('⬆️ صفيحة تتحرك شمالاً', W * 0.65, H * 0.44 - shift * 0.45);
+    ctx.fillStyle = '#F87171';
+    ctx.fillText('قوى القص والصدوع التحويلية والزلازل (مثال: منطقة البحر الميت)', midX, 46);
+  }
+}
+
+function drawMountainsCanvas(W, H) {
+  if (mntMode === 'isostasy') {
+    const seaY = H * 0.46;
+    ctx.fillStyle = '#0C192C'; ctx.fillRect(0, 0, W, seaY);
+    ctx.fillStyle = '#9A3412'; ctx.fillRect(0, seaY + 70, W, H - seaY - 70);
+    ctx.fillStyle = '#0369A1'; ctx.fillRect(0, seaY, W * 0.22, 80); // Ancient sea on left
+
+    const remFactor = 1 - meltPct / 100;
+    const curIceR = iceLeftKm * remFactor;
+    const curIceL = iceRightKm * remFactor;
+
+    // Isostatic depression proportional to remaining ice load
+    const sinkR = curIceR * 22;
+    const sinkL = curIceL * 22;
+
+    // Crust polygon tilting as ice melts unevenly!
+    const xL = W * 0.20, xR = W * 0.88;
+    const topYL = seaY - 22 + sinkL;
+    const topYR = seaY - 28 + sinkR;
+
+    ctx.fillStyle = '#A16207';
+    ctx.beginPath();
+    ctx.moveTo(xL, topYL);
+    ctx.lineTo(xR, topYR);
+    ctx.lineTo(xR, topYR + 95);
+    ctx.lineTo(xL, topYL + 85);
+    ctx.closePath();
+    ctx.fill();
+
+    // Ice sheet on top
+    if (remFactor > 0.02) {
+      ctx.fillStyle = 'rgba(224,242,254,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(xL + 20, topYL);
+      ctx.lineTo(xR - 20, topYR);
+      ctx.lineTo(xR - 20, topYR - curIceR * 36);
+      ctx.lineTo(xL + 20, topYL - curIceL * 36);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Ancient shoreline marker line
+    ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 4;
+    ctx.beginPath();
+    const reboundDiff = (iceLeftKm - iceRightKm) * (meltPct / 100) * 18;
+    ctx.moveTo(xL + 10, topYL - 6);
+    ctx.lineTo(xR - 10, topYR - 6 - reboundDiff);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 20px Tahoma';
+    ctx.fillText('توازن الغلاف الصخري فوق الغلاف اللدن وميلان الشواطئ القديمة بعد انصهار الجليديات', W * 0.5, 40);
+    ctx.fillStyle = '#4ADE80'; ctx.font = 'bold 17px Tahoma';
+    ctx.fillText(`زاوية ميلان الشاطئ القديم نتيجة تفاوت الارتداد: ${(reboundDiff * 0.12).toFixed(1)}°`, W * 0.54, topYR - 24 - reboundDiff);
+    ctx.fillStyle = '#FED7AA';
+    ctx.fillText('الغلاف اللدن (الستار) — يطفو فوقه الغلاف الصخري كالجبال الجليدية في الماء', W * 0.54, H - 28);
+  } else {
+    if (boundPlaying) {
+      simStrain = Math.min(1, simStrain + 0.006);
+    }
+    const base = H * 0.62;
+    ctx.fillStyle = '#0F172A'; ctx.fillRect(0, 0, W, base);
+    ctx.fillStyle = '#7C2D12'; ctx.fillRect(0, base, W, H - base);
+    ctx.textAlign = 'center';
+
+    if (mntMode === 'fault') {
+      // Tilted fault blocks sliding down under tension (Sierra Nevada)
+      for (let i = 0; i < 4; i++) {
+        const bx = W * 0.22 + i * 165;
+        const drop = (i % 2 === 1) ? simStrain * 58 : -simStrain * 25;
+        ctx.save();
+        ctx.translate(bx, base - 70 + drop);
+        ctx.rotate(-0.14 * simStrain);
+        ctx.fillStyle = i % 2 === 0 ? '#B45309' : '#92400E';
+        ctx.fillRect(-72, -55, 144, 130);
+        ctx.fillStyle = '#FDE68A';
+        ctx.fillRect(-72, -55, 144, 22);
+        ctx.restore();
+      }
+      ctx.fillStyle = '#38BDF8'; ctx.font = 'bold 22px Tahoma';
+      ctx.fillText('⬅️ قوى الشد: انزلاق الكتل الصخرية الهشة على طول الصدوع (جبال سييرا نيفادا) ➡️', W * 0.5, 48);
+    } else if (mntMode === 'folded') {
+      for (let l = 0; l < 4; l++) {
+        ctx.beginPath();
+        for (let x = W * 0.15; x <= W * 0.85; x += 12) {
+          const wave = Math.sin((x - W * 0.15) * 0.018) * (20 + simStrain * 68) * Math.sin(((x - W * 0.15) / (W * 0.7)) * Math.PI);
+          const y = base - l * 26 - Math.abs(wave);
+          if (x === W * 0.15) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.lineWidth = 22;
+        ctx.strokeStyle = ['#78350F', '#A16207', '#D97706', '#FDE68A'][l];
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#4ADE80'; ctx.font = 'bold 22px Tahoma';
+      ctx.fillText('➡️ قوى الضغط الشديدة: طيّ وثني طبقات الصخور (جبال زاجروس والهملايا) ⬅️', W * 0.5, 48);
+    } else if (mntMode === 'upwarped') {
+      const pushUp = simStrain * 135;
+      // Igneous/metamorphic core pushing up + sedimentary eroding off sides
+      ctx.fillStyle = '#64748B';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.25, base);
+      ctx.lineTo(W * 0.46, base - pushUp - 40);
+      ctx.lineTo(W * 0.50, base - pushUp - 10);
+      ctx.lineTo(W * 0.56, base - pushUp - 52);
+      ctx.lineTo(W * 0.75, base);
+      ctx.fill();
+      ctx.fillStyle = '#D97706';
+      ctx.fillRect(W * 0.15, base - 38, W * 0.16 * (1 - simStrain * 0.5), 38);
+      ctx.fillRect(W * 0.69, base - 38, W * 0.16 * (1 - simStrain * 0.5), 38);
+      ctx.fillStyle = '#FACC15'; ctx.font = 'bold 22px Tahoma';
+      ctx.fillText('⬆️ قوة دفع من باطن الأرض + تعرية الطبقات الرسوبية العليا (جبال الروكي الجنوبية)', W * 0.5, 48);
+    } else {
+      // Volcanic mountain (Khaybar & Hawaii)
+      const coneH = 45 + simStrain * 145;
+      // Magma chamber & conduit
+      ctx.fillStyle = '#EF4444';
+      ctx.beginPath(); ctx.ellipse(W * 0.5, H - 55, 130, 38, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(W * 0.5 - 9, base - coneH, 18, H - 55 - (base - coneH));
+
+      // Layered cone
+      ctx.fillStyle = '#57534E';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.28, base);
+      ctx.lineTo(W * 0.48, base - coneH);
+      ctx.lineTo(W * 0.52, base - coneH);
+      ctx.lineTo(W * 0.72, base);
+      ctx.fill();
+
+      ctx.fillStyle = '#FDE68A'; ctx.font = 'bold 16px Tahoma';
+      ctx.fillText('حجرة الصهارة ← الأنبوب ← الفتحة والفوهة', W * 0.5, H - 48);
+      ctx.fillStyle = '#F87171'; ctx.font = 'bold 22px Tahoma';
+      ctx.fillText('🌋 تراكم اللابة والرماد البركاني مخروطياً (الجبل الأبيض بخيبر • جزر هاواي تحت البحار)', W * 0.5, 48);
+    }
+  }
+}
+
+function drawChallengeCanvas(W, H) {
+  const ch = CHALLENGES[chIdx];
+  ctx.fillStyle = '#0F172A';
+  ctx.fillRect(30, 30, W - 60, H - 60);
+  ctx.strokeStyle = '#0284C7'; ctx.lineWidth = 3;
+  ctx.strokeRect(30, 30, W - 60, H - 60);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#38BDF8'; ctx.font = 'bold 26px Tahoma';
+  ctx.fillText(`🔍 شاشة المسح الاستقصائي — ${ch.code}`, W - 60, 82);
+  ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 17px Tahoma';
+  ctx.fillText('شغّل المسابير من لوحة التحكم لكشف البيانات الفيزيائية والجيولوجية دون كشف الإجابة مسبقاً:', W - 60, 118);
+
+  const cards = [
+    ['force', '🧭 قراءة مسبار القوى التكتونية:', ch.clues.force, '#F59E0B'],
+    ['density', '⚖️ قراءة مسبار الكثافة والغلاف الصخري:', ch.clues.density, '#38BDF8'],
+    ['seismic', '📈 قراءة مسبار الزلازل والنشأة:', ch.clues.seismic, '#34D399'],
+    ['erosion', '🏔️ قراءة مسبار الوعورة والحت والتعرية:', ch.clues.erosion, '#F87171']
+  ];
+
+  cards.forEach(([key, title, val, col], idx) => {
+    const cy = 148 + idx * 96;
+    ctx.fillStyle = revealedClues.has(key) ? '#1E293B' : '#0B1120';
+    ctx.strokeStyle = revealedClues.has(key) ? col : '#334155';
+    ctx.lineWidth = 2;
+    ctx.fillRect(60, cy, W - 120, 80);
+    ctx.strokeRect(60, cy, W - 120, 80);
+
+    ctx.fillStyle = col; ctx.font = 'bold 18px Tahoma';
+    ctx.fillText(title, W - 82, cy + 30);
+    ctx.fillStyle = revealedClues.has(key) ? '#F8FAFC' : '#64748B';
+    ctx.font = '17px Tahoma';
+    ctx.fillText(revealedClues.has(key) ? val : '🔒 لم يتم تشغيل هذا المسبار بعد — اضغط زر المسبار لفحص الموقع', W - 82, cy + 60);
+  });
+}
+
+function animate() {
+  tick++;
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  if (mode === 'seismic') drawSeismicCanvas(W, H);
+  else if (mode === 'boundaries') drawBoundariesCanvas(W, H);
+  else if (mode === 'mountains') drawMountainsCanvas(W, H);
+  else drawChallengeCanvas(W, H);
+  requestAnimationFrame(animate);
+}
+
+renderTopStrip();
+renderControls();
+renderNotebook();
+animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر العناصر الممثلة | الدورية</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1120;--surface:#101b2b;--line:#32465d;--ink:#f4f8ff;--muted:#bacade;--mint:#62f0c9;--sky:#7ccfff;--gold:#fcd77d;font-family:Tahoma,'Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;background:var(--bg);color:var(--ink);line-height:1.65} main{max-width:1360px;margin:auto;padding:20px 24px} header{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px} h1,h2,p{margin:0} h1{font-size:clamp(30px,4vw,49px);line-height:1.18;letter-spacing:-.02em} h2{font-size:24px} .eyebrow{color:var(--mint);font-size:16px;font-weight:bold;margin-bottom:5px} .sub{color:var(--muted);font-size:17px} .seal{min-width:137px;text-align:center;border-inline-start:2px solid var(--mint);padding-inline:14px;color:var(--mint);font-weight:bold}
+nav,.row,.strip{display:flex;align-items:center;gap:8px} nav,.strip{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--sky) var(--bg);padding:4px 3px 8px} nav>* ,.strip>*{flex:none} button,select{min-height:54px;min-width:54px;font:700 18px Tahoma,'Segoe UI',sans-serif;color:var(--ink);background:#18283b;border:1px solid #49647e;border-radius:10px;padding:6px 13px;cursor:pointer;touch-action:manipulation} button:disabled,select:disabled{color:#bac5d4;border-color:#3c4b5c;background:#142131;cursor:default} button:not(:disabled):hover{border-color:var(--sky)} button[aria-pressed=true]{background:#124352;border-color:var(--mint);color:#d2fff1} :focus-visible{outline:3px solid var(--gold);outline-offset:2px} #play:not(:disabled){background:var(--mint);border-color:var(--mint);color:#102820} .tone{color:var(--muted);font-size:16px} .badge{display:inline-block;color:#DC2626;background:#FEE2E2;font-weight:800;border-radius:7px;padding:0 8px;margin-inline-end:5px;white-space:nowrap} .question,.answer{border-radius:10px;padding:8px 12px;font-size:18px;font-weight:bold} .question{background:#EFF6FF;color:#1E3A8A;margin:4px 0 8px} .answer{background:#F0FDF4;color:#166534} .control{background:var(--surface);padding:6px 8px 4px;border:1px solid var(--line);border-radius:13px 13px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap} .strip{padding-bottom:5px;flex:1 1 auto} .sample{min-width:86px;white-space:nowrap}.sample bdi{font-size:20px;color:var(--sky);margin-inline-end:3px} .slots{flex:none} .actions{margin-inline-start:auto;flex-wrap:wrap} #status{min-width:104px;text-align:center;color:var(--sky);font-size:16px;font-weight:bold} .frame{border:1px solid var(--line);border-top:0;border-radius:0 0 13px 13px;overflow:hidden;background:#0b1526} canvas{display:block;width:100%;height:auto;touch-action:pan-y} canvas[data-targets=true]{touch-action:none;cursor:pointer} .model{padding:8px 10px 6px;color:var(--muted);font-size:16px} .below{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px} .panel{padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0} .panel p+p{margin-top:6px} .panel h2{margin-bottom:5px} #entries{margin:5px 0 0;padding-inline-start:26px} #entries li{padding:2px 2px 2px 0} #entries li::marker{color:var(--mint)} #challengeControls .row{flex-wrap:wrap;margin:6px 0} #guess{max-width:100%} #feedback{color:var(--gold)} footer{color:var(--muted);text-align:center;margin-top:15px;border-top:1px solid var(--line);padding-top:9px;font-size:15px}
+.sample{display:inline-flex;align-items:center;gap:6px;padding-inline:9px}.sample bdi{margin:0}
+@media(min-width:1240px){.control{flex-wrap:nowrap;gap:6px}.control .row,.control .strip{gap:6px}.control button{padding-inline:8px}.control .actions{flex-wrap:nowrap;flex:none}.control #status{min-width:99px}}
+@media(min-width:760px) and (max-width:1239px){.strip{order:-1;flex-basis:100%}}
+@media(max-width:759px){main{padding:14px 10px} .seal{display:none}.control{gap:4px;padding:4px 5px}.strip{order:-2;flex:0 0 100%}.slots{order:-1;flex:0 0 100%;padding-inline:3px}.actions{justify-content:flex-start;margin:0;padding:3px;gap:5px}.actions button{padding-inline:8px}.below{grid-template-columns:1fr} nav button{padding-inline:10px}.model{font-size:15px} #status{min-width:0;text-align:start;flex:0 0 100%} .sub{font-size:16px}}
+@media(max-width:759px){nav{display:grid;grid-template-columns:repeat(2,minmax(54px,1fr));overflow:visible}nav button{padding-inline:5px} .sample{min-width:92px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><p class="eyebrow">العلوم · الصف الثالث المتوسط · الدورية</p><h1>مختبر العناصر الممثلة</h1><p class="sub">قارن نشاط العناصر داخل المجموعة، واختبر عيّنة مجهولة، ولاحظ ألوان التوهّج.</p></div><div class="seal" aria-hidden="true">منضدة<br>المحاكاة</div></header>
+<nav aria-label="محطات المختبر"><button id="group1" aria-pressed="true">الفلزات القلوية</button><button id="group17" aria-pressed="false">الهالوجينات</button><button id="challenge" aria-pressed="false">تحدّي المجهول</button><button id="gases" aria-pressed="false">الغازات النبيلة</button></nav>
+<p class="question"><span class="badge" id="badge">[تحليل]</span><span id="question"></span></p>
+<section aria-label="منضدة المحاكاة">
+<div class="control">
+ <div id="slots" class="row slots" aria-label="موضع العيّنة"><button id="slotA" aria-pressed="true">العيّنة أ</button><button id="slotB" aria-pressed="false">العيّنة ب</button></div>
+ <div id="samples" class="strip" role="group" aria-label="اختيار العيّنات"></div>
+ <div class="row actions" role="group" aria-label="التحكم في العرض"><button id="play">تشغيل</button><button id="pause" disabled>إيقاف مؤقت</button><button id="reset">إعادة ضبط</button><span id="status" role="status">جاهز للتشغيل</span></div>
+</div>
+<div class="frame"><canvas width="1300" height="580" role="img" aria-label="منضدة العرض الرمزي؛ يتوفر وصف القراءات في دفتر الرصد." aria-describedby="readout">دفتر الرصد يصف نتائج العرض.</canvas></div>
+<p class="model" id="modelNote"></p>
+</section>
+<div class="below">
+ <section class="panel" aria-label="نتيجة المنضدة"><h2>قراءة العرض</h2><p class="tone" id="readout"></p><div id="challengeControls" hidden><div class="row"><label for="guess">تخميني:</label><select id="guess" disabled></select><button id="check" disabled>تحقّق</button></div><p id="feedback" role="status"></p></div><p id="result" class="answer" role="status" hidden></p></section>
+ <section class="panel" aria-labelledby="notebook"><h2 id="notebook">دفتر الرصد الآلي</h2><p class="tone" id="logCount" role="status"></p><ol id="entries" aria-label="الملاحظات المكتملة"></ol></section>
+</div>
+<footer>معلم المادة: علي جبريل - مجمع الثقافة التعليمي</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const lab = document.querySelector('canvas'), ctx=lab.getContext('2d');
+const mq=matchMedia('(max-width: 759px)'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const el={Li:'الليثيوم',Na:'الصوديوم',K:'البوتاسيوم',Rb:'الروبيديوم',Cs:'السيزيوم',F:'الفلور',Cl:'الكلور',Br:'البروم',I:'اليود',He:'الهيليوم',Ne:'النيون',Ar:'الأرجون'};
+const groups={group1:['Li','Na','K','Rb','Cs'],group17:['F','Cl','Br','I']};
+const gas={He:['#ffe661','أصفر'],Ne:['#ff794e','برتقالي مائل إلى الأحمر'],Ar:['#a29bff','أزرق بنفسجي']};
+const puzzles=[{group:'group1',refs:['Li','K'],choices:['Na','Rb']},{group:'group17',refs:['F','Br'],choices:['Cl','I']}];
+const labels={group1:'المجموعة ١ · الفلزات القلوية',group17:'المجموعة ١٧ · الهالوجينات',gases:'المجموعة ١٨ · الغازات النبيلة'};
+const duration=1050;
+let mode='group1', slot=0, a,b, selected,puzzle,unknown, progress=0, elapsed=0, last=null, raf=0, state='ready', solved=false;
+const records=new Map();
+// القيم فهارس ترتيب داخل المجموعة فقط، وليست قياسات أو فروقًا متساوية في النشاط.
+function rank(group,id){const items=groups[group], i=items.indexOf(id);return group==='group1'? i+1 : items.length-i;}
+function relation(x,y){return x===y?'مساوٍ لها في ترتيب النشاط':x>y?'أكثر نشاطًا منها':'أقل نشاطًا منها';}
+function numer(n){return n.toLocaleString('ar-SA');}
+function pretty(id){return `${el[id]} (${id})`;}
+function stop(){if(raf) cancelAnimationFrame(raf);raf=0;last=null;}
+function ready(){stop();state='ready';progress=0;elapsed=0;}
+function showAnswer(text){$('result').textContent=text;$('result').hidden=!text;}
+function reset(next=mode){
+ ready();mode=next;slot=0;records.clear();solved=false;showAnswer('');$('feedback').textContent='';
+ if(mode==='challenge'){
+  if(next!==activeMode) {const choices= p=>p.choices.map(id=>[p,id]);const all=puzzles.flatMap(choices);[puzzle,unknown]=all[Math.floor(Math.random()*all.length)];}
+  selected=puzzle.refs[0];
+  $('guess').replaceChildren(new Option('اختر العنصر',''),...puzzle.choices.map(id=>new Option(pretty(id),id)));
+ }else if(mode==='gases'){selected='He';}else{[a,b]=mode==='group1'?['Li','K']:['F','I'];}
+ activeMode=mode;rebuildSamples();sync();draw();
+}
+let activeMode='';
+function rebuildSamples(){
+ const list=mode==='challenge'?puzzle.refs:mode==='gases'?Object.keys(gas):groups[mode];
+ $('samples').replaceChildren(...list.map(id=>{
+  const btn=document.createElement('button'), symbol=document.createElement('bdi');btn.className='sample';btn.dataset.id=id;symbol.textContent=id;btn.append(symbol,el[id]);
+  btn.addEventListener('click',()=>{const old=mode==='challenge'||mode==='gases'?selected:slot?b:a;if(old===id)return;
+   if(mode==='challenge'||mode==='gases')selected=id;else if(slot)b=id;else a=id;
+   ready();if(!solved)showAnswer('');sync();draw();});return btn;
+ }));
+}
+function sync(){
+ for(const id of ['group1','group17','challenge','gases'])$(id).setAttribute('aria-pressed',mode===id);
+ const trends=Boolean(groups[mode]);$('slots').hidden=!trends; lab.dataset.targets=trends;
+ $('slotA').setAttribute('aria-pressed',slot===0);$('slotB').setAttribute('aria-pressed',slot===1);
+ const id=trends?(slot?b:a):selected;
+ for(const btn of $('samples').children)btn.setAttribute('aria-pressed',btn.dataset.id===id);
+ $('play').disabled=state==='running';$('pause').disabled=state!=='running';
+ $('status').textContent={ready:'جاهز للتشغيل',running:'العرض جارٍ',paused:'متوقف مؤقتًا',done:'اكتمل العرض'}[state];
+ $('badge').textContent=mode==='challenge'?'[تطبيق]':mode==='gases'?'[فهم]':'[تحليل]';
+ $('question').textContent=mode==='challenge'?'ما هو العنصر المجهول؟ قارنه بكل عيّنة مرجعية قبل اختيار الإجابة.':mode==='gases'?'كيف يتغيّر لون التوهّج عند تغيير الغاز في الأنبوب؟':'كيف يتغيّر النشاط عند الانتقال من أعلى المجموعة إلى أسفلها؟';
+ $('modelNote').textContent=mode==='gases'?'ألوان التوهّج كما يعرضها الكتاب. التوهّج ليس دليلًا على حدوث تفاعل كيميائي؛ الغازات النبيلة نادرًا ما تتحد بعناصر أخرى.':mode==='challenge'?'محاكاة رمزية فقط. تعرض كل محاولة مقارنة نوعية واحدة، من دون قياس سرعة تفاعل أو استخدام مواد حقيقية.':`يبدأ شريط العيّنات من أعلى المجموعة. الخانات تبيّن ترتيب النشاط، لا سرعة التفاعل ولا مقدار الفرق بين عنصرين.${mode==='group17'?' استعمل الاتجاه لتوقّع نشاط الأستاتين؛ فهو غير ممثّل في العرض.':''}`;
+ $('readout').textContent=trends?`العيّنة أ: ${pretty(a)}، العيّنة ب: ${pretty(b)}. اختر موضعًا ثم غيّر عيّنته وشغّل العرض.`:mode==='gases'?`الأنبوب المختار: ${pretty(selected)}. شغّل العرض لرصد التوهّج.`:`${labels[puzzle.group]}. المرجع الحالي: ${pretty(selected)}.`;
+ $('challengeControls').hidden=mode!=='challenge';
+ $('guess').disabled=mode!=='challenge'||records.size<2||solved;
+ $('check').disabled=$('guess').disabled||!$('guess').value;
+ $('logCount').textContent=records.size?`المشاهدات المكتملة: ${numer(records.size)}${mode==='challenge'?' من ٢':''}`:mode==='challenge'?'المشاهدات المكتملة: ٠ من ٢.':'لا توجد مشاهدات بعد.';
+}
+function setSlot(n){slot=n;sync();draw();}
+function save(key,value){if(records.has(key))return;records.set(key,value);const row=document.createElement('li');row.textContent=value;$('entries').append(row);}
+function finish(){
+ state='done';stop();progress=1;
+ if(mode==='gases'){const msg=`${pretty(selected)}: توهّج ${gas[selected][1]}.`;save(selected,msg);showAnswer(msg);}
+ else if(mode==='challenge'){save(selected,`بالمقارنة مع ${pretty(selected)}، المجهول ${relation(rank(puzzle.group,unknown),rank(puzzle.group,selected))}.`);}
+ else{const x=rank(mode,a),y=rank(mode,b);const msg=x===y?'العيّنتان متساويتان في ترتيب النشاط.':`${pretty(x>y?a:b)} أكثر نشاطًا من ${pretty(x>y?b:a)}.`;save([a,b].sort().join('/'),`${a} / ${b}: ${msg}`);showAnswer(msg);}
+ sync();draw();
+}
+function frame(t){
+ if(state!=='running')return;
+ if(last!==null)elapsed+=t-last;
+ last=t;progress=Math.min(1,elapsed/(reduced.matches?260:duration));
+ if(progress>=1){finish();return;}draw();raf=requestAnimationFrame(frame);
+}
+$('play').addEventListener('click',()=>{if(state==='done'){ready();if(!solved)showAnswer('');}state='running';sync();raf=requestAnimationFrame(frame);});
+$('pause').addEventListener('click',()=>{stop();state='paused';sync();});
+$('reset').addEventListener('click',()=>{$('entries').replaceChildren();reset();});
+for(const id of ['group1','group17','challenge','gases'])$(id).addEventListener('click',()=>{if(mode!==id){$('entries').replaceChildren();reset(id);}});
+$('slotA').addEventListener('click',()=>setSlot(0));$('slotB').addEventListener('click',()=>setSlot(1));
+$('guess').addEventListener('change',sync);
+$('check').addEventListener('click',()=>{
+ if(mode!=='challenge'||records.size<2||solved||!$('guess').value)return;
+ if($('guess').value!==unknown){$('feedback').textContent='راجع المشاهدتين في دفتر الرصد، ثم جرّب اختيارًا آخر.';return;}
+ solved=true;$('feedback').textContent='';
+ const evidence=puzzle.refs.map(ref=>`${relation(rank(puzzle.group,unknown),rank(puzzle.group,ref)).replace(' منها','')} من ${pretty(ref)}`).join('، و');
+ showAnswer(`صحيح؛ المجهول هو ${pretty(unknown)}. الدليل: هو ${evidence}.`);sync();draw();
+});
+lab.addEventListener('pointerdown',e=>{
+ if(!groups[mode]||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+ const box=lab.getBoundingClientRect(), y=(e.clientY-box.top)/box.height;if(y<.16||y>.82)return;
+ e.preventDefault();setSlot(e.clientX-box.left>box.width/2?0:1);
+});
+function resize(){lab.width=mq.matches?720:1300;lab.height=mq.matches?640:580;draw();}
+function round(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
+function text(value,x,y,size,color='#f4f8ff',weight=700,dir='rtl'){
+ ctx.direction=dir;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${weight} ${size}px Tahoma, Arial, sans-serif`;ctx.fillStyle=color;ctx.fillText(value,x,y);
+}
+function draw(){
+ const w=lab.width,h=lab.height,m=mq.matches;
+ const horizon=ctx.createLinearGradient(0,0,0,h);horizon.addColorStop(0,'#0c1728');horizon.addColorStop(1,'#13273a');ctx.fillStyle=horizon;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#1b3045';ctx.lineWidth=1;ctx.beginPath();for(let x=0;x<w;x+=40){ctx.moveTo(x,0);ctx.lineTo(x,h);}for(let y=0;y<h;y+=40){ctx.moveTo(0,y);ctx.lineTo(w,y);}ctx.stroke();
+ const top=mode==='challenge'?`تحدّي المجهول · ${labels[puzzle.group].split(' · ')[0]}`:labels[mode];
+ text(top,w/2,m?56:58,m?38:38,'#e8f6ff');
+ if(mode==='gases'){drawGas(w,h,m);return;}
+ const pad=m?22:85,gap=m?16:52,cw=(w-2*pad-gap)/2,y=m?111:110,ch=m?399:330;
+ const cMode=mode==='challenge', group=cMode?puzzle.group:mode;
+ const cards=cMode?[['العيّنة المجهولة',solved?unknown:'؟',solved?el[unknown]:'هوية غير معلنة'],['العيّنة المرجعية',selected,el[selected]]]:[['العيّنة أ',a,el[a]],['العيّنة ب',b,el[b]]];
+ cards.forEach(([tag,symbol,name],i)=>{
+  const x=i===0?w-pad-cw:pad, center=x+cw/2, color=i===0?'#62f0c9':'#7ccfff';
+  round(x,y,cw,ch,20,'#101e31',!cMode&&i===slot?color:'#36536b');
+  text(tag,center,y+45,m?34:31,color);
+  round(center-(m?70:85),y+87,m?140:170,m?100:90,15,'#152d43','#36536b');
+  text(symbol,center,y+(m?138:134),m?66:65,color,700,i===0&&cMode?'rtl':'ltr');
+  text(name,center,y+(m?228:211),m?35:31);
+  if(!cMode)drawRanks(x,y+(m?278:248),cw,cards[i][1],group,color,m);
+  else drawPulse(x,y+(m?281:246),cw,color,m);
+ });
+ if(cMode&&state==='done'){
+  text(`المجهول ${relation(rank(group,unknown),rank(group,selected)).replace(' منها','')} من المرجع`,w/2,m?572:513,m?36:32,'#fcd77d');
+ }else if(cMode){text('قارن المجهول بالمرجع المختار',w/2,m?572:512,m?35:30,'#bfcee1');}
+ else{text('ترتيب النشاط داخل المجموعة فقط',w/2,m?572:514,m?36:30,'#bfcee1');}
+}
+function drawRanks(x,y,cw,id,group,color,m){
+ const max=groups[group].length;const gap=m?7:13,barW=Math.min(m?46:66,(cw-42-gap*(max-1))/max);const span=barW*max+gap*(max-1),base=x+(cw-span)/2;
+ // الحركة انتقال بصري فقط؛ الخانات المكتملة ترمز للرتبة، لا لزمن تفاعل حقيقي.
+ const count=rank(group,id),p=reduced.matches?(progress===1?1:0):progress;
+ for(let n=0;n<max;n++){
+  const bx=base+(max-1-n)*(barW+gap);round(bx,y,barW,m?30:24,6,'#1c354b','#3c566c');
+  const f=Math.max(0,Math.min(1,p*count-n));if(f>0){ctx.save();ctx.globalAlpha=.32+.68*f;round(bx,y,barW,m?30:24,6,color);ctx.restore();}
+ }
+ text(progress===1?`${numer(count)} من ${numer(max)} · رتبة نموذجية`:'خانات الترتيب',x+cw/2,y+(m?70:52),m?29:24,'#bfcee1');
+}
+function drawPulse(x,y,cw,color,m){
+ const base=x+cw*.18,span=cw*.64,p=reduced.matches?(progress===1?1:0):progress;
+ round(base,y,span,m?18:14,7,'#264059');if(p>0)round(base+span*(1-p),y,span*p,m?18:14,7,color);
+ text(state==='done'?'اكتملت المقارنة':'عرض المقارنة',x+cw/2,y+(m?58:45),m?29:24,'#bfcee1');
+}
+function drawGas(w,h,m){
+ const [hue,desc]=gas[selected],cx=w/2,tw=m?432:690,y=m?215:194,th=m?107:105;
+ const p=reduced.matches?(progress===1?1:0):progress;
+ text(pretty(selected),cx,m?137:124,m?43:40,'#f4f8ff');
+ round(cx-tw/2-23,y+14,tw+46,th-28,14,'#2d4257','#576b7f');
+ ctx.save();ctx.shadowColor=hue;ctx.shadowBlur=p*39;round(cx-tw/2,y,tw,th,th/2,'#14283e',p>.03?hue:'#557088');
+ if(p>0){ctx.globalAlpha=p;round(cx-tw/2+12,y+13,tw-24,th-26,th/2,hue);ctx.globalAlpha=p*.82;round(cx-tw/2+35,y+th/2-7,tw-70,14,7,'#fff9f1');}ctx.restore();
+ round(cx-(m?260:426),m?385:367,m?520:852,m?107:90,18,'#101e31','#32465d');
+ text(state==='done'?`لون التوهّج: ${desc}`:'راقب الأنبوب عند التشغيل',cx,m?437:414,m?35:34,state==='done'?hue:'#d5e9ff');
+ text('توهّج ضوئي، لا تفاعل كيميائي',cx,m?561:514,m?35:31,'#bfcee1');
+}
+if(mq.addEventListener)mq.addEventListener('change',resize);else mq.addListener(resize);
+reset('group1');resize();
+</script>
+</body></html>
