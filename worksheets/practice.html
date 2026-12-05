@@ -12,6 +12,7 @@
   .tag {background:#fee2e2;color:#dc2626;border-radius:.4rem;padding:.05rem .35rem;font-weight:bold} .choice {display:flex;align-items:center;gap:.65rem;min-height:54px;padding:.55rem;border:1px solid #cbd5e1;border-radius:.65rem;margin:.4rem 0;cursor:pointer}
   .choice:has(:checked) {border-color:#0f766e;background:#f0fdfa} input {accent-color:#0f766e;flex:none} :focus-visible {outline:3px solid #2563eb;outline-offset:3px}
   button {font:inherit;font-weight:750;min-height:54px;padding:.55rem 1.1rem;border:0;border-radius:.65rem;background:#0f766e;color:white;cursor:pointer} button[type=reset] {background:#334155} .actions {display:flex;gap:.65rem;flex-wrap:wrap;margin-block:1rem}
+  #student-details label {display:block;font-weight:bold} #student-details select {display:block;width:100%;min-height:54px;font:inherit;color:inherit;background:#fff;border:1px solid #94a3b8;border-radius:.65rem;padding:.4rem;margin:.2rem 0 .65rem} button:disabled {opacity:.65;cursor:default}
   output {display:block;font-weight:bold;color:#166534} .feedback {color:#166534;background:#f0fdf4;padding:.55rem;border-radius:.55rem} .wrong {color:#991b1b} footer {color:#475569;text-align:center}
 </style>
 </head>
@@ -21,18 +22,28 @@
   <nav aria-label="التنقل"><a id="portal" href="index.html">← بوابة أوراق العمل</a><a id="lesson-link" hidden>فتح الدرس</a></nav>
   <p id="grade"></p><h1 id="title">ورقة العمل التفاعلية</h1>
   <p id="instructions">أجب عن جميع الأسئلة. لكل إجابة صحيحة درجة واحدة. تظهر الدرجة والتفسير بعد التصحيح.</p>
-  <p id="mode" role="status"><strong>تدريب ذاتي مؤقت:</strong> تسليم الواجب إلى كشف المتابعة غير متاح حاليًا. يمكنك حل الورقة ومراجعة إجاباتك دون إرسالها.</p>
+  <p id="mode">اختر اسمك وشعبتك ثم سلّم إجاباتك. يُقبل تسليم واحد لكل درس.</p>
 </header>
 <noscript>فعّل JavaScript لعرض ورقة العمل.</noscript>
 <form id="practice" hidden>
+  <fieldset id="student-details">
+    <legend>بيانات الطالب</legend>
+    <label for="student-class">الشعبة</label>
+    <select id="student-class" required><option value="">اختر شعبتك</option></select>
+    <label for="student-name">اسم الطالب</label>
+    <select id="student-name" required><option value="">اختر اسمك</option></select>
+  </fieldset>
   <div id="questions"></div>
-  <div class="actions"><button type="submit">صحّح إجاباتي</button><button type="reset">ابدأ من جديد</button></div>
+  <div class="actions"><button type="submit" disabled>سلّم الورقة</button><button type="reset">ابدأ من جديد</button></div>
+  <p id="delivery" role="status" aria-live="polite"></p>
   <section id="result" tabindex="-1" hidden><h2>نتيجتك</h2><output id="score" aria-live="polite"></output></section>
 </form>
 <footer>معلم المادة: علي جبريل - مجمع الثقافة التعليمي</footer>
 </main>
 <script type="module">
 import { grade, lessons } from './week15.mjs';
+import { lessonIdFor, submitWorksheet } from './submission.mjs';
+const endpoint = 'https://script.google.com/macros/s/AKfycby4Qc4xvPGmqs0voepX7gcnQnLAq7G8bTaFX3MiyBWoI5s70CeL7RnmHbErLwSkNiIe/exec';
 const slug = new URLSearchParams(location.search).get('lesson');
 const $ = id => document.getElementById(id);
 const form = $('practice');
@@ -49,6 +60,23 @@ if (!Object.hasOwn(lessons, slug)) {
   $('lesson-link').href = `../${lesson.folder}/${slug}/index.html`;
   $('lesson-link').hidden = false;
   form.hidden = false;
+  const submit = form.querySelector('[type=submit]');
+  const reset = form.querySelector('[type=reset]');
+  const section = $('student-class');
+  const student = $('student-name');
+  const delivery = $('delivery');
+  const number = lesson.gradeId.slice(1);
+  for (const letter of ['أ', 'ب']) section.add(new Option(`${format.format(number)} / ${letter}`, `${number}/${letter}`));
+  fetch('../studio/students.json').then(r => {
+    if (!r.ok) throw new Error();
+    return r.json();
+  }).then(data => {
+    const roster = data[lesson.gradeId];
+    if (!Array.isArray(roster) || !roster.length) throw new Error();
+    for (const name of roster) if (typeof name === 'string' && name.trim()) student.add(new Option(name, name));
+    if (student.options.length < 2) throw new Error();
+    submit.disabled = false;
+  }).catch(() => { delivery.textContent = 'تعذّر تحميل قائمة الأسماء. أعد تحميل الصفحة أو أبلغ المعلم.'; });
   const notes = lesson.questions.map(([level, prompt, choices], i) => {
     const field = document.createElement('fieldset');
     const legend = document.createElement('legend');
@@ -72,11 +100,34 @@ if (!Object.hasOwn(lessons, slug)) {
   }
   form.addEventListener('change', clearFeedback);
   form.addEventListener('reset', clearFeedback);
-  form.addEventListener('submit', event => {
+  let busy = false;
+  let saved = false;
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    const answers = new FormData(form);
-    const result = grade(lesson, lesson.questions.map((_,i) => answers.has(`q${i}`) ? Number(answers.get(`q${i}`)) : NaN));
-    $('score').textContent = `${format.format(result.score)} من ${format.format(lesson.questions.length)}`;
+    if (busy || saved || submit.disabled) return;
+    const values = new FormData(form);
+    const answers = lesson.questions.map((_,i) => values.has(`q${i}`) ? Number(values.get(`q${i}`)) : NaN);
+    const result = grade(lesson, answers);
+    const payload = {lessonId:lessonIdFor(lesson, slug), studentName:student.value, studentClass:section.value, answers};
+    const fields = [...form.querySelectorAll('input, select, button')];
+    busy = true;
+    fields.forEach(field => { field.disabled = true; });
+    delivery.textContent = 'جارٍ حفظ التسليم…';
+    let receipt;
+    try {
+      receipt = await submitWorksheet(endpoint, payload);
+      saved = true;
+      delivery.textContent = 'تم تسليم الورقة وحفظ النتيجة.';
+    } catch (error) {
+      delivery.textContent = error instanceof TypeError || error.name === 'TimeoutError' ? 'تعذّر الاتصال بخدمة التسليم. تحقق من الاتصال وأعد المحاولة.' : error.message;
+      fields.forEach(field => { field.disabled = false; });
+      return;
+    } finally {
+      busy = false;
+    }
+    submit.textContent = 'تم التسليم';
+    reset.hidden = true;
+    $('score').textContent = `${format.format(receipt.score)} من ${format.format(receipt.max)}`;
     notes.forEach((note, i) => {
       const [, , choices, key, explanation] = lesson.questions[i];
       const state = document.createElement('strong');
