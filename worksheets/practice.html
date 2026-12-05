@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورقة العمل التفاعلية | العلوم</title>
+<style>
+  * {box-sizing:border-box} body {margin:0;background:#f1f5f9;color:#172554;font:1rem/1.7 system-ui,sans-serif}
+  main {max-width:850px;margin:auto;padding:1rem} header,fieldset,#result {background:#fff;border:1px solid #cbd5e1;border-radius:1rem;padding:1rem;margin:0 0 1.25rem;min-inline-size:0}
+  header {border-block-start:5px solid #0f766e} h1,h2,p {margin:.25em 0 .6em} nav {display:flex;gap:1rem;flex-wrap:wrap} a {color:#1e3a8a;display:inline-flex;align-items:center;min-height:44px}
+  legend {color:#1e3a8a;background:#eff6ff;padding:.25rem .5rem;border-radius:.5rem;font-weight:750;max-inline-size:100%}
+  .tag {background:#fee2e2;color:#dc2626;border-radius:.4rem;padding:.05rem .35rem;font-weight:bold} .choice {display:flex;align-items:center;gap:.65rem;min-height:54px;padding:.55rem;border:1px solid #cbd5e1;border-radius:.65rem;margin:.4rem 0;cursor:pointer}
+  .choice:has(:checked) {border-color:#0f766e;background:#f0fdfa} input {accent-color:#0f766e;flex:none} :focus-visible {outline:3px solid #2563eb;outline-offset:3px}
+  button {font:inherit;font-weight:750;min-height:54px;padding:.55rem 1.1rem;border:0;border-radius:.65rem;background:#0f766e;color:white;cursor:pointer} button[type=reset] {background:#334155} .actions {display:flex;gap:.65rem;flex-wrap:wrap;margin-block:1rem}
+  output {display:block;font-weight:bold;color:#166534} .feedback {color:#166534;background:#f0fdf4;padding:.55rem;border-radius:.55rem} .wrong {color:#991b1b} footer {color:#475569;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <nav aria-label="التنقل"><a id="portal" href="index.html">← بوابة أوراق العمل</a><a id="lesson-link" hidden>فتح الدرس</a></nav>
+  <p id="grade"></p><h1 id="title">ورقة العمل التفاعلية</h1>
+  <p id="instructions">أجب عن جميع الأسئلة. لكل إجابة صحيحة درجة واحدة. تظهر الدرجة والتفسير بعد التصحيح.</p>
+  <p id="mode"><strong>تدريب ذاتي:</strong> لا تُرسل الإجابات أو الدرجة إلى كشف المتابعة.</p>
+</header>
+<noscript>فعّل JavaScript لعرض ورقة العمل.</noscript>
+<form id="practice" hidden>
+  <div id="questions"></div>
+  <div class="actions"><button type="submit">صحّح إجاباتي</button><button type="reset">ابدأ من جديد</button></div>
+  <section id="result" tabindex="-1" hidden><h2>نتيجتك</h2><output id="score" aria-live="polite"></output></section>
+</form>
+<footer>معلم المادة: علي جبريل - مجمع الثقافة التعليمي</footer>
+</main>
+<script type="module">
+import { grade, lessons } from './week15.mjs';
+const slug = new URLSearchParams(location.search).get('lesson');
+const $ = id => document.getElementById(id);
+const form = $('practice');
+const format = new Intl.NumberFormat('ar-SA');
+if (!Object.hasOwn(lessons, slug)) {
+  $('instructions').textContent = 'لم تُحدّد ورقة عمل. اختر الورقة من البوابة.';
+  $('mode').hidden = true;
+} else {
+  const lesson = lessons[slug];
+  $('title').textContent = `ورقة عمل: ${lesson.title}`;
+  document.title = $('title').textContent;
+  $('grade').textContent = lesson.grade;
+  $('portal').href = `index.html?grade=${lesson.gradeId}`;
+  $('lesson-link').href = `../${lesson.folder}/${slug}/index.html`;
+  $('lesson-link').hidden = false;
+  form.hidden = false;
+  const notes = lesson.questions.map(([level, prompt, choices], i) => {
+    const field = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    const badge = document.createElement('span');
+    badge.className = 'tag'; badge.textContent = `[${level}]`;
+    legend.append(badge, ` ${format.format(i+1)}. ${prompt}`);
+    field.append(legend);
+    choices.forEach((choice, j) => {
+      const label = document.createElement('label'); label.className = 'choice';
+      const input = document.createElement('input');
+      input.type = 'radio'; input.name = `q${i}`; input.value = String(j); input.required = true;
+      label.append(input, choice); field.append(label);
+    });
+    const note = document.createElement('p'); note.className = 'feedback'; note.hidden = true;
+    field.append(note); $('questions').append(field);
+    return note;
+  });
+  function clearFeedback() {
+    $('result').hidden = true;
+    notes.forEach(note => { note.hidden = true; note.replaceChildren(); });
+  }
+  form.addEventListener('change', clearFeedback);
+  form.addEventListener('reset', clearFeedback);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    const result = grade(lesson, lesson.questions.map((_,i) => answers.has(`q${i}`) ? Number(answers.get(`q${i}`)) : NaN));
+    $('score').textContent = `${format.format(result.score)} من ${format.format(lesson.questions.length)}`;
+    notes.forEach((note, i) => {
+      const [, , choices, key, explanation] = lesson.questions[i];
+      const state = document.createElement('strong');
+      state.textContent = result.correct[i] ? 'إجابة صحيحة. ' : 'إجابة غير صحيحة. ';
+      if (!result.correct[i]) state.className = 'wrong';
+      note.replaceChildren(state, `الإجابة الصحيحة: ${choices[key]}. ${explanation}`);
+      note.hidden = false;
+    });
+    $('result').hidden = false; $('result').focus();
+  });
+}
+</script>
+</body>
+</html>

@@ -67,6 +67,8 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
   <div class="flex items-center gap-2">
     <a href="../index.html" class="tool-btn text-xs">🏠</a>
     <select id="lesson-select" onchange="loadLesson(this.value)" class="bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-bold rounded-xl px-2.5 py-1.5 focus:outline-none">
+      <option value="movingPlates">🌍 أول متوسط — صفائح الأرض المتحركة</option>
+      <option value="representativeElements">⚗️ ثالث متوسط — العناصر الممثلة</option>
       <option value="rocks">🪨 أول متوسط — أنواع الصخور</option>
       <option value="periodic">⚛️ ثالث متوسط — مقدمة في الجدول الدوري</option>
       <option value="minerals">💎 أول متوسط — المعادن: جواهر الأرض</option>
@@ -310,12 +312,13 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
 
 <!-- Clean Video Player Modal -->
 <div id="video-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-  <div class="bg-slate-900 border-2 border-rose-500 rounded-3xl max-w-4xl w-full p-5 space-y-4 shadow-2xl">
+  <div class="bg-slate-900 border-2 border-rose-500 rounded-3xl max-w-4xl w-full max-h-full overflow-y-auto p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between">
       <h3 class="text-lg font-black text-rose-300">🎬 فيديوهات منصة عين المعتمدة للدرس</h3>
       <button onclick="closeVideoModal()" class="text-slate-400 hover:text-white text-2xl font-bold">✕</button>
     </div>
     <div id="video-tabs" class="flex flex-wrap gap-2"></div>
+    <a id="video-external" target="_blank" rel="noopener noreferrer" class="hidden text-sm text-rose-300 underline">فتح المقطع على YouTube ↗</a>
     <div class="aspect-video w-full bg-black rounded-2xl overflow-hidden border border-slate-700">
       <iframe id="video-iframe" class="w-full h-full border-0" allowfullscreen allow="autoplay; encrypted-media"></iframe>
     </div>
@@ -324,6 +327,17 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
 
 <script>
 const LESSONS = {
+  movingPlates: { grade:'g1', path:'../grade1/moving-plates', pages:8, bookPages:0, slides:0, hasInfo:true, videos:[
+    {t:'الدلائل على تكوين باطن الأرض', id:'1UwYY_7zS6A'}, {t:'اللب', id:'VKuoVaevVac'},
+    {t:'الستار', id:'cCKg1zNisWk'}, {t:'القشرة الأرضية', id:'XMVlQGoz7To'},
+    {t:'الغلاف الصخري وحركته', id:'wN-DT2KZ7Uk'}, {t:'حدود الصفائح الأرضية', id:'bgyBiFArAOM'},
+    {t:'الجبال - الجزء الأول', id:'hZ3BCUXIwQE'}, {t:'الجبال - الجزء الثاني', id:'SCYS8Ho_I3c'}
+  ]},
+  representativeElements: { grade:'g3', path:'../grade3/representative-elements', pages:9, bookPages:0, slides:0, hasInfo:true, videos:[
+    {t:'المجموعتان ١ و٢', id:'l1hS_1sZ2Lg'}, {t:'الفلزات القلوية', id:'ApwTuT-wOmA'},
+    {t:'المجموعتان ١٣ و١٤', id:'i8-BN8KnnVk'}, {t:'المجموعتان ١٥ و١٦', id:'zpSny1ppvSc'},
+    {t:'المجموعتان ١٧ و١٨', id:'vY-lZkllwvE'}, {t:'الهالوجينات والغازات النبيلة', id:'8kCXRpt3wNA'}
+  ]},
   rocks:    { grade:'g1', path:'../grade1/types-of-rocks', pages:8, bookPages:11, slides:15, hasInfo:true, videos:[
     {t:'١. الصخور النارية', id:'bCbAIdUTj3c'}, {t:'٢. الصخور الرسوبية', id:'MZ-pnsdRsU4'},
     {t:'٣. الأحافير', id:'jorTnb4JGis'}, {t:'٤. الصخور المتحولة', id:'WAd2MtECsA4'}, {t:'٥. دورة الصخور', id:'W876abUNlkI'}
@@ -468,6 +482,12 @@ function takeSnapshot() {
 function openVideoModal() {
   const vids = curLesson.videos || [];
   const tabs = document.getElementById('video-tabs');
+  const external = document.getElementById('video-external');
+  external.classList.toggle('hidden', !vids.length);
+  function showVideo(v) {
+    document.getElementById('video-iframe').src = `https://www.youtube.com/embed/${v.id}?rel=0`;
+    external.href = `https://www.youtube.com/watch?v=${v.id}`;
+  }
   tabs.innerHTML = vids.length ? '' : '<span class="text-slate-400 text-sm">لا توجد مقاطع مضافة لهذا الدرس.</span>';
   vids.forEach((v, i) => {
     const b = document.createElement('button');
@@ -476,11 +496,11 @@ function openVideoModal() {
     b.onclick = () => {
       document.querySelectorAll('#video-tabs button').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
-      document.getElementById('video-iframe').src = `https://www.youtube.com/embed/${v.id}?rel=0`;
+      showVideo(v);
     };
     tabs.appendChild(b);
   });
-  if (vids.length) document.getElementById('video-iframe').src = `https://www.youtube.com/embed/${vids[0].id}?rel=0`;
+  if (vids.length) showVideo(vids[0]);
   document.getElementById('video-modal').classList.remove('hidden');
 }
 function closeVideoModal() {
@@ -715,7 +735,7 @@ if (sessionStorage.getItem('studio_unlocked') === '1') {
 const lib = document.getElementById('lesson-library');
 const sourceOptions = [...document.getElementById('lesson-select').options];
 const groups = new Map();
-const resourcesFor = item => [item.bookPages && 'الكتاب', item.pages && 'الملخص', item.slides && 'الشرائح', 'المختبر', 'الأسئلة'].filter(Boolean).join(' · ');
+const resourcesFor = item => [item.bookPages && 'الكتاب', item.pages && 'الملخص', item.slides && 'الشرائح', 'المختبر', 'الأسئلة', item.videos?.length && 'الفيديوهات'].filter(Boolean).join(' · ');
 for(const option of sourceOptions){
  const item=LESSONS[option.value];if(!item)continue;
  const [grade,title]=option.textContent.split(' — ');const label=grade.replace(/^.*?(أول|ثالث)/,'$1');
