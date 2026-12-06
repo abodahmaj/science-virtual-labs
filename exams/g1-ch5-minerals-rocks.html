@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-79NTQJD241"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-79NTQJD241');
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>اختبار الفترة الثانية: المعادن وأنواع الصخور | الصف الأول المتوسط</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="بوابة العلوم التفاعلية — أ. علي جبريل" />
+  <meta property="og:title" content="اختبار الفترة الثانية: المعادن وأنواع الصخور | الصف الأول المتوسط" />
+  <meta property="og:description" content="اختبار إلكتروني عن بُعد في درسي المعادن وأنواع الصخور — 10 أسئلة (20 درجة) مع الرصد الآلي الفوري." />
+  <meta property="og:image" content="https://abodahmaj.github.io/science-virtual-labs/assets/og-science.jpg" />
+  <meta property="og:url" content="https://abodahmaj.github.io/science-virtual-labs/exams/g1-ch5-minerals-rocks.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --tag-bg: #fee2e2;
+      --tag-text: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.22);
+    }
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title { font-size: 1.08rem; font-weight: 800; margin: 0; }
+    .brand-sub { font-size: 0.82rem; color: #cbd5e1; }
+
+    .hud { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.timer-warn {
+      background: #dc2626;
+      border-color: #fca5a5;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 22px auto 40px;
+      padding: 0 14px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid var(--primary-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .hero-banner h2 { margin: 0 0 6px; color: var(--navy); font-size: 1.35rem; }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary-hover);
+    }
+    .hero-meta span {
+      background: #fff;
+      border: 1px solid var(--primary-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    label.field-label { display: block; font-weight: 800; margin-bottom: 8px; color: var(--navy); }
+    select, input[type="text"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 14px;
+      transition: border-color 0.2s;
+    }
+    select:focus, input[type="text"]:focus { outline: none; border-color: var(--primary); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      min-height: 48px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #166534; transform: translateY(-1px); }
+    .btn-outline { background: #fff; color: var(--text); border: 2px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .progress-wrap {
+      background: #e2e8f0;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0ea5e9);
+      transition: width 0.25s ease;
+    }
+
+    .q-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .q-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .q-dot.answered { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+    .q-dot.active { background: var(--primary); border-color: var(--primary); color: #fff; transform: scale(1.06); }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .q-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .q-num {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+    .cog-tag {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+    .lesson-tag {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .q-text {
+      font-size: 1.14rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border-right: 4px solid #1d4ed8;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin: 10px 0 16px;
+    }
+
+    .choices { display: flex; flex-direction: column; gap: 10px; }
+    .choice-btn {
+      width: 100%;
+      text-align: right;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.16s ease;
+    }
+    .choice-btn:hover { border-color: #93c5fd; background: #f8fafc; }
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--navy);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+    }
+    .choice-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .choice-btn.selected .choice-letter { background: var(--primary); color: #fff; }
+
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .score-hero {
+      text-align: center;
+      padding: 24px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 1px solid var(--success-border);
+      margin-bottom: 18px;
+    }
+    .score-big { font-size: 2.6rem; font-weight: 900; color: var(--success); line-height: 1.2; }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+
+    .sync-box {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .sync-box.pending { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .sync-box.ok { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+    .sync-box.warn { background: var(--warning-soft); color: var(--warning); border-color: #fde68a; }
+    .sync-box.err { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+
+    .review-item {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .review-item.ok { border-color: var(--success-border); background: #fafffb; }
+    .review-item.bad { border-color: var(--danger-border); background: #fffafa; }
+    .exp-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--success-soft);
+      border-right: 4px solid #16a34a;
+      color: #166534;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .alert-warn {
+      background: var(--warning-soft);
+      border: 1px solid #fde68a;
+      color: var(--warning);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      margin-top: 14px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 class="brand-title">اختبار الفترة الثانية: المعادن وأنواع الصخور</h1>
+        <div class="brand-sub">الصف الأول المتوسط • اختبار إلكتروني عن بُعد</div>
+      </div>
+      <div class="hud hidden" id="hud">
+        <span class="pill" id="hudStudent">👤 —</span>
+        <span class="pill" id="hudProgress">0 / 10</span>
+        <span class="pill" id="hudTimer">⏱ 20:00</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- شاشة البداية -->
+    <section class="card" id="startScreen">
+      <div class="hero-banner">
+        <h2>اختبار الفترة الثانية: الفصل الخامس (الصخور والمعادن)</h2>
+        <p style="margin:0; color:#334155;">يشمل درسي <strong>المعادن (جواهر الأرض)</strong> و<strong>أنواع الصخور</strong>، وتُحتسب الدرجة تلقائياً وتُرسل للرصد في سجل المتابعة.</p>
+        <div class="hero-meta">
+          <span>📝 10 أسئلة</span>
+          <span>🎯 20 درجة (درجتان لكل سؤال)</span>
+          <span>⏱ 20 دقيقة</span>
+          <span>📊 تصحيح ورصد آلي</span>
+        </div>
+      </div>
+
+      <label class="field-label" for="studentSelect">اختر اسمك من القائمة:</label>
+      <select id="studentSelect">
+        <option value="">-- جاري تحميل قائمة الطلاب --</option>
+      </select>
+
+      <div class="alert-warn">
+        <strong>تعليمات الاختبار:</strong>
+        <ul style="margin: 6px 0 0; padding-right: 20px;">
+          <li>اختر اسمك الصحيح بدقة؛ يُقبل تسليم واحد فقط لكل طالب.</li>
+          <li>تُحفظ إجاباتك تلقائياً أثناء الحل حتى لا تضيع عند انقطاع الاتصال.</li>
+          <li>بعد الضغط على «إنهاء وتسليم الاختبار» تُرصد درجتك آلياً وتظهر لك مراجعة شاملة لإجاباتك.</li>
+        </ul>
+      </div>
+
+      <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn btn-primary" id="startBtn" disabled>🚀 بدء الاختبار الآن</button>
+      </div>
+    </section>
+
+    <!-- شاشة الاختبار -->
+    <section class="card hidden" id="quizScreen">
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="q-nav" id="qNav"></div>
+
+      <div class="q-header">
+        <div class="q-badges">
+          <span class="q-num" id="qNumLabel">السؤال 1 من 10</span>
+          <span class="cog-tag" id="qCogTag">[تذكر]</span>
+          <span class="lesson-tag" id="qLessonTag">المعادن</span>
+        </div>
+        <span style="font-size: 0.86rem; color: var(--muted);" id="qStatusLabel">لم تتم الإجابة بعد</span>
+      </div>
+
+      <div class="q-text" id="qText"></div>
+      <div class="choices" id="choicesBox"></div>
+
+      <div class="actions-bar">
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-outline" id="prevBtn">السابق</button>
+          <button class="btn btn-primary" id="nextBtn">التالي</button>
+        </div>
+        <button class="btn btn-success" id="submitBtn">✅ إنهاء وتسليم الاختبار</button>
+      </div>
+    </section>
+
+    <!-- شاشة النتيجة -->
+    <section class="card hidden" id="resultScreen">
+      <div class="score-hero">
+        <span class="badge" id="resultStudentBadge">الطالب: —</span>
+        <div class="score-big" id="scoreBig">0 / 20</div>
+        <div style="font-size: 1.1rem; font-weight: 700; margin-top: 6px;" id="scorePercent">—</div>
+        <div style="font-size: 0.9rem; color: var(--muted); margin-top: 4px;" id="timeSpentText"></div>
+      </div>
+
+      <div class="sync-box pending" id="syncStatusBox">⏳ جاري إرسال النتيجة ورصدها في سجل المتابعة...</div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 22px;">
+        <button class="btn btn-outline hidden" id="retrySyncBtn">🔄 إعادة محاولة الرصد</button>
+        <a class="btn btn-success" id="whatsappBtn" href="#" target="_blank" rel="noopener">📲 إرسال نسخة للمعلم عبر واتساب</a>
+        <button class="btn btn-primary" id="copyBtn">📋 نسخ ملخص النتيجة</button>
+      </div>
+      <div id="copyFeedback" style="text-align:center; color: var(--success); font-weight: 700; margin-top: -12px; margin-bottom: 16px;" class="hidden">✔ تم نسخ ملخص النتيجة بنجاح</div>
+
+      <h3 style="border-bottom: 2px solid var(--border); padding-bottom: 8px;">مراجعة الإجابات والتفسير العلمي</h3>
+      <div id="reviewList"></div>
+    </section>
+  </main>
+
+  <footer>
+    معلم المادة: علي جبريل - مجمع الثقافة التعليمي
+  </footer>
+
+  <script>
+    const APPS_SCRIPT_ENDPOINT = "https://script.google.com/macros/s/AKfycby4Qc4xvPGmqs0voepX7gcnQnLAq7G8bTaFX3MiyBWoI5s70CeL7RnmHbErLwSkNiIe/exec";
+    const EXAM_META = {
+      id: "g1_ch5_minerals_rocks_exam",
+      title: "اختبار الفترة الثانية: المعادن وأنواع الصخور",
+      grade: "الصف الأول المتوسط",
+      studentClass: "1/أ",
+      durationMinutes: 20,
+      pointsPerQuestion: 2
+    };
+    const STORAGE_KEY = "exam_state_" + EXAM_META.id + "_v1";
+
+    const FALLBACK_STUDENTS = [
+      "احمد علي فايع عسيري",
+      "احمد محمد احمد عسيري",
+      "احمد محمد شعبان عبود",
+      "الحسين يحي الحسين عسيري",
+      "بندر محمد يحي عسيري",
+      "حسين ابراهيم حسين المخلوطي",
+      "زياد احمد الحسين عسيري",
+      "سعود احمد سعيد الحيدي",
+      "عادل بن عبدالرحمن بن الحسين حسن عسيري",
+      "عبدالاله يحيى ملفي عسيري",
+      "عبدالله أحمد محمد العسيري",
+      "علي عبدالله محمد عسيري",
+      "محمد ابراهيم على عسيري",
+      "محمد احمد علي عسيري",
+      "محمد موسى يحي عسيري",
+      "موسى محمد بن موسى ابراهيم هادي الشريف",
+      "وليد يحي محمد عسيري",
+      "يحيى حسن يحيى عسيري",
+      "يحيى محمد حسن غرامه"
+    ];
+
+    const QUESTIONS = [
+      {
+        num: 1,
+        lesson: "المعادن - جواهر الأرض",
+        level: "تذكر",
+        question: "أي العبارات الآتية تصف «المعدن» وصفاً علمياً دقيقاً؟",
+        choices: [
+          { letter: "أ", text: "مادة صلبة غير عضوية موجودة في الطبيعة ذات ترتيب ذري منتظم وتركيب كيميائي محدد." },
+          { letter: "ب", text: "مادة صلبة تتكون من بقايا نباتات وحيوانات متحللة في قاع البحر." },
+          { letter: "ج", text: "مادة سائلة أو صلبة طبيعية تتكون من خليط عشوائي من الصخور والأصداف." },
+          { letter: "د", text: "مادة صناعية تُحضَّر في المختبرات وتنعدم فيها السطوح البلورية." }
+        ],
+        correct_letter: "أ",
+        explanation: "المعدن مادة صلبة غير عضوية (لم تنشأ عن نبات أو حيوان)، موجودة في الطبيعة، ذراتها مرتبة بانتظام وتكرار، ولها تركيب كيميائي محدد."
+      },
+      {
+        num: 2,
+        lesson: "المعادن - جواهر الأرض",
+        level: "فهم",
+        question: "عثر مستكشف على عينة معدنية صفراء لامعة تشبه الذهب؛ ما الخاصية الأدق للتحقق مما إذا كانت ذهباً أم معدن البيريت؟",
+        choices: [
+          { letter: "أ", text: "لون المعدن الظاهري تحت ضوء الشمس." },
+          { letter: "ب", text: "حجم البلورة وشكلها الخارجي فقط." },
+          { letter: "ج", text: "المخدش على لوح الخدش الخزفي؛ فمخدش الذهب أصفر ومخدش البيريت أخضر أو بني مسودّ." },
+          { letter: "د", text: "ملمس السطح الخارجي باليد فقط." }
+        ],
+        correct_letter: "ج",
+        explanation: "اللون قد يكون خادعاً (لذا يُسمى البيريت ذهب المغفّلين)، أما المخدش (لون المسحوق على لوح الخدش الخزفي) فهو ثابت وأدق من اللون."
+      },
+      {
+        num: 3,
+        lesson: "المعادن - جواهر الأرض",
+        level: "فهم",
+        question: "ما سبب تكوّن بلورات معدنية كبيرة الحجم مكتملة الشكل في باطن الأرض مقارنة بالبلورات الصغيرة على سطح الأرض؟",
+        choices: [
+          { letter: "أ", text: "التبريد السريع للابة على سطح الأرض." },
+          { letter: "ب", text: "التبريد البطيء للصهارة في باطن الأرض مع توافر حيز كافٍ للنمو." },
+          { letter: "ج", text: "تبخر ماء البحر الغني بالأملاح الذائبة." },
+          { letter: "د", text: "تعرض المعدن للانفصام في ثلاثة اتجاهات متعامدة." }
+        ],
+        correct_letter: "ب",
+        explanation: "التبريد البطيء للصهارة في باطن الأرض يتيح للذرات وقتاً كافياً لتتحد بانتظام وتكوّن بلورات كبيرة مرتبطة معاً بإحكام."
+      },
+      {
+        num: 4,
+        lesson: "المعادن - جواهر الأرض",
+        level: "تطبيق",
+        question: "بالاعتماد على مقياس موهس للقساوة، إذا خدش معدنٌ مجهولٌ معدنَ الكالسيت (٣) ولم يخدش مسمارَ الحديد (٤,٥)، فما القساوة المتوقعة لهذا المعدن؟",
+        choices: [
+          { letter: "أ", text: "١ (التلك)" },
+          { letter: "ب", text: "٢ (الجبس)" },
+          { letter: "ج", text: "٤ (الفلوريت)" },
+          { letter: "د", text: "٧ (الكوارتز)" }
+        ],
+        correct_letter: "ج",
+        explanation: "بما أن المعدن يخدش الكالسيت (٣) فقساوته أكبر من ٣، وبما أنه لا يخدش مسمار الحديد (٤,٥) فقساوته أقل من ٤,٥؛ إذن قساوته المتوقعة هي ٤ (الفلوريت)."
+      },
+      {
+        num: 5,
+        lesson: "المعادن - جواهر الأرض",
+        level: "تحليل",
+        question: "أي مجموعة من المعادن تمثّل أكثر من نصف معادن قشرة الأرض وتدخل في صناعة الزجاج والخزف، مثل الكوارتز والفلسبار؟",
+        choices: [
+          { letter: "أ", text: "المعادن السليكاتية" },
+          { letter: "ب", text: "معادن الكربونات" },
+          { letter: "ج", text: "معادن البحار المتبخرة" },
+          { letter: "د", text: "الخامات الفلزية المغناطيسية" }
+        ],
+        correct_letter: "أ",
+        explanation: "المعادن السليكاتية تتكون من السيليكون والأكسجين وتمثل أكثر من نصف معادن قشرة الأرض، ومن أمثلتها الكوارتز والفلسبار."
+      },
+      {
+        num: 6,
+        lesson: "أنواع الصخور",
+        level: "فهم",
+        question: "ما الفرق الرئيس بين الصخور النارية السطحية والصخور النارية الجوفية؟",
+        choices: [
+          { letter: "أ", text: "السطحية تتكون من اللابة وتبرد بسرعة فبلوراتها صغيرة أو معدومة، والجوفية تتكون من الصهارة وتبرد ببطء فبلوراتها كبيرة." },
+          { letter: "ب", text: "السطحية تتكون من تراص الرسوبيات، والجوفية تتكون من تبخر مياه البحار." },
+          { letter: "ج", text: "السطحية بلوراتها كبيرة دائماً، والجوفية سطوحها زجاجية خالية من البلورات." },
+          { letter: "د", text: "السطحية تحتوي على أحافير محفوظة، والجوفية تتكون من الفحم الحجري." }
+        ],
+        correct_letter: "أ",
+        explanation: "النارية السطحية تبرد بسرعة فوق السطح من اللابة (مثل البازلت والأوبسيديان)، بينما النارية الجوفية تبرد ببطء تحت السطح من الصهارة فتنمو بلوراتها وتكبر (مثل الجرانيت والجابرو)."
+      },
+      {
+        num: 7,
+        lesson: "أنواع الصخور",
+        level: "تحليل",
+        question: "أي الترتيبات الآتية يمثل تسلسل الصخور الرسوبية الفتاتية تصاعدياً من الأصغر حبيباتٍ إلى الأكبر حبيباتٍ؟",
+        choices: [
+          { letter: "أ", text: "الكونجلوميرات ← الحجر الرملي ← الحجر الطيني ← الغضار" },
+          { letter: "ب", text: "الغضار ← الحجر الطيني ← الحجر الرملي ← الكونجلوميرات" },
+          { letter: "ج", text: "الحجر الرملي ← الغضار ← الكونجلوميرات ← الحجر الطيني" },
+          { letter: "د", text: "الحجر الطيني ← الغضار ← الحجر الرملي ← الكونجلوميرات" }
+        ],
+        correct_letter: "ب",
+        explanation: "تتدرج الصخور الرسوبية الفتاتية من الأصغر إلى الأكبر في حجم الحبيبات: الغضار (الأصغر)، ثم الحجر الطيني، ثم الحجر الرملي، ثم الكونجلوميرات (الأكبر)."
+      },
+      {
+        num: 8,
+        lesson: "أنواع الصخور",
+        level: "تقويم",
+        question: "وُجدت أحفورة في الطبقة الثانية من أسفل جرف صخري مكوّن من خمس طبقات رسوبية لم تتعرض للانقلاب؛ ما الاستنتاج العلمي الأدق حول عمر هذه الأحفورة؟",
+        choices: [
+          { letter: "أ", text: "هي الأحدث عمراً بين جميع الطبقات الخمس." },
+          { letter: "ب", text: "هي أقدم من أحافير الطبقة الأولى السفلى." },
+          { letter: "ج", text: "هي أقدم من أحافير الطبقات الثلاث العليا وأحدث من أحافير الطبقة الأولى السفلى." },
+          { letter: "د", text: "لا يمكن مقارنة عمرها لأن الأحافير توجد في الصخور النارية فقط." }
+        ],
+        correct_letter: "ج",
+        explanation: "في الطبقات الرسوبية غير المنقلبة تكون الطبقات الأقدم في الأسفل والأحدث في الأعلى؛ لذا فالطبقة الثانية أحدث من الطبقة الأولى السفلى وأقدم من الطبقات الثلاث العليا."
+      },
+      {
+        num: 9,
+        lesson: "أنواع الصخور",
+        level: "تطبيق",
+        question: "أي التحولات الآتية يمثل تكوّن صخر متحول غير متورّق عندما يتعرض الحجر الجيري لضغط كبير وحرارة مرتفعة دون أن ينصهر؟",
+        choices: [
+          { letter: "أ", text: "الحجر الجيري ← الرخام" },
+          { letter: "ب", text: "الجرانيت ← النايس" },
+          { letter: "ج", text: "الرمل ← الحجر الطيني" },
+          { letter: "د", text: "البازلت ← الأردواز" }
+        ],
+        correct_letter: "أ",
+        explanation: "يتحول الحجر الجيري بالضغط الكبير والحرارة المرتفعة دون انصهار إلى الرخام، وهو صخر متحول غير متورّق متجانس اللون (ومنه أعمدة الحرم المكي)."
+      },
+      {
+        num: 10,
+        lesson: "أنواع الصخور",
+        level: "تحليل",
+        question: "في نموذج «دورة الصخر»، كيف يمكن أن يتحول صخر متحول إلى صخر ناري؟",
+        choices: [
+          { letter: "أ", text: "يتعرض للتجوية والتعرية ثم التراص والتلاحم." },
+          { letter: "ب", text: "يندفع إلى الأعماق وينصهر كلياً إلى صهارة، ثم تبرد الصهارة وتتصلب." },
+          { letter: "ج", text: "يتعرض لضغط وحرارة خفيفة دون انصهار فيتورق." },
+          { letter: "د", text: "يتبخر ماء البحر وتترسب معادنه الذائبة." }
+        ],
+        correct_letter: "ب",
+        explanation: "ليتحول الصخر المتحول إلى صخر ناري لا بد أن ينصهر كلياً بفعل الحرارة الشديدة في باطن الأرض متحولاً إلى صهارة، ثم تبرد هذه الصهارة وتتصلب."
+      }
+    ];
+
+    let state = {
+      studentName: "",
+      startedAt: null,
+      remainingSeconds: EXAM_META.durationMinutes * 60,
+      currentIndex: 0,
+      answers: {},
+      submitted: false,
+      synced: false,
+      timeSpentSeconds: 0
+    };
+
+    let timerHandle = null;
+    const el = (id) => document.getElementById(id);
+
+    async function loadStudents() {
+      const sel = el("studentSelect");
+      let list = FALLBACK_STUDENTS;
+      try {
+        const res = await fetch("../studio/students.json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.g1) && data.g1.length > 0) {
+            list = data.g1;
+          }
+        }
+      } catch (e) {}
+      sel.innerHTML = '<option value="">-- اختر اسمك من القائمة --</option>';
+      list.forEach((name) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+      el("startBtn").disabled = false;
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && saved.studentName) {
+          state = saved;
+          if (state.submitted) {
+            showResultScreen(false);
+          } else if (state.startedAt) {
+            startQuizUI();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    el("startBtn").addEventListener("click", () => {
+      const name = el("studentSelect").value.trim();
+      if (!name) {
+        alert("يرجى اختيار اسمك من القائمة قبل بدء الاختبار.");
+        return;
+      }
+      state.studentName = name;
+      state.startedAt = Date.now();
+      state.remainingSeconds = EXAM_META.durationMinutes * 60;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.submitted = false;
+      state.synced = false;
+      saveState();
+      startQuizUI();
+    });
+
+    function startQuizUI() {
+      el("startScreen").classList.add("hidden");
+      el("resultScreen").classList.add("hidden");
+      el("quizScreen").classList.remove("hidden");
+      el("hud").classList.remove("hidden");
+      el("hudStudent").textContent = "👤 " + state.studentName;
+      renderNav();
+      renderQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      if (timerHandle) clearInterval(timerHandle);
+      updateTimerDisplay();
+      timerHandle = setInterval(() => {
+        if (state.submitted) {
+          clearInterval(timerHandle);
+          return;
+        }
+        state.remainingSeconds--;
+        saveState();
+        updateTimerDisplay();
+        if (state.remainingSeconds <= 0) {
+          clearInterval(timerHandle);
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const s = Math.max(0, state.remainingSeconds);
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      const str = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+      const timerEl = el("hudTimer");
+      timerEl.textContent = "⏱ " + str;
+      timerEl.classList.toggle("timer-warn", s <= 180);
+    }
+
+    function renderNav() {
+      const nav = el("qNav");
+      nav.innerHTML = "";
+      let answeredCount = 0;
+      QUESTIONS.forEach((q, idx) => {
+        const isAns = Boolean(state.answers[q.num]);
+        if (isAns) answeredCount++;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "q-dot" + (idx === state.currentIndex ? " active" : "") + (isAns ? " answered" : "");
+        b.textContent = q.num;
+        b.addEventListener("click", () => {
+          state.currentIndex = idx;
+          saveState();
+          renderNav();
+          renderQuestion();
+        });
+        nav.appendChild(b);
+      });
+      el("hudProgress").textContent = answeredCount + " / " + QUESTIONS.length;
+      el("progressBar").style.width = ((answeredCount / QUESTIONS.length) * 100) + "%";
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      el("qNumLabel").textContent = "السؤال " + q.num + " من " + QUESTIONS.length;
+      el("qCogTag").textContent = "[" + q.level + "]";
+      el("qLessonTag").textContent = q.lesson;
+      const chosen = state.answers[q.num] || "";
+      el("qStatusLabel").textContent = chosen ? "تمت الإجابة (" + chosen + ")" : "لم تتم الإجابة بعد";
+      el("qText").textContent = q.question;
+
+      const choicesBox = el("choicesBox");
+      choicesBox.innerHTML = "";
+      q.choices.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn" + (chosen === c.letter ? " selected" : "");
+        btn.innerHTML = `<span class="choice-letter">${c.letter}</span><span>${escapeHtml(c.text)}</span>`;
+        btn.addEventListener("click", () => {
+          state.answers[q.num] = c.letter;
+          saveState();
+          renderNav();
+          renderQuestion();
+        });
+        choicesBox.appendChild(btn);
+      });
+
+      el("prevBtn").disabled = state.currentIndex === 0;
+      el("nextBtn").disabled = state.currentIndex === QUESTIONS.length - 1;
+    }
+
+    el("prevBtn").addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveState();
+        renderNav();
+        renderQuestion();
+      }
+    });
+
+    el("nextBtn").addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        saveState();
+        renderNav();
+        renderQuestion();
+      }
+    });
+
+    el("submitBtn").addEventListener("click", () => {
+      const answeredCount = Object.keys(state.answers).length;
+      const unanswered = QUESTIONS.length - answeredCount;
+      const msg = unanswered > 0
+        ? `تنبيه: لا يزال لديك ${unanswered} سؤالاً بدون إجابة. هل تريد تسليم الاختبار الآن؟`
+        : "هل أنت متأكد من إنهاء الاختبار وتسليم إجاباتك؟";
+      if (confirm(msg)) {
+        submitExam(false);
+      }
+    });
+
+    function computeResult() {
+      let correctCount = 0;
+      const detailParts = [];
+      const ansSummary = {};
+      QUESTIONS.forEach((q) => {
+        const userAns = state.answers[q.num] || "—";
+        const isCorrect = userAns === q.correct_letter;
+        if (isCorrect) correctCount++;
+        detailParts.push(`س${q.num}:${userAns}${isCorrect ? "✔" : "✘"}`);
+        ansSummary["q" + q.num] = userAns + (isCorrect ? "✔" : "✘");
+      });
+      const totalScore = correctCount * EXAM_META.pointsPerQuestion;
+      const maxScore = QUESTIONS.length * EXAM_META.pointsPerQuestion;
+      return { correctCount, totalScore, maxScore, detailParts, ansSummary };
+    }
+
+    function submitExam(autoTimeout) {
+      if (timerHandle) clearInterval(timerHandle);
+      state.submitted = true;
+      state.timeSpentSeconds = (EXAM_META.durationMinutes * 60) - Math.max(0, state.remainingSeconds);
+      saveState();
+      showResultScreen(true);
+    }
+
+    async function syncToSheet(res) {
+      const box = el("syncStatusBox");
+      const retryBtn = el("retrySyncBtn");
+      if (state.synced) {
+        box.className = "sync-box ok";
+        box.textContent = "✔ تم إرسال الدرجة ورصدها في سجل المتابعة بنجاح.";
+        retryBtn.classList.add("hidden");
+        return;
+      }
+      box.className = "sync-box pending";
+      box.textContent = "⏳ جاري إرسال النتيجة ورصدها في سجل المتابعة...";
+      retryBtn.classList.add("hidden");
+
+      const payload = {
+        lessonId: EXAM_META.id,
+        lessonTitle: EXAM_META.title,
+        studentName: state.studentName,
+        studentClass: EXAM_META.studentClass,
+        autoScore: res.totalScore,
+        maxAuto: res.maxScore,
+        answers: {
+          q1a: res.detailParts.slice(0, 5).join(" | "),
+          q1b: res.detailParts.slice(5, 10).join(" | "),
+          classify: res.ansSummary,
+          q3a: state.timeSpentSeconds + "s",
+          q3b: res.correctCount + "/" + QUESTIONS.length,
+          q4: JSON.stringify(state.answers)
+        }
+      };
+
+      try {
+        const response = await fetch(APPS_SCRIPT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const result = await response.json();
+        if (result.status === "ok") {
+          state.synced = true;
+          saveState();
+          box.className = "sync-box ok";
+          box.textContent = "✔ تم تسليم الاختبار ورصد درجتك (" + res.totalScore + " / " + res.maxScore + ") في سجل المتابعة بنجاح.";
+        } else if (result.status === "duplicate") {
+          state.synced = true;
+          saveState();
+          box.className = "sync-box warn";
+          box.textContent = "ℹ️ تم تسجيل تسليم سابق لك في هذا الاختبار.";
+        } else if (result.status === "closed") {
+          box.className = "sync-box err";
+          box.textContent = "⛔ تم إغلاق استقبال الإجابات لهذا الاختبار.";
+        } else {
+          throw new Error(result.message || result.status || "خطأ غير متوقع");
+        }
+      } catch (err) {
+        box.className = "sync-box err";
+        box.textContent = "⚠️ تعذر الرصد الآلي حالياً (" + err.message + "). اضغط «إعادة محاولة الرصد» أو أرسل النتيجة للمعلم عبر واتساب.";
+        retryBtn.classList.remove("hidden");
+      }
+    }
+
+    function showResultScreen(shouldSync) {
+      el("startScreen").classList.add("hidden");
+      el("quizScreen").classList.add("hidden");
+      el("resultScreen").classList.remove("hidden");
+      el("hud").classList.remove("hidden");
+      el("hudStudent").textContent = "👤 " + state.studentName;
+
+      const res = computeResult();
+      const reviewList = el("reviewList");
+      reviewList.innerHTML = "";
+
+      QUESTIONS.forEach((q) => {
+        const userAns = state.answers[q.num] || "—";
+        const isCorrect = userAns === q.correct_letter;
+        const item = document.createElement("div");
+        item.className = "review-item " + (isCorrect ? "ok" : "bad");
+        const correctChoice = q.choices.find((c) => c.letter === q.correct_letter);
+        const userChoice = q.choices.find((c) => c.letter === userAns);
+        const pts = EXAM_META.pointsPerQuestion;
+
+        item.innerHTML = `
+          <div style="display:flex; justify-content:space-between; gap:8px; font-weight:800; margin-bottom:6px; flex-wrap:wrap;">
+            <span><span class="cog-tag">[${escapeHtml(q.level)}]</span> س${q.num}: ${escapeHtml(q.question)}</span>
+            <span style="color:${isCorrect ? 'var(--success)' : 'var(--danger)'}; white-space:nowrap;">
+              ${isCorrect ? `✔ صحيح (${pts}/${pts})` : `✘ خطأ (0/${pts})`}
+            </span>
+          </div>
+          <div style="font-size:0.94rem;">
+            <div>إجابتك: <strong>[${escapeHtml(userAns)}]</strong> ${userChoice ? escapeHtml(userChoice.text) : "لم تتم الإجابة"}</div>
+            ${!isCorrect ? `<div style="color:var(--success); margin-top:4px;">الإجابة الصحيحة: <strong>[${escapeHtml(q.correct_letter)}]</strong> ${correctChoice ? escapeHtml(correctChoice.text) : ""}</div>` : ""}
+          </div>
+          <div class="exp-box">💡 التفسير العلمي: ${escapeHtml(q.explanation)}</div>
+        `;
+        reviewList.appendChild(item);
+      });
+
+      const pct = Math.round((res.totalScore / res.maxScore) * 100);
+      const mins = Math.floor(state.timeSpentSeconds / 60);
+      const secs = state.timeSpentSeconds % 60;
+      const timeStr = `${mins} دقيقة و ${secs} ثانية`;
+
+      el("resultStudentBadge").textContent = "الطالب: " + state.studentName;
+      el("scoreBig").textContent = `${res.totalScore} / ${res.maxScore}`;
+      el("scorePercent").textContent = `الإجابات الصحيحة: ${res.correctCount} من ${QUESTIONS.length} (${pct}%)`;
+      el("timeSpentText").textContent = `الزمن المستغرق: ${timeStr}`;
+
+      const summaryText =
+        `📝 نتيجة اختبار الفترة الثانية (عن بُعد)\n` +
+        `الاختبار: ${EXAM_META.title}\n` +
+        `الصف: ${EXAM_META.grade}\n` +
+        `الطالب: ${state.studentName}\n` +
+        `الدرجة: ${res.totalScore} من ${res.maxScore} (${pct}%)\n` +
+        `الزمن المستغرق: ${timeStr}\n` +
+        `التفاصيل: ${res.detailParts.join(" | ")}`;
+
+      el("whatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(summaryText);
+      el("copyBtn").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(summaryText);
+          el("copyFeedback").classList.remove("hidden");
+        } catch (e) {
+          prompt("انسخ النص التالي وأرسله للمعلم:", summaryText);
+        }
+      };
+
+      el("retrySyncBtn").onclick = () => syncToSheet(res);
+      syncToSheet(res);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadStudents().then(loadSavedState);
+  </script>
+</body>
+</html>
