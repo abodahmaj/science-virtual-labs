@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-79NTQJD241"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-79NTQJD241');
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>اختبار الفترة الثانية: نماذج الذرة والنواة | الصف الثالث المتوسط</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="بوابة العلوم التفاعلية — أ. علي جبريل" />
+  <meta property="og:title" content="اختبار الفترة الثانية: نماذج الذرة والنواة | الصف الثالث المتوسط" />
+  <meta property="og:description" content="اختبار إلكتروني عن بُعد في درسي نماذج الذرة والنواة — 10 أسئلة (20 درجة) مع الرصد الآلي الفوري." />
+  <meta property="og:image" content="https://abodahmaj.github.io/science-virtual-labs/assets/og-science.jpg" />
+  <meta property="og:url" content="https://abodahmaj.github.io/science-virtual-labs/exams/g3-ch5-atoms-nucleus.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --tag-bg: #fee2e2;
+      --tag-text: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.22);
+    }
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title { font-size: 1.08rem; font-weight: 800; margin: 0; }
+    .brand-sub { font-size: 0.82rem; color: #cbd5e1; }
+
+    .hud { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .timer-warn { background: #dc2626 !important; border-color: #fca5a5 !important; }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 22px auto 32px;
+      padding: 0 14px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    .hero-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+    .hero-head h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--navy); font-weight: 900; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .meta-chip {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    label.field-label {
+      display: block;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+    select.student-select {
+      width: 100%;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      color: var(--navy);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    select.student-select:focus { border-color: var(--primary); background: #fff; }
+
+    .rules-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-top: 18px;
+      font-size: 0.94rem;
+    }
+    .rules-box ul { margin: 6px 0 0; padding-right: 20px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #166534; }
+    .btn-outline { background: #fff; color: var(--navy); border: 2px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 9px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.25s ease;
+    }
+
+    .q-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .q-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .q-dot.answered { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .q-dot.active { background: var(--primary); color: #fff; border-color: var(--primary); transform: scale(1.06); }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .q-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .q-num {
+      background: var(--navy);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+    .cog-tag {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+    .lesson-tag {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .q-text {
+      font-size: 1.14rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border-right: 4px solid #1d4ed8;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin: 10px 0 16px;
+    }
+
+    .choices { display: flex; flex-direction: column; gap: 10px; }
+    .choice-btn {
+      width: 100%;
+      text-align: right;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.16s ease;
+    }
+    .choice-btn:hover { border-color: #93c5fd; background: #f8fafc; }
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--navy);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+    }
+    .choice-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .choice-btn.selected .choice-letter { background: var(--primary); color: #fff; }
+
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .score-hero {
+      text-align: center;
+      padding: 24px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 1px solid var(--success-border);
+      margin-bottom: 18px;
+    }
+    .score-big { font-size: 2.6rem; font-weight: 900; color: var(--success); line-height: 1.2; }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+
+    .sync-box {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .sync-box.pending { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .sync-box.ok { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+    .sync-box.warn { background: var(--warning-soft); color: var(--warning); border-color: #fde68a; }
+    .sync-box.err { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+
+    .review-item {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .review-item.ok { border-color: var(--success-border); background: #fafffb; }
+    .review-item.bad { border-color: var(--danger-border); background: #fffafa; }
+    .exp-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--success-soft);
+      border-right: 4px solid #16a34a;
+      color: #166534;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 16px; border-radius: 14px; }
+      .hero-head h1 { font-size: 1.22rem; }
+      .q-text { font-size: 1.04rem; }
+      .choice-btn { padding: 12px; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-title">اختبار الفترة الثانية — الفصل الخامس: تركيب الذرة</div>
+        <div class="brand-sub">الصف الثالث المتوسط | درسا: نماذج الذرة والنواة</div>
+      </div>
+      <div class="hud hidden" id="hud">
+        <span class="hud-pill" id="hudStudent">👤 —</span>
+        <span class="hud-pill" id="hudProgress">0 / 10</span>
+        <span class="hud-pill" id="hudTimer">⏱ 20:00</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- شاشة البداية -->
+    <section class="card" id="startScreen">
+      <div class="hero-head">
+        <div>
+          <h1>اختبار الفترة الثانية: نماذج الذرة والنواة</h1>
+          <div style="color: var(--muted); font-size: 0.95rem;">اختبار إلكتروني عن بُعد — يرصد آلياً في كشف المتابعة</div>
+        </div>
+        <div class="hero-meta">
+          <span class="meta-chip">📝 10 أسئلة موضوعية</span>
+          <span class="meta-chip">🎯 20 درجة (درجتان لكل سؤال)</span>
+          <span class="meta-chip">⏱ المدة: 20 دقيقة</span>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="studentSelect">اختر اسمك الثلاثي/الرباعي من قائمة الصف الثالث المتوسط:</label>
+        <select id="studentSelect" class="student-select">
+          <option value="">جاري تحميل قائمة الطلاب...</option>
+        </select>
+      </div>
+
+      <div class="rules-box">
+        <strong>تعليمات الاختبار:</strong>
+        <ul>
+          <li>يشمل الاختبار درسي <strong>«نماذج الذرة»</strong> و<strong>«النواة»</strong> بواقع 5 أسئلة لكل درس.</li>
+          <li>اختر اسمك بدقة قبل البدء؛ لأن الدرجة تُرسل باسمك مباشرة إلى كشف متابعة الفترة الثانية.</li>
+          <li>يمكنك التنقل بحرية بين الأسئلة وتعديل إجاباتك قبل الضغط على «إنهاء وتسليم الاختبار».</li>
+          <li>بعد الضغط على «إنهاء وتسليم الاختبار» تُرصد درجتك آلياً وتظهر لك مراجعة شاملة لإجاباتك.</li>
+        </ul>
+      </div>
+
+      <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn btn-primary" id="startBtn" disabled>🚀 بدء الاختبار الآن</button>
+      </div>
+    </section>
+
+    <!-- شاشة الاختبار -->
+    <section class="card hidden" id="quizScreen">
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="q-nav" id="qNav"></div>
+
+      <div class="q-header">
+        <div class="q-badges">
+          <span class="q-num" id="qNumLabel">السؤال 1 من 10</span>
+          <span class="cog-tag" id="qCogTag">[تذكر]</span>
+          <span class="lesson-tag" id="qLessonTag">نماذج الذرة</span>
+        </div>
+        <span style="font-size: 0.86rem; color: var(--muted);" id="qStatusLabel">لم تتم الإجابة بعد</span>
+      </div>
+
+      <div class="q-text" id="qText"></div>
+      <div class="choices" id="choicesBox"></div>
+
+      <div class="actions-bar">
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-outline" id="prevBtn">السابق</button>
+          <button class="btn btn-primary" id="nextBtn">التالي</button>
+        </div>
+        <button class="btn btn-success" id="submitBtn">✅ إنهاء وتسليم الاختبار</button>
+      </div>
+    </section>
+
+    <!-- شاشة النتيجة -->
+    <section class="card hidden" id="resultScreen">
+      <div class="score-hero">
+        <span class="badge" id="resultStudentBadge">الطالب: —</span>
+        <div class="score-big" id="scoreBig">0 / 20</div>
+        <div style="font-size: 1.1rem; font-weight: 700; margin-top: 6px;" id="scorePercent">—</div>
+        <div style="font-size: 0.9rem; color: var(--muted); margin-top: 4px;" id="timeSpentText"></div>
+      </div>
+
+      <div class="sync-box pending" id="syncStatusBox">⏳ جاري إرسال النتيجة ورصدها في سجل المتابعة...</div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 22px;">
+        <button class="btn btn-outline hidden" id="retrySyncBtn">🔄 إعادة محاولة الرصد</button>
+        <a class="btn btn-success" id="whatsappBtn" href="#" target="_blank" rel="noopener">📲 إرسال نسخة للمعلم عبر واتساب</a>
+        <button class="btn btn-primary" id="copyBtn">📋 نسخ ملخص النتيجة</button>
+      </div>
+      <div id="copyFeedback" style="text-align:center; color: var(--success); font-weight: 700; margin-top: -12px; margin-bottom: 16px;" class="hidden">✔ تم نسخ ملخص النتيجة بنجاح</div>
+
+      <h3 style="border-bottom: 2px solid var(--border); padding-bottom: 8px;">مراجعة الإجابات والتفسير العلمي</h3>
+      <div id="reviewList"></div>
+    </section>
+  </main>
+
+  <footer>
+    معلم المادة: علي جبريل - مجمع الثقافة التعليمي
+  </footer>
+
+  <script>
+    const APPS_SCRIPT_ENDPOINT = "https://script.google.com/macros/s/AKfycby4Qc4xvPGmqs0voepX7gcnQnLAq7G8bTaFX3MiyBWoI5s70CeL7RnmHbErLwSkNiIe/exec";
+    const EXAM_META = {
+      id: "g3_ch5_atoms_nucleus_exam",
+      title: "اختبار الفترة الثانية: نماذج الذرة والنواة",
+      grade: "الصف الثالث المتوسط",
+      studentClass: "3/أ",
+      durationMinutes: 20,
+      pointsPerQuestion: 2
+    };
+    const STORAGE_KEY = "exam_state_" + EXAM_META.id + "_v1";
+
+    const FALLBACK_STUDENTS = [
+      "أصيل عبدالله علي عسيري",
+      "احمد محمد علي عسيري",
+      "اياد محمد عبدالله بن جابر راتي عسيري",
+      "حازم محمد بن يحي عسيري",
+      "حسام محمد يحيى عسيري",
+      "حسن محمد حسن غرامه",
+      "راشد احمد مفرح عسيري",
+      "ريان علي محمد عسيري",
+      "عامر زايد مونس ال مشوه",
+      "عبدالاله محمد بن ابراهيم عسيري",
+      "عبدالله محمد بن ابراهيم عسيري",
+      "عبدالله هادي الحسين عسيري",
+      "عزام عيسى فايع عسيري",
+      "عزام محمد بن أحمد النجعي",
+      "عمار مفرح يحي عسيري",
+      "فارس جابر يحي الالمعي",
+      "فارس محمد جابر آل حسيكان",
+      "مؤيد بدر بن ابراهيم عسيري",
+      "محمد موسى محمد المخلوطي",
+      "مشعل ابراهيم حسين المخلوطي",
+      "نواف عبدالله هادي عسيري",
+      "يحيى محمد علي عسيري"
+    ];
+
+    const QUESTIONS = [
+      {
+        num: 1,
+        lesson: "نماذج الذرة",
+        level: "تذكر",
+        question: "ما المقصود بـ «الذرة» وفق التعريف العلمي، وكيف وصفها جون دالتون في نموذجه الأول؟",
+        choices: [
+          { letter: "أ", text: "أصغر جسيم في العنصر يحتفظ بخصائصه؛ ووصفها دالتون بأنها كرة صلبة مصمتة غير قابلة للتجزئة." },
+          { letter: "ب", text: "مجموعة من المركبات الكيميائية؛ ووصفها بأنها سحابة احتمالية تحيط بالنواة." },
+          { letter: "ج", text: "جسيم سالب الشحنة يدور حول النواة؛ ووصفها بأنها كرة موجبة تنغمس فيها الإلكترونات." },
+          { letter: "د", text: "نواة مركزية موجبة فقط؛ ووصفها بأن معظم حجمها فراغ هائل." }
+        ],
+        correct_letter: "أ",
+        explanation: "الذرة هي أصغر جسيم في العنصر يحتفظ بخصائصه، وتصوّر دالتون الذرة على أنها كرة صلبة مصمتة متجانسة غير قابلة للتجزئة أو الفناء."
+      },
+      {
+        num: 2,
+        lesson: "نماذج الذرة",
+        level: "فهم",
+        question: "في تجربة أنبوب الأشعة المهبطية، ما الدليل الحاسم الذي أثبت به طومسون أن الأشعة المهبطية ليست موجات ضوئية بل جسيمات سالبة الشحنة؟",
+        choices: [
+          { letter: "أ", text: "تكوّن ظل حاد لحاجز فلزي على شكل (X) داخل الأنبوب." },
+          { letter: "ب", text: "انحناء الشعاع نحو القطب الموجب ومبتعداً عن القطب السالب عند تقريب مغناطيس ومجال كهربائي." },
+          { letter: "ج", text: "تغيّر لون التوهج الأخضر بتغيير نوع الغاز داخل الأنبوب." },
+          { letter: "د", text: "ارتداد نسبة ضئيلة من الجسيمات عند قذف صفيحة رقيقة من الذهب." }
+        ],
+        correct_letter: "ب",
+        explanation: "الضوء العادي لا ينحني بالمغناطيس، لذا فإن انحراف الأشعة المهبطية نحو القطب الموجب أثبت أنها سيل من جسيمات مادية دقيقة سالبة الشحنة سُميت الإلكترونات."
+      },
+      {
+        num: 3,
+        lesson: "نماذج الذرة",
+        level: "تحليل",
+        question: "عند قذف صفيحة رقيقة جداً من الذهب بجسيمات ألفا الموجبة، نفذت معظم الجسيمات على استقامتها وارتدت نسبة ضئيلة جداً (1 من كل 8000 جسيم)؛ ما الاستنتاج العلمي الصحيح؟",
+        choices: [
+          { letter: "أ", text: "الذرة كرة متجانسة موجبة الشحنة تنتشر فيها الإلكترونات بانتظام." },
+          { letter: "ب", text: "معظم حجم الذرة فراغ هائل، وتتركز كتلتها وشحنتها الموجبة في نواة مركزية صغيرة جداً وكثيفة." },
+          { letter: "ج", text: "جسيمات ألفا عديمة الشحنة لذا لم تتأثر بإلكترونات الذهب السالبة." },
+          { letter: "د", text: "صفيحة الذهب تحوي ثقوباً واسعة بين ذراتها فقط." }
+        ],
+        correct_letter: "ب",
+        explanation: "نفاذ معظم جسيمات ألفا يثبت أن معظم حجم الذرة فراغ هائل، وارتداد النسبة الضئيلة يثبت اصطدامها بجسم مركزي موجب الشحنة فائق الكثافة هو النواة."
+      },
+      {
+        num: 4,
+        lesson: "نماذج الذرة",
+        level: "تطبيق",
+        question: "إذا احتوت ذرة متعادلة كهربائياً على ٤٩ بروتوناً في نواتها، فما عدد الإلكترونات التي تدور حولها؟",
+        choices: [
+          { letter: "أ", text: "٩٨ إلكتروناً" },
+          { letter: "ب", text: "٢٤ إلكتروناً" },
+          { letter: "ج", text: "٤٩ إلكتروناً" },
+          { letter: "د", text: "صفر" }
+        ],
+        correct_letter: "ج",
+        explanation: "في الذرة المتعادلة كهربائياً يتساوى عدد الشحنات الموجبة (البروتونات) مع عدد الشحنات السالبة (الإلكترونات)، لذا يساوي عدد الإلكترونات ٤٩ إلكتروناً."
+      },
+      {
+        num: 5,
+        lesson: "نماذج الذرة",
+        level: "فهم",
+        question: "ما الجسيمات المستقرة داخل نواة الذرة، وما النموذج الحديث الذي يصف حركة الإلكترونات حولها؟",
+        choices: [
+          { letter: "أ", text: "بروتونات موجبة ونيوترونات متعادلة داخل النواة، وتتحرك الإلكترونات في سحابة إلكترونية احتمالية تحيط بها." },
+          { letter: "ب", text: "إلكترونات سالبة وبروتونات موجبة داخل النواة، وتدور النيوترونات في مدارات خارجية." },
+          { letter: "ج", text: "نيوترونات متعادلة فقط داخل النواة، وتلتصق الإلكترونات على سطح كرة مصمتة." },
+          { letter: "د", text: "بروتونات موجبة فقط داخل النواة، وتنعدم الإلكترونات في الذرات المستقرة." }
+        ],
+        correct_letter: "أ",
+        explanation: "تتكون النواة من البروتونات الموجبة والنيوترونات المتعادلة (التي اكتشفها شادويك)، بينما تتحرك الإلكترونات في سحابة إلكترونية احتمالية تحيط بالنواة."
+      },
+      {
+        num: 6,
+        lesson: "النواة",
+        level: "تذكر",
+        question: "تتفق ذرات كربون-12 وكربون-13 وكربون-14 في العدد الذري (6 بروتونات) وتختلف في العدد الكتلي؛ بمَ تختلف هذه النظائر فيما بينها؟",
+        choices: [
+          { letter: "أ", text: "في عدد البروتونات داخل النواة." },
+          { letter: "ب", text: "في عدد الإلكترونات في الذرة المتعادلة." },
+          { letter: "ج", text: "في عدد النيوترونات داخل النواة." },
+          { letter: "د", text: "في نوع العنصر وخصائصه الكيميائية الأساسية." }
+        ],
+        correct_letter: "ج",
+        explanation: "النظائر ذرات للعنصر نفسه تتفق في عدد البروتونات (العدد الذري = 6) وتختلف في عدد النيوترونات (6، 7، 8 على الترتيب)، مما يؤدي إلى اختلاف العدد الكتلي."
+      },
+      {
+        num: 7,
+        lesson: "النواة",
+        level: "فهم",
+        question: "على الرغم من أن البروتونات موجبة الشحنة تتنافر كهربائياً، فما الذي يحفظ تماسكها واستقرارها داخل نواة الذرة دون أن تتفكك؟",
+        choices: [
+          { letter: "أ", text: "الجذب المغناطيسي بين الإلكترونات السالبة والنيوترونات." },
+          { letter: "ب", text: "القوة النووية الهائلة التي تربط البروتونات والنيوترونات معاً في الحيز نفسه." },
+          { letter: "ج", text: "الضغط الجوي المحيط بالذرة في الطبيعة." },
+          { letter: "د", text: "سرعة دوران النواة حول السحابة الإلكترونية." }
+        ],
+        correct_letter: "ب",
+        explanation: "القوة النووية الهائلة هي قوة رابطة كبيرة جداً تؤثر في البروتونات والنيوترونات عند تقاربها داخل النواة، فتتغلب على التنافر الكهربائي بين البروتونات."
+      },
+      {
+        num: 8,
+        lesson: "النواة",
+        level: "تحليل",
+        question: "ما التغيّر الذي يطرأ على نواة ذرة غير مستقرة عند انبعاث جسيم بيتا (β) منها، كما في تحوّل هيدروجين-3 إلى هيليوم-3؟",
+        choices: [
+          { letter: "أ", text: "يقل العدد الذري بمقدار 2 ويقل العدد الكتلي بمقدار 4." },
+          { letter: "ب", text: "يزداد العدد الذري بمقدار 1 وتبقى كتلة العنصر تقريباً ثابتة." },
+          { letter: "ج", text: "يقل العدد الذري بمقدار 1 ويزداد العدد الكتلي بمقدار 2." },
+          { letter: "د", text: "لا يتغير العدد الذري ولا يتحول العنصر إلى عنصر آخر." }
+        ],
+        correct_letter: "ب",
+        explanation: "في تحلل بيتا ينقسم نيوترون غير مستقر إلى بروتون (يبقى في النواة فيزيد العدد الذري بمقدار 1) وإلكترون عالي الطاقة ينطلق كجسيم بيتا، وتبقى الكتلة تقريباً ثابتة."
+      },
+      {
+        num: 9,
+        lesson: "النواة",
+        level: "تطبيق",
+        question: "إذا كانت فترة عمر النصف لعنصر التريتيوم هي 12.5 سنة، وكان لدينا 20 جم منه، فكم غراماً يتبقى منه بعد مرور 50 سنة؟",
+        choices: [
+          { letter: "أ", text: "10 جم" },
+          { letter: "ب", text: "5 جم" },
+          { letter: "ج", text: "2.5 جم" },
+          { letter: "د", text: "1.25 جم" }
+        ],
+        correct_letter: "د",
+        explanation: "عدد فترات عمر النصف = 50 ÷ 12.5 = 4 فترات، والكتلة المتبقية = 20 ÷ (2⁴) = 20 ÷ 16 = 1.25 جم."
+      },
+      {
+        num: 10,
+        lesson: "النواة",
+        level: "تقويم",
+        question: "أي العبارات الآتية تفسّر استخدام اليود-131 والتكنيتيوم-99 كعناصر متتبعة في الطب لتشخيص الغدة الدرقية والأورام بأمان؟",
+        choices: [
+          { letter: "أ", text: "لأن عمر نصفها قصير جداً مما يقلل المخاطر الإشعاعية على جسم المريض." },
+          { letter: "ب", text: "لأن عمر نصفها يمتد لمليارات السنين مثل اليورانيوم-238." },
+          { letter: "ج", text: "لأنها تتأثر بدرجة الحرارة والضغط داخل جسم الإنسان فتتوقف عن التحلل." },
+          { letter: "د", text: "لأنها تصدر جسيمات ألفا الثقيلة فقط التي توقف عمل الأجهزة الطبية." }
+        ],
+        correct_letter: "أ",
+        explanation: "تُستخدم العناصر المتتبعة في الطب (مثل اليود-131 والتكنيتيوم-99 ذي عمر النصف 6 ساعات) لأن لها عمر نصف قصيراً مما يقلل المخاطر الإشعاعية على المريض."
+      }
+    ];
+
+    let state = {
+      studentName: "",
+      startedAt: null,
+      remainingSeconds: EXAM_META.durationMinutes * 60,
+      currentIndex: 0,
+      answers: {},
+      submitted: false,
+      synced: false,
+      timeSpentSeconds: 0
+    };
+    let timerHandle = null;
+
+    const el = (id) => document.getElementById(id);
+
+    async function loadStudents() {
+      const sel = el("studentSelect");
+      let list = FALLBACK_STUDENTS;
+      try {
+        const res = await fetch("../studio/students.json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.g3) && data.g3.length > 0) {
+            list = data.g3;
+          }
+        }
+      } catch (e) {}
+      sel.innerHTML = '<option value="">-- اختر اسمك من القائمة --</option>';
+      list.forEach((name) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+      el("startBtn").disabled = false;
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && saved.studentName) {
+          state = saved;
+          if (state.submitted) {
+            showResultScreen(false);
+          } else if (state.startedAt) {
+            startQuizUI();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    el("startBtn").addEventListener("click", () => {
+      const name = el("studentSelect").value.trim();
+      if (!name) {
+        alert("يرجى اختيار اسمك من القائمة قبل بدء الاختبار.");
+        return;
+      }
+      state.studentName = name;
+      state.startedAt = Date.now();
+      state.remainingSeconds = EXAM_META.durationMinutes * 60;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.submitted = false;
+      state.synced = false;
+      saveState();
+      startQuizUI();
+    });
+
+    function startQuizUI() {
+      el("startScreen").classList.add("hidden");
+      el("resultScreen").classList.add("hidden");
+      el("quizScreen").classList.remove("hidden");
+      el("hud").classList.remove("hidden");
+      el("hudStudent").textContent = "👤 " + state.studentName;
+      renderNav();
+      renderQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      if (timerHandle) clearInterval(timerHandle);
+      updateTimerDisplay();
+      timerHandle = setInterval(() => {
+        if (state.submitted) {
+          clearInterval(timerHandle);
+          return;
+        }
+        state.remainingSeconds--;
+        saveState();
+        updateTimerDisplay();
+        if (state.remainingSeconds <= 0) {
+          clearInterval(timerHandle);
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const s = Math.max(0, state.remainingSeconds);
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      const str = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+      const timerEl = el("hudTimer");
+      timerEl.textContent = "⏱ " + str;
+      timerEl.classList.toggle("timer-warn", s <= 180);
+    }
+
+    function renderNav() {
+      const nav = el("qNav");
+      nav.innerHTML = "";
+      let answeredCount = 0;
+      QUESTIONS.forEach((q, idx) => {
+        const isAns = Boolean(state.answers[q.num]);
+        if (isAns) answeredCount++;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "q-dot" + (idx === state.currentIndex ? " active" : "") + (isAns ? " answered" : "");
+        b.textContent = q.num;
+        b.addEventListener("click", () => {
+          state.currentIndex = idx;
+          saveState();
+          renderNav();
+          renderQuestion();
+        });
+        nav.appendChild(b);
+      });
+      el("hudProgress").textContent = answeredCount + " / " + QUESTIONS.length;
+      el("progressBar").style.width = ((answeredCount / QUESTIONS.length) * 100) + "%";
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      el("qNumLabel").textContent = "السؤال " + q.num + " من " + QUESTIONS.length;
+      el("qCogTag").textContent = "[" + q.level + "]";
+      el("qLessonTag").textContent = q.lesson;
+      const chosen = state.answers[q.num] || "";
+      el("qStatusLabel").textContent = chosen ? "تمت الإجابة (" + chosen + ")" : "لم تتم الإجابة بعد";
+      el("qText").textContent = q.question;
+
+      const choicesBox = el("choicesBox");
+      choicesBox.innerHTML = "";
+      q.choices.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn" + (chosen === c.letter ? " selected" : "");
+        btn.innerHTML = `<span class="choice-letter">${c.letter}</span><span>${escapeHtml(c.text)}</span>`;
+        btn.addEventListener("click", () => {
+          state.answers[q.num] = c.letter;
+          saveState();
+          renderNav();
+          renderQuestion();
+        });
+        choicesBox.appendChild(btn);
+      });
+
+      el("prevBtn").disabled = state.currentIndex === 0;
+      el("nextBtn").disabled = state.currentIndex === QUESTIONS.length - 1;
+    }
+
+    el("prevBtn").addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveState();
+        renderNav();
+        renderQuestion();
+      }
+    });
+
+    el("nextBtn").addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        saveState();
+        renderNav();
+        renderQuestion();
+      }
+    });
+
+    el("submitBtn").addEventListener("click", () => {
+      const answeredCount = Object.keys(state.answers).length;
+      const unanswered = QUESTIONS.length - answeredCount;
+      const msg = unanswered > 0
+        ? `تنبيه: لا يزال لديك ${unanswered} سؤالاً بدون إجابة. هل تريد تسليم الاختبار الآن؟`
+        : "هل أنت متأكد من إنهاء الاختبار وتسليم إجاباتك؟";
+      if (confirm(msg)) {
+        submitExam(false);
+      }
+    });
+
+    function computeResult() {
+      let correctCount = 0;
+      const detailParts = [];
+      const ansSummary = {};
+      QUESTIONS.forEach((q) => {
+        const userAns = state.answers[q.num] || "—";
+        const isCorrect = userAns === q.correct_letter;
+        if (isCorrect) correctCount++;
+        detailParts.push(`س${q.num}:${userAns}${isCorrect ? "✔" : "✘"}`);
+        ansSummary["q" + q.num] = userAns + (isCorrect ? "✔" : "✘");
+      });
+      const totalScore = correctCount * EXAM_META.pointsPerQuestion;
+      const maxScore = QUESTIONS.length * EXAM_META.pointsPerQuestion;
+      return { correctCount, totalScore, maxScore, detailParts, ansSummary };
+    }
+
+    function submitExam(autoTimeout) {
+      if (timerHandle) clearInterval(timerHandle);
+      state.submitted = true;
+      state.timeSpentSeconds = (EXAM_META.durationMinutes * 60) - Math.max(0, state.remainingSeconds);
+      saveState();
+      showResultScreen(true);
+    }
+
+    async function syncToSheet(res) {
+      const box = el("syncStatusBox");
+      const retryBtn = el("retrySyncBtn");
+      if (state.synced) {
+        box.className = "sync-box ok";
+        box.textContent = "✔ تم إرسال الدرجة ورصدها في سجل المتابعة بنجاح.";
+        retryBtn.classList.add("hidden");
+        return;
+      }
+      box.className = "sync-box pending";
+      box.textContent = "⏳ جاري إرسال النتيجة ورصدها في سجل المتابعة...";
+      retryBtn.classList.add("hidden");
+
+      const payload = {
+        lessonId: EXAM_META.id,
+        lessonTitle: EXAM_META.title,
+        studentName: state.studentName,
+        studentClass: EXAM_META.studentClass,
+        autoScore: res.totalScore,
+        maxAuto: res.maxScore,
+        answers: {
+          q1a: res.detailParts.slice(0, 5).join(" | "),
+          q1b: res.detailParts.slice(5, 10).join(" | "),
+          classify: res.ansSummary,
+          q3a: state.timeSpentSeconds + "s",
+          q3b: res.correctCount + "/" + QUESTIONS.length,
+          q4: JSON.stringify(state.answers)
+        }
+      };
+
+      try {
+        const response = await fetch(APPS_SCRIPT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const result = await response.json();
+        if (result.status === "ok") {
+          state.synced = true;
+          saveState();
+          box.className = "sync-box ok";
+          box.textContent = "✔ تم تسليم الاختبار ورصد درجتك (" + res.totalScore + " / " + res.maxScore + ") في سجل المتابعة بنجاح.";
+        } else if (result.status === "duplicate") {
+          state.synced = true;
+          saveState();
+          box.className = "sync-box warn";
+          box.textContent = "ℹ️ تم تسجيل تسليم سابق لك في هذا الاختبار.";
+        } else if (result.status === "closed") {
+          box.className = "sync-box err";
+          box.textContent = "⛔ تم إغلاق استقبال الإجابات لهذا الاختبار.";
+        } else {
+          throw new Error(result.message || result.status || "خطأ غير متوقع");
+        }
+      } catch (err) {
+        box.className = "sync-box err";
+        box.textContent = "⚠️ تعذر الرصد الآلي حالياً (" + err.message + "). اضغط «إعادة محاولة الرصد» أو أرسل النتيجة للمعلم عبر واتساب.";
+        retryBtn.classList.remove("hidden");
+      }
+    }
+
+    function showResultScreen(shouldSync) {
+      el("startScreen").classList.add("hidden");
+      el("quizScreen").classList.add("hidden");
+      el("resultScreen").classList.remove("hidden");
+      el("hud").classList.remove("hidden");
+      el("hudStudent").textContent = "👤 " + state.studentName;
+
+      const res = computeResult();
+      const reviewList = el("reviewList");
+      reviewList.innerHTML = "";
+
+      QUESTIONS.forEach((q) => {
+        const userAns = state.answers[q.num] || "—";
+        const isCorrect = userAns === q.correct_letter;
+        const item = document.createElement("div");
+        item.className = "review-item " + (isCorrect ? "ok" : "bad");
+        const correctChoice = q.choices.find((c) => c.letter === q.correct_letter);
+        const userChoice = q.choices.find((c) => c.letter === userAns);
+        const pts = EXAM_META.pointsPerQuestion;
+
+        item.innerHTML = `
+          <div style="display:flex; justify-content:space-between; gap:8px; font-weight:800; margin-bottom:6px; flex-wrap:wrap;">
+            <span><span class="cog-tag">[${escapeHtml(q.level)}]</span> س${q.num}: ${escapeHtml(q.question)}</span>
+            <span style="color:${isCorrect ? 'var(--success)' : 'var(--danger)'}; white-space:nowrap;">
+              ${isCorrect ? `✔ صحيح (${pts}/${pts})` : `✘ خطأ (0/${pts})`}
+            </span>
+          </div>
+          <div style="font-size:0.94rem;">
+            <div>إجابتك: <strong>[${escapeHtml(userAns)}]</strong> ${userChoice ? escapeHtml(userChoice.text) : "لم تتم الإجابة"}</div>
+            ${!isCorrect ? `<div style="color:var(--success); margin-top:4px;">الإجابة الصحيحة: <strong>[${escapeHtml(q.correct_letter)}]</strong> ${correctChoice ? escapeHtml(correctChoice.text) : ""}</div>` : ""}
+          </div>
+          <div class="exp-box">💡 التفسير العلمي: ${escapeHtml(q.explanation)}</div>
+        `;
+        reviewList.appendChild(item);
+      });
+
+      const pct = Math.round((res.totalScore / res.maxScore) * 100);
+      const mins = Math.floor(state.timeSpentSeconds / 60);
+      const secs = state.timeSpentSeconds % 60;
+      const timeStr = `${mins} دقيقة و ${secs} ثانية`;
+
+      el("resultStudentBadge").textContent = "الطالب: " + state.studentName;
+      el("scoreBig").textContent = `${res.totalScore} / ${res.maxScore}`;
+      el("scorePercent").textContent = `الإجابات الصحيحة: ${res.correctCount} من ${QUESTIONS.length} (${pct}%)`;
+      el("timeSpentText").textContent = `الزمن المستغرق: ${timeStr}`;
+
+      const summaryText =
+        `📝 نتيجة اختبار الفترة الثانية (عن بُعد)\n` +
+        `الاختبار: ${EXAM_META.title}\n` +
+        `الصف: ${EXAM_META.grade}\n` +
+        `الطالب: ${state.studentName}\n` +
+        `الدرجة: ${res.totalScore} من ${res.maxScore} (${pct}%)\n` +
+        `الزمن المستغرق: ${timeStr}\n` +
+        `التفاصيل: ${res.detailParts.join(" | ")}`;
+
+      el("whatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(summaryText);
+      el("copyBtn").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(summaryText);
+          el("copyFeedback").classList.remove("hidden");
+        } catch (e) {
+          prompt("انسخ النص التالي وأرسله للمعلم:", summaryText);
+        }
+      };
+
+      el("retrySyncBtn").onclick = () => syncToSheet(res);
+      syncToSheet(res);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadStudents().then(loadSavedState);
+  </script>
+</body>
+</html>
