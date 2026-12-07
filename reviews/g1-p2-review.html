@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>المراجعة التفاعلية — الفترة الثانية علوم 1م (المعادن والصخور)</title>
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="بوابة العلوم التفاعلية — أ. علي جبريل" />
+<meta property="og:title" content="المراجعة التفاعلية — الفترة الثانية علوم 1م (المعادن والصخور)" />
+<meta property="og:description" content="مراجعة تفاعلية شاملة (30 سؤالاً) مع تغذية راجعة لحظية وشرح علمي لكل سؤال — الصف الأول المتوسط" />
+<meta property="og:image" content="https://abodahmaj.github.io/science-virtual-labs/assets/og-science.jpg" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { darkMode: 'class' };
+if (localStorage.getItem('science_theme') === 'dark') {
+  document.documentElement.classList.add('dark');
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Cairo', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .q-pill-bar::-webkit-scrollbar { height: 5px; }
+  .q-pill-bar::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.35); border-radius: 999px; }
+  @keyframes popIn {
+    0% { opacity: 0; transform: translateY(8px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .animate-pop { animation: popIn 0.22s ease-out forwards; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+<!-- Top Sticky Header -->
+<header class="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+  <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="../index.html" title="العودة لبوابة العلوم" class="shrink-0 w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </a>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">الصف الأول المتوسط — مراجعة الفترة الثانية</h1>
+          <p class="text-[11px] sm:text-xs font-semibold text-blue-700 dark:text-blue-400 truncate">المعادن جواهر الأرض — أنواع الصخور</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold flex items-center gap-1">
+          <span>النقاط:</span>
+          <span id="scoreBadge">0</span>
+          <span class="opacity-70">/ 30</span>
+        </div>
+        <button id="themeBtn" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="تبديل المظهر">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="mt-2 flex items-center gap-2">
+      <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div id="progressFill" class="h-full bg-gradient-to-l from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <span id="progressText" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">0 / 30</span>
+    </div>
+  </div>
+</header>
+
+<!-- Main Container -->
+<main class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-5 py-4 space-y-3.5">
+
+  <!-- Filter & Action Toolbar -->
+  <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-sm">
+    <div id="filterTabs" class="flex flex-wrap items-center gap-1">
+      <button data-filter="all" onclick="setFilter('all')" class="filter-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition">الكل (30)</button>
+      <button data-filter="mcq" onclick="setFilter('mcq')" class="filter-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition">اختيارات (14)</button>
+      <button data-filter="tf" onclick="setFilter('tf')" class="filter-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition">صح وخطأ (7)</button>
+      <button data-filter="term" onclick="setFilter('term')" class="filter-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition">مصطلحات (5)</button>
+      <button data-filter="essay" onclick="setFilter('essay')" class="filter-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition">مقالي وتطبيقي (4)</button>
+      <button data-filter="wrong" onclick="setFilter('wrong')" class="filter-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition text-rose-600 dark:text-rose-400">أخطائي (<span id="wrongCount">0</span>)</button>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="showSummaryModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">📊 النتيجة</button>
+      <button onclick="resetAll()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition" title="إعادة البدء">↺ إعادة</button>
+    </div>
+  </div>
+
+  <!-- Number Strip -->
+  <div id="numberStrip" class="q-pill-bar flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-0.5 px-0.5"></div>
+
+  <!-- Active Question Card -->
+  <section id="questionCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-md overflow-hidden animate-pop">
+    <!-- Card Header -->
+    <div class="px-4 sm:px-6 py-3 bg-gradient-to-l from-blue-50 to-slate-50 dark:from-slate-800/80 dark:to-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span id="qNumberBadge" class="px-3 py-1 rounded-xl bg-blue-800 text-white text-xs sm:text-sm font-black">سؤال 1</span>
+        <span id="qKindBadge" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">اختيار من متعدد</span>
+      </div>
+      <span id="qLevelBadge" class="px-2.5 py-1 rounded-xl bg-red-100 dark:bg-red-950/70 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900 text-xs font-extrabold">[تذكر]</span>
+    </div>
+
+    <!-- Card Body -->
+    <div class="p-4 sm:p-6 space-y-4">
+      <h2 id="qText" class="text-base sm:text-xl font-extrabold leading-relaxed text-slate-900 dark:text-white"></h2>
+
+      <!-- Interaction Area -->
+      <div id="interactionArea" class="space-y-2.5"></div>
+
+      <!-- Instant Feedback Box -->
+      <div id="feedbackBox" class="hidden rounded-2xl p-4 border-2 animate-pop"></div>
+
+      <!-- Bottom Navigation -->
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button id="prevBtn" onclick="navigate(-1)" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold disabled:opacity-40 transition flex items-center gap-1.5">
+          <span>→</span>
+          <span>السابق</span>
+        </button>
+
+        <span id="positionIndicator" class="text-xs font-bold text-slate-500 dark:text-slate-400">1 من 30</span>
+
+        <button id="nextBtn" onclick="navigate(1)" class="px-5 py-2.5 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold shadow-sm transition flex items-center gap-1.5">
+          <span id="nextBtnLabel">التالي</span>
+          <span>←</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary / Result View (Hidden by default) -->
+  <section id="summaryView" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-lg p-5 sm:p-8 text-center space-y-5 animate-pop">
+    <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border-4 border-emerald-500 text-emerald-700 dark:text-emerald-300 text-2xl font-black" id="finalPct">0%</div>
+    <div>
+      <h2 id="finalTitle" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">ملخص أدائك في المراجعة</h2>
+      <p id="finalSubtitle" class="text-sm text-slate-600 dark:text-slate-400 mt-1"></p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto">
+      <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900">
+        <div id="sumCorrect" class="text-xl font-black text-emerald-700 dark:text-emerald-400">0</div>
+        <div class="text-xs font-bold text-emerald-800 dark:text-emerald-300">إجابات صحيحة</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900">
+        <div id="sumWrong" class="text-xl font-black text-rose-700 dark:text-rose-400">0</div>
+        <div class="text-xs font-bold text-rose-800 dark:text-rose-300">تحتاج مراجعة</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <div id="sumPending" class="text-xl font-black text-slate-700 dark:text-slate-300">30</div>
+        <div class="text-xs font-bold text-slate-600 dark:text-slate-400">لم تُحل بعد</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+      <button onclick="backToQuestions()" class="px-5 py-3 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold shadow-sm transition">العودة للأسئلة</button>
+      <button id="practiceWrongBtn" onclick="practiceWrongOnly()" class="hidden px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-sm transition">تدريب على أخطائي فقط</button>
+      <button onclick="resetAll()" class="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-bold transition">إعادة المراجعة من البداية</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="mt-auto py-4 px-4 text-center text-xs font-bold text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+  معلم المادة: علي جبريل - مجمع الثقافة التعليمي
+</footer>
+
+<script>
+const STORAGE_KEY = "sci_p2_review_g1_v1";
+const QUESTIONS = [{"id": 1, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[تذكر]", "q": "مادة صلبة غير عضوية في الطبيعة، ذراتها مرتبة بانتظام ولها تركيب كيميائي محدد:", "opts": {"أ": "الصخر", "ب": "المعدن", "ج": "الأحفورة", "د": "اللابة"}, "ans": "ب", "feedback": "المعدن هو مادة صلبة غير عضوية تتكون طبيعياً ولها بناء بلوري منتظم وتركيب كيميائي محدد، بينما الصخر يتكون غالباً من معدن واحد أو أكثر."}, {"id": 2, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[تذكر]", "q": "المعدن الذي يدخل بشكل رئيس في صناعة الزجاج هو:", "opts": {"أ": "الجرافيت", "ب": "التلك", "ج": "الكوارتز", "د": "الجالينا"}, "ans": "ج", "feedback": "يدخل معدن الكوارتز (السيليكا) بشكل رئيس في صناعة الزجاج والساعات، بينما يُستخدم الجرافيت في أقلام الرصاص والتلك في بودرة الأطفال."}, {"id": 3, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[تذكر]", "q": "الفتات الناعم الملون الناتج عن حك المعدن بلوح الخدش الخزفي يُسمى:", "opts": {"أ": "المخدش", "ب": "اللمعان", "ج": "الانفصام", "د": "المكسر"}, "ans": "أ", "feedback": "المخدش هو لون مسحوق المعدن الناتج عن حكه بلوح الخدش الخزفي، وهو أدق من اللون الظاهري في التعرّف على المعادن."}, {"id": 4, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[تذكر]", "q": "أي المعادن الآتية يُعدّ الأقسى على مقياس موهس (قساوته 10)؟", "opts": {"أ": "التلك", "ب": "الكالسيت", "ج": "الكوارتز", "د": "الألماس"}, "ans": "د", "feedback": "على مقياس موهس للقساوة (من 1 إلى 10): التلك قساوته 1 (الألين)، والكالسيت 3، والكوارتز 7، والألماس 10 (الأقسى على الإطلاق)."}, {"id": 5, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[فهم]", "q": "معدن يُعرف بـ «ذهب المغفّلين» يشبه الذهب لوناً، ومخدشه أخضر أو بني مسودّ:", "opts": {"أ": "البيريت", "ب": "الهيماتيت", "ج": "الهاليت", "د": "المايكا"}, "ans": "أ", "feedback": "البيريت لونه ذهبي لامع يشبه الذهب، لكنه يختلف عنه في أن مخدشه أخضر أو بني مسودّ، بينما مخدش الذهب الحقيقي أصفر."}, {"id": 6, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[تذكر]", "q": "أكثر المعادن انتشاراً في قشرة الأرض وتتكون من السيليكون والأكسجين هي:", "opts": {"أ": "الكربونات", "ب": "السليكات", "ج": "الأملاح", "د": "الخامات"}, "ans": "ب", "feedback": "تُعدّ السليكات المجموعة المعدنية الأكثر انتشاراً في القشرة الأرضية، وتتكوّن أساساً من عنصري السيليكون والأكسجين."}, {"id": 7, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[تذكر]", "q": "معدن ينجذب بقوة إلى المغناطيس هو:", "opts": {"أ": "الكالسيت", "ب": "الكوارتز", "ج": "المغنيتيت", "د": "الجبس"}, "ans": "ج", "feedback": "المغنيتيت (أكسيد الحديد المغناطيسي) يتميز بخاصية الجذب المغناطيسي القوية التي تساعد على تمييزه بسهولة."}, {"id": 8, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[تذكر]", "q": "الصخور التي تتكون عندما تبرد الصهارة أو اللابة وتتصلب هي الصخور:", "opts": {"أ": "الرسوبية", "ب": "المتحولة", "ج": "النارية", "د": "العضوية"}, "ans": "ج", "feedback": "الصخور النارية تتكون من تبريد وتصلب الصهارة (في باطن الأرض) أو اللابة (على سطح الأرض)."}, {"id": 9, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[فهم]", "q": "عندما تبرد الصهارة ببطء في باطن الأرض تتكوّن صخور نارية جوفية بلوراتها:", "opts": {"أ": "كبيرة", "ب": "معدومة", "ج": "زجاجية", "د": "صغيرة جداً"}, "ans": "أ", "feedback": "التبريد البطيء في باطن الأرض يمنح الذرات وقتاً كافياً لتتجمع وتكوّن بلورات كبيرة واضحة بالعين المجردة (مثل الجرانيت)."}, {"id": 10, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[تذكر]", "q": "من أمثلة الصخور الرسوبية العضوية التي تتكون من بقايا نباتات متراكمة:", "opts": {"أ": "الجرانيت", "ب": "الفحم الحجري", "ج": "البازلت", "د": "الرخام"}, "ans": "ب", "feedback": "الفحم الحجري صخر رسوبي عضوي يتكون من بقايا نباتات متراكمة ومضغوطة عبر ملايين السنين."}, {"id": 11, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[تذكر]", "q": "تُحفظ الأحافير عادةً في الصخور:", "opts": {"أ": "النارية السطحية", "ب": "النارية الجوفية", "ج": "المتحولة", "د": "الرسوبية"}, "ans": "د", "feedback": "تُحفظ الأحافير في الصخور الرسوبية لأنها تتكون في درجات حرارة وضغط معتدلين نسبياً دون انصهار يدمّر البقايا."}, {"id": 12, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[فهم]", "q": "ينتج صخر الرخام (صخر متحول غير متورّق) عن تحوّل:", "opts": {"أ": "الحجر الجيري", "ب": "الجرانيت", "ج": "البازلت", "د": "الفحم الحجري"}, "ans": "أ", "feedback": "يتحوّل الحجر الجيري بفعل الضغط والحرارة المرتفعة دون انصهار إلى صخر الرخام غير المتورّق."}, {"id": 13, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[تذكر]", "q": "أي الصخور الرسوبية الفتاتية الآتية تُعد حبيباته الأصغر حجماً؟", "opts": {"أ": "الكونجلوميرات", "ب": "الحجر الرملي", "ج": "الغضار", "د": "الحجر الطيني"}, "ans": "ج", "feedback": "الغضار هو الأصغر حبيباتٍ (أصغر من الطين)، يليه الحجر الطيني، ثم الرملي، وأكبرها الكونجلوميرات."}, {"id": 14, "kind": "mcq", "kindLabel": "اختيار من متعدد", "level": "[فهم]", "q": "يتحول الجرانيت بفعل الضغط والحرارة المرتفعة دون انصهار إلى صخر متحول متورّق يُسمى:", "opts": {"أ": "الكوارتزيت", "ب": "النايس", "ج": "البازلت", "د": "الرخام"}, "ans": "ب", "feedback": "يتحول الجرانيت إلى صخر النايس الذي يتميز بنسيج متورّق تظهر فيه المعادن على شكل طبقات أو أشرطة متبادلة."}, {"id": 15, "kind": "tf", "kindLabel": "صح أو خطأ", "level": "[تذكر]", "q": "يتكون الصخر من معدن واحد أو أكثر.", "ans": "صح", "feedback": "العبارة صحيحة؛ فالصخر مزيج طبيعي يتكوّن من معدن واحد (كالحجر الجيري من الكالسيت) أو عدة معادن (كالجرانيت)."}, {"id": 16, "kind": "tf", "kindLabel": "صح أو خطأ", "level": "[فهم]", "q": "يُعدّ لون المعدن وحده خاصية كافية وموثوقة دائماً للتمييز بين المعادن.", "ans": "خطأ", "feedback": "العبارة خاطئة؛ لأن الشوائب قد تغيّر اللون الظاهري للمعدن الواحد (مثل الكوارتز)، كما تتشابه معادن مختلفة في اللون نفسه."}, {"id": 17, "kind": "tf", "kindLabel": "صح أو خطأ", "level": "[تذكر]", "q": "يتكوّن الألماس من عنصر الكربون تحت ضغط مرتفع جداً في منطقة الستار.", "ans": "صح", "feedback": "العبارة صحيحة؛ ينشأ الألماس من الكربون في أعماق الستار تحت ضغط وحرارة هائلين، ثم ترفعه الثورانات البركانية إلى السطح."}, {"id": 18, "kind": "tf", "kindLabel": "صح أو خطأ", "level": "[تذكر]", "q": "تحتوي عظام الإنسان على بلورات صغيرة من معدن الأباتيت.", "ans": "صح", "feedback": "العبارة صحيحة؛ فمعدن الأباتيت (فوسفات الكالسيوم) يدخل في تركيب العظام والأسنان ويمنحها الصلابة."}, {"id": 19, "kind": "tf", "kindLabel": "صح أو خطأ", "level": "[فهم]", "q": "في طبقات الصخور الرسوبية تكون الطبقات الأحدث في الأسفل والأقدم في الأعلى.", "ans": "خطأ", "feedback": "العبارة خاطئة؛ الصحيح أن الطبقات الأقدم تكون في الأسفل، وتترسب فوقها الطبقات الأحدث في الأعلى (مالم تتعرض للانقلاب)."}, {"id": 20, "kind": "tf", "kindLabel": "صح أو خطأ", "level": "[تذكر]", "q": "تتكون الصخور المتحولة عندما تتعرض صخور قديمة لضغط كبير وحرارة مرتفعة دون أن تنصهر.", "ans": "صح", "feedback": "العبارة صحيحة؛ لو انصهرت الصخور لتحوّلت إلى صهارة ثم صخور نارية، أما التحول فيحدث في الحالة الصلبة بالضغط والحرارة."}, {"id": 21, "kind": "tf", "kindLabel": "صح أو خطأ", "level": "[فهم]", "q": "يُعدّ البازلت من الصخور النارية الجوفية الفاتحة اللون.", "ans": "خطأ", "feedback": "العبارة خاطئة؛ البازلت صخر ناري سطحي داكن اللون (حبيباته صغيرة)، بينما الجرانيت هو الصخر الناري الجوفي الفاتح اللون."}, {"id": 22, "kind": "term", "kindLabel": "اكتب المصطلح العلمي", "level": "[تذكر]", "q": "بقايا الأجزاء الصلبة أو آثار المخلوقات الحية المحفوظة في الصخور الرسوبية.", "ans": "الأحفورة", "aliases": ["احفورة", "الأحفورة", "الاحفورة", "أحفورة", "احافير", "الأحافير"], "hint": "تبدأ بحرف الألف وتُحفظ في الصخور الرسوبية.", "feedback": "الأحفورة هي بقايا أو آثار مخلوقات حية عاشت في الماضي وحُفظت داخل الصخور الرسوبية."}, {"id": 23, "kind": "term", "kindLabel": "اكتب المصطلح العلمي", "level": "[تذكر]", "q": "انقسام المعدن إلى قطع ذات سطوح ناعمة ومنتظمة وعاكسة للضوء.", "ans": "الانفصام", "aliases": ["انفصام", "الانفصام"], "hint": "خاصية فيزيائية تميز المايكا والهاليت، وتقابلها خاصية المكسر.", "feedback": "الانفصام يعني انقسام المعدن بامتداد مستويات ضعف ذري منتظمة ليعطي سطوحاً ملساء عاكسة للضوء (مثل المايكا)."}, {"id": 24, "kind": "term", "kindLabel": "اكتب المصطلح العلمي", "level": "[فهم]", "q": "نموذج يصف كيف تتغير الصخور باستمرار من نوع إلى آخر وعلاقة بعضها ببعض.", "ans": "دورة الصخر", "aliases": ["دورة الصخر", "دورة الصخور"], "hint": "تصف تحوّل الصخور النارية والرسوبية والمتحولة بعضها إلى بعض.", "feedback": "دورة الصخر توضح التحولات المستمرة بين الصخور النارية والرسوبية والمتحولة بفعل العمليات الجيولوجية."}, {"id": 25, "kind": "term", "kindLabel": "اكتب المصطلح العلمي", "level": "[تذكر]", "q": "انكسار المعدن إلى قطع ذات سطوح خشنة غير منتظمة أو منحنية مثل الكوارتز.", "ans": "المكسر", "aliases": ["مكسر", "المكسر"], "hint": "يحدث عندما لا ينفصم المعدن على سطوح ناعمة.", "feedback": "المكسر هو انكسار المعدن بصورة غير منتظمة تاركاً سطوحاً خشنة أو منحنية كالمكسر المحاري في الكوارتز."}, {"id": 26, "kind": "term", "kindLabel": "اكتب المصطلح العلمي", "level": "[تذكر]", "q": "معدن يحوي ما يكفي من مادة مفيدة يمكن بيعها وتحقيق أرباح منها.", "ans": "الخام", "aliases": ["خام", "الخام", "المعدن الخام"], "hint": "مثل الهيماتيت الذي يُستخرج منه الحديد اقتصادياً.", "feedback": "الخام هو صخر أو معدن يحتوي على نسبة كافية من فلز أو مادة مفيدة تجعل استخلاصه مجدياً اقتصادياً."}, {"id": 27, "kind": "essay", "kindLabel": "سؤال مقالي: قارن", "level": "[فهم]", "q": "قارن بين الصخور النارية السطحية والصخور النارية الجوفية من حيث: (مكان التبريد وسرعته، وحجم البلورات).", "ans": "١- الصخور النارية السطحية: تبرد بسرعة على سطح الأرض (من اللابة)، فتكون بلوراتها صغيرة أو معدومة.\n٢- الصخور النارية الجوفية: تبرد ببطء في باطن الأرض (من الصهارة)، فتكون بلوراتها كبيرة.", "feedback": "القاعدة الذهبية: التبريد البطيء في باطن الأرض = بلورات كبيرة (صخور جوفية مثل الجرانيت)؛ التبريد السريع على السطح = بلورات صغيرة أو معدومة (صخور سطحية مثل البازلت والأوبسيديان)."}, {"id": 28, "kind": "essay", "kindLabel": "سؤال مقالي: علّل", "level": "[فهم]", "q": "علّل: يُعدّ المخدش أدقّ من اللون في التعرّف على المعادن.", "ans": "لأن لون المعدن الخارجي قد يتغير بسبب الشوائب، أما لون المخدش (المسحوق على لوح الخدش) فثابت لا يتغير.", "feedback": "احفظها دائماً: الشوائب تغيّر اللون الظاهري لكنها لا تغيّر لون المسحوق (المخدش)؛ لذا المخدش صفة ثابتة وموثوقة."}, {"id": 29, "kind": "essay", "kindLabel": "سؤال تطبيقي: رتّب", "level": "[تحليل]", "q": "رتّب الصخور الرسوبية الفتاتية الآتية من الأصغر حبيباتٍ إلى الأكبر: (الحجر الرملي — الغضار — الكونجلوميرات — الحجر الطيني).", "ans": "الغضار (الأصغر) ← الحجر الطيني ← الحجر الرملي ← الكونجلوميرات (الأكبر).", "feedback": "التدرج في حجم الفتات يبدأ بالغضار الدقيق جداً، ثم الحجر الطيني، ثم الرملي، وينتهي بالكونجلوميرات ذي الحصى الكبير."}, {"id": 30, "kind": "essay", "kindLabel": "سؤال مقالي: اذكر", "level": "[تذكر]", "q": "اذكر شرطين لازمين لحفظ بقايا المخلوقات الحية على هيئة أحافير في الصخور الرسوبية.", "ans": "١- احتواء جسم المخلوق على أجزاء صلبة (كالعظام والأصداف).\n٢- الدفن السريع لحمايته من المؤثرات الجوية والتحلل.", "feedback": "الأجزاء الرخوة تتحلل سريعاً، ولذلك يلزم وجود أجزاء صلبة + دفن سريع بالرسوبيات لمنع التآكل والتحلل."}];
+const TERM_BANK = QUESTIONS.filter(q => q.kind === "term").map(q => q.ans);
+
+let state = loadState();
+let currentFilter = "all";
+let filteredIds = QUESTIONS.map(q => q.id);
+let activeIndex = 0; // index inside filteredIds
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && parsed.answers) return parsed;
+    }
+  } catch (e) {}
+  return { answers: {} };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle("dark");
+  localStorage.setItem("science_theme", isDark ? "dark" : "light");
+  document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+}
+document.getElementById("themeIcon").textContent = document.documentElement.classList.contains("dark") ? "☀️" : "🌙";
+
+function normalizeArabic(s) {
+  return (s || "")
+    .trim()
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/^ال/, "")
+    .replace(/\s+/g, " ");
+}
+
+function getFilteredList(filter) {
+  if (filter === "all") return QUESTIONS.map(q => q.id);
+  if (filter === "wrong") {
+    return QUESTIONS.filter(q => state.answers[q.id] && state.answers[q.id].correct === false).map(q => q.id);
+  }
+  return QUESTIONS.filter(q => q.kind === filter).map(q => q.id);
+}
+
+function setFilter(filter) {
+  const list = getFilteredList(filter);
+  if (filter === "wrong" && list.length === 0) {
+    alert("رائع! لا توجد لديك أخطاء مسجلة حالياً.");
+    return;
+  }
+  currentFilter = filter;
+  filteredIds = list;
+  activeIndex = 0;
+  backToQuestions();
+  renderAll();
+}
+
+function updateStatsUI() {
+  let answered = 0, correct = 0, wrong = 0;
+  QUESTIONS.forEach(q => {
+    const a = state.answers[q.id];
+    if (a) {
+      answered++;
+      if (a.correct) correct++;
+      else wrong++;
+    }
+  });
+  document.getElementById("scoreBadge").textContent = correct;
+  document.getElementById("wrongCount").textContent = wrong;
+  document.getElementById("progressText").textContent = `${answered} / ${QUESTIONS.length}`;
+  document.getElementById("progressFill").style.width = `${Math.round((answered / QUESTIONS.length) * 100)}%`;
+
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    const isActive = btn.dataset.filter === currentFilter;
+    btn.className = "filter-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition " + (
+      isActive
+        ? "bg-blue-700 text-white shadow-sm"
+        : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+    );
+    if (btn.dataset.filter === "wrong" && !isActive) {
+      btn.classList.add("text-rose-600", "dark:text-rose-400");
+    }
+  });
+}
+
+function renderNumberStrip() {
+  const strip = document.getElementById("numberStrip");
+  strip.innerHTML = "";
+  filteredIds.forEach((id, idx) => {
+    const a = state.answers[id];
+    const isCurrent = idx === activeIndex;
+    const btn = document.createElement("button");
+    btn.textContent = id;
+    let cls = "shrink-0 w-9 h-9 rounded-xl text-xs font-extrabold border transition flex items-center justify-center ";
+    if (isCurrent) {
+      cls += "ring-2 ring-blue-500 ring-offset-1 dark:ring-offset-slate-950 ";
+    }
+    if (a) {
+      cls += a.correct
+        ? "bg-emerald-600 text-white border-emerald-600"
+        : "bg-rose-600 text-white border-rose-600";
+    } else if (isCurrent) {
+      cls += "bg-blue-700 text-white border-blue-700";
+    } else {
+      cls += "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400";
+    }
+    btn.className = cls;
+    btn.onclick = () => {
+      activeIndex = idx;
+      backToQuestions();
+      renderQuestion();
+      renderNumberStrip();
+    };
+    strip.appendChild(btn);
+    if (isCurrent) {
+      setTimeout(() => btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }), 20);
+    }
+  });
+}
+
+function renderQuestion() {
+  if (filteredIds.length === 0) return;
+  const qId = filteredIds[activeIndex];
+  const q = QUESTIONS.find(x => x.id === qId);
+  const ansState = state.answers[q.id];
+
+  document.getElementById("qNumberBadge").textContent = `سؤال ${q.id}`;
+  document.getElementById("qKindBadge").textContent = q.kindLabel;
+  document.getElementById("qLevelBadge").textContent = q.level;
+  document.getElementById("qText").textContent = q.q;
+  document.getElementById("positionIndicator").textContent = `${activeIndex + 1} من ${filteredIds.length}`;
+  document.getElementById("prevBtn").disabled = activeIndex === 0;
+  document.getElementById("nextBtnLabel").textContent = activeIndex === filteredIds.length - 1 ? "عرض النتيجة" : "التالي";
+
+  const area = document.getElementById("interactionArea");
+  area.innerHTML = "";
+
+  if (q.kind === "mcq") {
+    const keys = ["أ", "ب", "ج", "د"];
+    keys.forEach(k => {
+      const btn = document.createElement("button");
+      let cls = "w-full text-right p-3.5 sm:p-4 rounded-2xl border-2 transition flex items-center gap-3 min-h-[54px] ";
+      if (ansState) {
+        if (k === q.ans) {
+          cls += "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-extrabold";
+        } else if (k === ansState.choice) {
+          cls += "bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200 font-bold";
+        } else {
+          cls += "bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-400 opacity-75";
+        }
+      } else {
+        cls += "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/60 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold active:scale-[0.99]";
+      }
+      btn.className = cls;
+      btn.disabled = !!ansState;
+
+      const badgeCls = ansState && k === q.ans
+        ? "bg-emerald-600 text-white"
+        : (ansState && k === ansState.choice ? "bg-rose-600 text-white" : "bg-blue-100 dark:bg-slate-700 text-blue-900 dark:text-blue-200");
+
+      btn.innerHTML = `
+        <span class="shrink-0 w-8 h-8 rounded-xl ${badgeCls} flex items-center justify-center text-sm font-black">${k}</span>
+        <span class="flex-1 text-sm sm:text-base leading-snug">${q.opts[k]}</span>
+        ${ansState && k === q.ans ? '<span class="text-emerald-600 text-lg font-black">✓</span>' : ''}
+        ${ansState && k === ansState.choice && k !== q.ans ? '<span class="text-rose-600 text-lg font-black">✕</span>' : ''}
+      `;
+      btn.onclick = () => selectMcq(q, k);
+      area.appendChild(btn);
+    });
+  } else if (q.kind === "tf") {
+    const grid = document.createElement("div");
+    grid.className = "grid grid-cols-2 gap-3";
+    ["صح", "خطأ"].forEach(val => {
+      const btn = document.createElement("button");
+      let cls = "p-4 rounded-2xl border-2 text-base sm:text-lg font-black transition flex items-center justify-center gap-2 min-h-[60px] ";
+      if (ansState) {
+        if (val === q.ans) {
+          cls += "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200";
+        } else if (val === ansState.choice) {
+          cls += "bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-800 dark:text-rose-200";
+        } else {
+          cls += "bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-400 opacity-75";
+        }
+      } else {
+        cls += "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/60 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 active:scale-[0.98]";
+      }
+      btn.className = cls;
+      btn.disabled = !!ansState;
+      btn.innerHTML = `<span>${val === "صح" ? "✓" : "✕"}</span><span>${val}</span>`;
+      btn.onclick = () => selectTf(q, val);
+      grid.appendChild(btn);
+    });
+    area.appendChild(grid);
+  } else if (q.kind === "term") {
+    const wrap = document.createElement("div");
+    wrap.className = "space-y-3";
+
+    const inputRow = document.createElement("div");
+    inputRow.className = "flex flex-col sm:flex-row gap-2";
+
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.id = "termInput";
+    inp.placeholder = "اكتب المصطلح العلمي هنا أو اختر من البنك أدناه...";
+    inp.value = ansState ? (ansState.choice || "") : "";
+    inp.disabled = !!ansState;
+    inp.className = "flex-1 px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-sm sm:text-base focus:outline-none focus:border-blue-500";
+    inp.onkeydown = (e) => { if (e.key === "Enter" && !ansState) checkTerm(q); };
+
+    const checkBtn = document.createElement("button");
+    checkBtn.textContent = "تحقق من الإجابة";
+    checkBtn.disabled = !!ansState;
+    checkBtn.className = "px-5 py-3 rounded-2xl bg-blue-700 hover:bg-blue-800 disabled:opacity-40 text-white text-sm font-extrabold transition shrink-0";
+    checkBtn.onclick = () => checkTerm(q);
+
+    inputRow.appendChild(inp);
+    inputRow.appendChild(checkBtn);
+    wrap.appendChild(inputRow);
+
+    if (!ansState) {
+      const bankBox = document.createElement("div");
+      bankBox.className = "p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 space-y-2";
+      bankBox.innerHTML = `<div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+        <span>💡 بنك المصطلحات (للاختيار السريع على الجوال):</span>
+        <button onclick="document.getElementById('termHint').classList.toggle('hidden')" class="text-blue-600 dark:text-blue-400 underline">تلميح</button>
+      </div>
+      <div id="termHint" class="hidden text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-3 py-1.5 rounded-xl">${q.hint}</div>`;
+
+      const pills = document.createElement("div");
+      pills.className = "flex flex-wrap gap-1.5";
+      TERM_BANK.forEach(term => {
+        const p = document.createElement("button");
+        p.textContent = term;
+        p.className = "px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 hover:border-blue-500 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 transition";
+        p.onclick = () => {
+          document.getElementById("termInput").value = term;
+          checkTerm(q);
+        };
+        pills.appendChild(p);
+      });
+      bankBox.appendChild(pills);
+      wrap.appendChild(bankBox);
+    }
+    area.appendChild(wrap);
+  } else if (q.kind === "essay") {
+    const wrap = document.createElement("div");
+    wrap.className = "space-y-3";
+
+    const ta = document.createElement("textarea");
+    ta.id = "essayDraft";
+    ta.rows = 3;
+    ta.placeholder = "اكتب إجابتك باختصار هنا (أو فكّر بها ذهنياً)، ثم اضغط لعرض الإجابة النموذجية ومقارنتها...";
+    ta.value = ansState && ansState.draft ? ansState.draft : "";
+    ta.className = "w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold text-sm focus:outline-none focus:border-blue-500";
+    wrap.appendChild(ta);
+
+    if (!ansState || !ansState.revealed) {
+      const revealBtn = document.createElement("button");
+      revealBtn.textContent = "👁️ اعرض الإجابة النموذجية والشرح";
+      revealBtn.className = "w-full py-3.5 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white text-sm sm:text-base font-extrabold shadow-sm transition";
+      revealBtn.onclick = () => revealEssay(q);
+      wrap.appendChild(revealBtn);
+    }
+
+    if (ansState && ansState.revealed) {
+      const modelBox = document.createElement("div");
+      modelBox.className = "p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-400 dark:border-emerald-700 space-y-1.5";
+      modelBox.innerHTML = `<div class="text-xs font-black text-emerald-800 dark:text-emerald-300">✅ الإجابة النموذجية المعتمدة:</div>
+        <div class="text-sm sm:text-base font-bold text-emerald-950 dark:text-emerald-100 whitespace-pre-line leading-relaxed">${q.ans}</div>`;
+      wrap.appendChild(modelBox);
+
+      const selfRow = document.createElement("div");
+      selfRow.className = "grid grid-cols-2 gap-2.5";
+      const okBtn = document.createElement("button");
+      okBtn.textContent = "فهمتها وأجبت صح ✓";
+      okBtn.className = "py-3 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition " + (
+        ansState.correct === true
+          ? "bg-emerald-600 text-white border-emerald-600"
+          : "bg-white dark:bg-slate-800 border-emerald-500 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50"
+      );
+      okBtn.onclick = () => gradeEssay(q, true);
+
+      const retryBtn = document.createElement("button");
+      retryBtn.textContent = "تحتاج مراجعة ↺";
+      retryBtn.className = "py-3 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition " + (
+        ansState.correct === false
+          ? "bg-rose-600 text-white border-rose-600"
+          : "bg-white dark:bg-slate-800 border-rose-400 text-rose-700 dark:text-rose-300 hover:bg-rose-50"
+      );
+      retryBtn.onclick = () => gradeEssay(q, false);
+
+      selfRow.appendChild(okBtn);
+      selfRow.appendChild(retryBtn);
+      wrap.appendChild(selfRow);
+    }
+    area.appendChild(wrap);
+  }
+
+  renderFeedbackBox(q, ansState);
+}
+
+function renderFeedbackBox(q, ansState) {
+  const box = document.getElementById("feedbackBox");
+  if (!ansState || (q.kind === "essay" && !ansState.revealed)) {
+    box.className = "hidden";
+    box.innerHTML = "";
+    return;
+  }
+
+  let title = "", bgCls = "", extra = "";
+  if (q.kind === "essay") {
+    title = "💡 قاعدة لترسيخ المعلومة:";
+    bgCls = "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800 text-blue-950 dark:text-blue-100";
+  } else if (ansState.correct) {
+    title = "🎉 أحسنت! إجابة صحيحة";
+    bgCls = "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100";
+  } else {
+    title = "💡 انتبه! الإجابة الصحيحة هي:";
+    const rightAns = q.kind === "mcq" ? `${q.ans} — ${q.opts[q.ans]}` : q.ans;
+    extra = `<div class="mt-1 inline-block px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-black">${rightAns}</div>`;
+    bgCls = "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-950 dark:text-rose-100";
+  }
+
+  box.className = `rounded-2xl p-4 border-2 animate-pop space-y-1.5 ${bgCls}`;
+  box.innerHTML = `
+    <div class="text-sm sm:text-base font-black">${title}</div>
+    ${extra}
+    <p class="text-xs sm:text-sm font-semibold leading-relaxed opacity-95">${q.feedback}</p>
+  `;
+}
+
+function selectMcq(q, choice) {
+  state.answers[q.id] = { choice, correct: choice === q.ans };
+  saveState();
+  renderAll();
+}
+
+function selectTf(q, choice) {
+  state.answers[q.id] = { choice, correct: choice === q.ans };
+  saveState();
+  renderAll();
+}
+
+function checkTerm(q) {
+  const val = (document.getElementById("termInput").value || "").trim();
+  if (!val) return;
+  const normVal = normalizeArabic(val);
+  const candidates = [q.ans, ...(q.aliases || [])].map(normalizeArabic);
+  const isCorrect = candidates.includes(normVal);
+  state.answers[q.id] = { choice: val, correct: isCorrect };
+  saveState();
+  renderAll();
+}
+
+function revealEssay(q) {
+  const draft = (document.getElementById("essayDraft")?.value || "").trim();
+  const prev = state.answers[q.id] || {};
+  state.answers[q.id] = { ...prev, draft, revealed: true, correct: prev.correct !== undefined ? prev.correct : true };
+  saveState();
+  renderAll();
+}
+
+function gradeEssay(q, isCorrect) {
+  const draft = (document.getElementById("essayDraft")?.value || "").trim();
+  state.answers[q.id] = { draft, revealed: true, correct: isCorrect };
+  saveState();
+  renderAll();
+}
+
+function navigate(delta) {
+  const next = activeIndex + delta;
+  if (next >= filteredIds.length) {
+    showSummaryModal();
+    return;
+  }
+  if (next >= 0) {
+    activeIndex = next;
+    renderQuestion();
+    renderNumberStrip();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function showSummaryModal() {
+  let correct = 0, wrong = 0, pending = 0;
+  QUESTIONS.forEach(q => {
+    const a = state.answers[q.id];
+    if (!a) pending++;
+    else if (a.correct) correct++;
+    else wrong++;
+  });
+  const pct = Math.round((correct / QUESTIONS.length) * 100);
+  document.getElementById("finalPct").textContent = pct + "%";
+  document.getElementById("sumCorrect").textContent = correct;
+  document.getElementById("sumWrong").textContent = wrong;
+  document.getElementById("sumPending").textContent = pending;
+
+  let msg = "واصل التدريب والمراجعة لتصل إلى الإتقان الكامل!";
+  if (pct >= 90) msg = "ممتاز جداً! أنت مستعد تماماً للاختبار بإذن الله.";
+  else if (pct >= 75) msg = "أداء رائع! راجع الأسئلة المتبقية لترسيخ كل المعلومات.";
+  document.getElementById("finalSubtitle").textContent = msg;
+
+  document.getElementById("practiceWrongBtn").classList.toggle("hidden", wrong === 0);
+  document.getElementById("questionCard").classList.add("hidden");
+  document.getElementById("numberStrip").classList.add("hidden");
+  document.getElementById("summaryView").classList.remove("hidden");
+}
+
+function backToQuestions() {
+  document.getElementById("summaryView").classList.add("hidden");
+  document.getElementById("questionCard").classList.remove("hidden");
+  document.getElementById("numberStrip").classList.remove("hidden");
+}
+
+function practiceWrongOnly() {
+  setFilter("wrong");
+}
+
+function resetAll() {
+  if (!confirm("هل تريد مسح إجاباتك الحالية والبدء من جديد؟")) return;
+  state = { answers: {} };
+  saveState();
+  currentFilter = "all";
+  filteredIds = QUESTIONS.map(q => q.id);
+  activeIndex = 0;
+  backToQuestions();
+  renderAll();
+}
+
+function renderAll() {
+  updateStatsUI();
+  renderNumberStrip();
+  renderQuestion();
+}
+
+renderAll();
+</script>
+</body>
+</html>
