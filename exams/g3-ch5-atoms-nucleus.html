@@ -15,7 +15,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="بوابة العلوم التفاعلية — أ. علي جبريل" />
   <meta property="og:title" content="اختبار الفترة الثانية: نماذج الذرة والنواة | الصف الثالث المتوسط" />
-  <meta property="og:description" content="اختبار إلكتروني عن بُعد في درسي نماذج الذرة والنواة — 10 أسئلة (20 درجة) مع الرصد الآلي الفوري." />
+  <meta property="og:description" content="اختبار إلكتروني عن بُعد في درسي نماذج الذرة والنواة — 15 سؤالاً عشوائياً من بنك 30 سؤالاً (20 درجة / 30 دقيقة) مع الرصد الآلي الفوري." />
   <meta property="og:image" content="https://abodahmaj.github.io/science-virtual-labs/assets/og-science.jpg" />
   <meta property="og:url" content="https://abodahmaj.github.io/science-virtual-labs/exams/g3-ch5-atoms-nucleus.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -107,7 +107,6 @@
       padding: 24px;
       margin-bottom: 18px;
     }
-
     .hidden { display: none !important; }
 
     .hero-head {
@@ -120,49 +119,41 @@
       padding-bottom: 16px;
       margin-bottom: 18px;
     }
-    .hero-head h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--navy); font-weight: 900; }
+    .hero-head h1 { margin: 0 0 4px; font-size: 1.4rem; color: var(--navy); }
     .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; }
     .meta-chip {
       background: var(--primary-soft);
       color: var(--primary);
       border: 1px solid var(--primary-border);
-      padding: 4px 12px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 700;
     }
 
-    label.field-label {
-      display: block;
-      font-weight: 800;
-      color: var(--navy);
-      margin-bottom: 8px;
-      font-size: 1rem;
-    }
-    select.student-select {
+    .field-label { display: block; font-weight: 800; margin-bottom: 8px; color: var(--navy); }
+    .student-select {
       width: 100%;
       padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
       font-family: inherit;
       font-size: 1rem;
-      font-weight: 700;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      background: #f8fafc;
+      font-weight: 600;
+      background: #fff;
       color: var(--navy);
-      outline: none;
-      transition: border-color 0.2s;
     }
-    select.student-select:focus { border-color: var(--primary); background: #fff; }
+    .student-select:focus { outline: none; border-color: var(--primary); }
 
     .rules-box {
+      margin-top: 18px;
       background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px 18px;
-      margin-top: 18px;
       font-size: 0.94rem;
     }
-    .rules-box ul { margin: 6px 0 0; padding-right: 20px; }
+    .rules-box ul { margin: 8px 0 0; padding-right: 20px; }
 
     .btn {
       display: inline-flex;
@@ -176,21 +167,20 @@
       font-size: 0.98rem;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.18s ease;
       text-decoration: none;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
+    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success { background: var(--success); color: #fff; }
-    .btn-success:hover:not(:disabled) { background: #166534; }
     .btn-outline { background: #fff; color: var(--navy); border: 2px solid var(--border); }
-    .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
 
     .progress-wrap {
+      height: 10px;
       background: #e2e8f0;
       border-radius: 999px;
-      height: 9px;
       overflow: hidden;
       margin-bottom: 14px;
     }
@@ -201,26 +191,22 @@
       transition: width 0.25s ease;
     }
 
-    .q-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 18px;
-    }
+    .q-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .q-dot {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      border: 1.5px solid var(--border);
+      border: 2px solid var(--border);
       background: #fff;
       font-family: inherit;
       font-weight: 800;
-      font-size: 0.88rem;
-      color: var(--muted);
+      font-size: 0.9rem;
       cursor: pointer;
+      color: var(--navy);
     }
-    .q-dot.answered { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
-    .q-dot.active { background: var(--primary); color: #fff; border-color: var(--primary); transform: scale(1.06); }
+    .q-dot.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .q-dot.answered { background: var(--success-soft); border-color: #22c55e; color: var(--success); }
+    .q-dot.active.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .q-header {
       display: flex;
@@ -231,76 +217,89 @@
       margin-bottom: 12px;
     }
     .q-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .q-num {
-      background: var(--navy);
-      color: #fff;
-      padding: 4px 12px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.86rem;
-    }
+    .q-num { font-weight: 900; font-size: 1.05rem; color: var(--navy); }
     .cog-tag {
       background: var(--tag-bg);
       color: var(--tag-text);
-      padding: 4px 10px;
-      border-radius: 8px;
       font-weight: 800;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
+      padding: 2px 10px;
+      border-radius: 999px;
     }
     .lesson-tag {
-      background: #f1f5f9;
-      color: #475569;
-      padding: 4px 10px;
-      border-radius: 8px;
+      background: #e0f2fe;
+      color: #0369a1;
       font-weight: 700;
       font-size: 0.82rem;
+      padding: 2px 10px;
+      border-radius: 999px;
     }
+    .type-tag {
+      background: #f3e8ff;
+      color: #6b21a8;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .q-figure {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 16px;
+    }
+    .q-figure svg {
+      max-width: 100%;
+      height: auto;
+      border-radius: 14px;
+    }
+
     .q-text {
       font-size: 1.14rem;
       font-weight: 800;
-      color: #1e3a8a;
-      background: #eff6ff;
-      border-right: 4px solid #1d4ed8;
-      padding: 12px 16px;
-      border-radius: 10px;
-      margin: 10px 0 16px;
+      color: var(--primary-hover);
+      background: var(--primary-soft);
+      border-right: 5px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
     }
 
     .choices { display: flex; flex-direction: column; gap: 10px; }
     .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       width: 100%;
       text-align: right;
-      background: #fff;
-      border: 2px solid var(--border);
-      border-radius: 14px;
       padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #fff;
       font-family: inherit;
       font-size: 1rem;
       font-weight: 600;
       color: var(--text);
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      transition: all 0.16s ease;
+      transition: all 0.15s ease;
     }
     .choice-btn:hover { border-color: #93c5fd; background: #f8fafc; }
     .choice-btn.selected {
       border-color: var(--primary);
       background: var(--primary-soft);
       color: var(--navy);
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+      font-weight: 800;
     }
     .choice-letter {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: #f1f5f9;
+      min-width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #e2e8f0;
       color: var(--navy);
-      font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      font-weight: 800;
       flex-shrink: 0;
     }
     .choice-btn.selected .choice-letter { background: var(--primary); color: #fff; }
@@ -310,7 +309,7 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       margin-top: 22px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
@@ -318,44 +317,44 @@
 
     .score-hero {
       text-align: center;
-      padding: 24px 16px;
+      padding: 20px;
       border-radius: 16px;
-      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-      border: 1px solid var(--success-border);
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 2px solid var(--primary-border);
       margin-bottom: 18px;
     }
-    .score-big { font-size: 2.6rem; font-weight: 900; color: var(--success); line-height: 1.2; }
-    .badge {
+    .score-hero .badge {
       display: inline-block;
-      padding: 4px 12px;
+      padding: 4px 14px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.85rem;
-      background: #fff;
-      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: var(--primary);
+      color: #fff;
+      margin-bottom: 8px;
     }
+    .score-big { font-size: 2.3rem; font-weight: 900; color: var(--navy); line-height: 1.2; }
 
     .sync-box {
       padding: 12px 16px;
       border-radius: 12px;
       font-weight: 700;
-      text-align: center;
       margin-bottom: 18px;
-      border: 1px solid var(--border);
+      border: 1px solid transparent;
     }
-    .sync-box.pending { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .sync-box.pending { background: var(--warning-soft); color: var(--warning); border-color: #fde68a; }
     .sync-box.ok { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
-    .sync-box.warn { background: var(--warning-soft); color: var(--warning); border-color: #fde68a; }
     .sync-box.err { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+    .sync-box.warn { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
 
     .review-item {
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .review-item.ok { border-color: var(--success-border); background: #fafffb; }
-    .review-item.bad { border-color: var(--danger-border); background: #fffafa; }
+    .review-item.ok { border-right: 5px solid #16a34a; background: #fcfffd; }
+    .review-item.bad { border-right: 5px solid #dc2626; background: #fffafa; }
     .exp-box {
       margin-top: 10px;
       padding: 10px 14px;
@@ -394,8 +393,8 @@
       </div>
       <div class="hud hidden" id="hud">
         <span class="hud-pill" id="hudStudent">👤 —</span>
-        <span class="hud-pill" id="hudProgress">0 / 10</span>
-        <span class="hud-pill" id="hudTimer">⏱ 20:00</span>
+        <span class="hud-pill" id="hudProgress">0 / 15</span>
+        <span class="hud-pill" id="hudTimer">⏱ 30:00</span>
       </div>
     </div>
   </header>
@@ -409,9 +408,10 @@
           <div style="color: var(--muted); font-size: 0.95rem;">اختبار إلكتروني عن بُعد — يرصد آلياً في كشف المتابعة</div>
         </div>
         <div class="hero-meta">
-          <span class="meta-chip">📝 10 أسئلة موضوعية</span>
-          <span class="meta-chip">🎯 20 درجة (درجتان لكل سؤال)</span>
-          <span class="meta-chip">⏱ المدة: 20 دقيقة</span>
+          <span class="meta-chip">📝 15 سؤالاً (من بنك 30 سؤالاً)</span>
+          <span class="meta-chip">🎲 ترتيب عشوائي لكل طالب</span>
+          <span class="meta-chip">🎯 20 درجة</span>
+          <span class="meta-chip">⏱ المدة: 30 دقيقة</span>
         </div>
       </div>
 
@@ -425,10 +425,10 @@
       <div class="rules-box">
         <strong>تعليمات الاختبار:</strong>
         <ul>
-          <li>يشمل الاختبار درسي <strong>«نماذج الذرة»</strong> و<strong>«النواة»</strong> بواقع 5 أسئلة لكل درس.</li>
+          <li>يشمل الاختبار درسي <strong>«نماذج الذرة»</strong> و<strong>«النواة»</strong>، ويُنشأ لكل طالب <strong>15 سؤالاً</strong> تلقائياً وبترتيب عشوائي من بنك مكوّن من 30 سؤالاً متنوعاً (اختيار من متعدد، صح وخطأ، وأشكال توضيحية).</li>
+          <li>الدرجة الكلية للاختبار <strong>20 درجة</strong>، والمدة المحددة <strong>30 دقيقة</strong>.</li>
           <li>اختر اسمك بدقة قبل البدء؛ لأن الدرجة تُرسل باسمك مباشرة إلى كشف متابعة الفترة الثانية.</li>
           <li>يمكنك التنقل بحرية بين الأسئلة وتعديل إجاباتك قبل الضغط على «إنهاء وتسليم الاختبار».</li>
-          <li>بعد الضغط على «إنهاء وتسليم الاختبار» تُرصد درجتك آلياً وتظهر لك مراجعة شاملة لإجاباتك.</li>
         </ul>
       </div>
 
@@ -444,13 +444,15 @@
 
       <div class="q-header">
         <div class="q-badges">
-          <span class="q-num" id="qNumLabel">السؤال 1 من 10</span>
+          <span class="q-num" id="qNumLabel">السؤال 1 من 15</span>
           <span class="cog-tag" id="qCogTag">[تذكر]</span>
           <span class="lesson-tag" id="qLessonTag">نماذج الذرة</span>
+          <span class="type-tag" id="qTypeTag">اختيار من متعدد</span>
         </div>
         <span style="font-size: 0.86rem; color: var(--muted);" id="qStatusLabel">لم تتم الإجابة بعد</span>
       </div>
 
+      <div class="q-figure hidden" id="qFigure"></div>
       <div class="q-text" id="qText"></div>
       <div class="choices" id="choicesBox"></div>
 
@@ -490,192 +492,27 @@
     معلم المادة: علي جبريل - مجمع الثقافة التعليمي
   </footer>
 
+  <script src="./g3-ch5-atoms-nucleus-bank.js"></script>
   <script>
-    const APPS_SCRIPT_ENDPOINT = "https://script.google.com/macros/s/AKfycby4Qc4xvPGmqs0voepX7gcnQnLAq7G8bTaFX3MiyBWoI5s70CeL7RnmHbErLwSkNiIe/exec";
-    const EXAM_META = {
-      id: "g3_ch5_atoms_nucleus_exam",
-      title: "اختبار الفترة الثانية: نماذج الذرة والنواة",
-      grade: "الصف الثالث المتوسط",
-      studentClass: "3/أ",
-      durationMinutes: 20,
-      pointsPerQuestion: 2
+    const CFG = window.G3_CH5_EXAM_CONFIG;
+    const APPS_SCRIPT_ENDPOINT = CFG.endpoint;
+    const EXAM_META = CFG.meta;
+    const QUESTION_POOL = window.G3_CH5_QUESTIONS || [];
+    const STORAGE_KEY = "exam_state_" + EXAM_META.id + "_v2";
+    const ARABIC_LETTERS = ["أ", "ب", "ج", "د"];
+    const TYPE_LABELS = {
+      mcq: "اختيار من متعدد",
+      tf: "صح وخطأ",
+      figure: "سؤال شكل"
     };
-    const STORAGE_KEY = "exam_state_" + EXAM_META.id + "_v1";
-
-    const FALLBACK_STUDENTS = [
-      "أصيل عبدالله علي عسيري",
-      "احمد محمد علي عسيري",
-      "اياد محمد عبدالله بن جابر راتي عسيري",
-      "حازم محمد بن يحي عسيري",
-      "حسام محمد يحيى عسيري",
-      "حسن محمد حسن غرامه",
-      "راشد احمد مفرح عسيري",
-      "ريان علي محمد عسيري",
-      "عامر زايد مونس ال مشوه",
-      "عبدالاله محمد بن ابراهيم عسيري",
-      "عبدالله محمد بن ابراهيم عسيري",
-      "عبدالله هادي الحسين عسيري",
-      "عزام عيسى فايع عسيري",
-      "عزام محمد بن أحمد النجعي",
-      "عمار مفرح يحي عسيري",
-      "فارس جابر يحي الالمعي",
-      "فارس محمد جابر آل حسيكان",
-      "مؤيد بدر بن ابراهيم عسيري",
-      "محمد موسى محمد المخلوطي",
-      "مشعل ابراهيم حسين المخلوطي",
-      "نواف عبدالله هادي عسيري",
-      "يحيى محمد علي عسيري"
-    ];
-
-    const QUESTIONS = [
-      {
-        num: 1,
-        lesson: "نماذج الذرة",
-        level: "تذكر",
-        question: "ما المقصود بـ «الذرة» وفق التعريف العلمي، وكيف وصفها جون دالتون في نموذجه الأول؟",
-        choices: [
-          { letter: "أ", text: "أصغر جسيم في العنصر يحتفظ بخصائصه؛ ووصفها دالتون بأنها كرة صلبة مصمتة غير قابلة للتجزئة." },
-          { letter: "ب", text: "مجموعة من المركبات الكيميائية؛ ووصفها بأنها سحابة احتمالية تحيط بالنواة." },
-          { letter: "ج", text: "جسيم سالب الشحنة يدور حول النواة؛ ووصفها بأنها كرة موجبة تنغمس فيها الإلكترونات." },
-          { letter: "د", text: "نواة مركزية موجبة فقط؛ ووصفها بأن معظم حجمها فراغ هائل." }
-        ],
-        correct_letter: "أ",
-        explanation: "الذرة هي أصغر جسيم في العنصر يحتفظ بخصائصه، وتصوّر دالتون الذرة على أنها كرة صلبة مصمتة متجانسة غير قابلة للتجزئة أو الفناء."
-      },
-      {
-        num: 2,
-        lesson: "نماذج الذرة",
-        level: "فهم",
-        question: "في تجربة أنبوب الأشعة المهبطية، ما الدليل الحاسم الذي أثبت به طومسون أن الأشعة المهبطية ليست موجات ضوئية بل جسيمات سالبة الشحنة؟",
-        choices: [
-          { letter: "أ", text: "تكوّن ظل حاد لحاجز فلزي على شكل (X) داخل الأنبوب." },
-          { letter: "ب", text: "انحناء الشعاع نحو القطب الموجب ومبتعداً عن القطب السالب عند تقريب مغناطيس ومجال كهربائي." },
-          { letter: "ج", text: "تغيّر لون التوهج الأخضر بتغيير نوع الغاز داخل الأنبوب." },
-          { letter: "د", text: "ارتداد نسبة ضئيلة من الجسيمات عند قذف صفيحة رقيقة من الذهب." }
-        ],
-        correct_letter: "ب",
-        explanation: "الضوء العادي لا ينحني بالمغناطيس، لذا فإن انحراف الأشعة المهبطية نحو القطب الموجب أثبت أنها سيل من جسيمات مادية دقيقة سالبة الشحنة سُميت الإلكترونات."
-      },
-      {
-        num: 3,
-        lesson: "نماذج الذرة",
-        level: "تحليل",
-        question: "عند قذف صفيحة رقيقة جداً من الذهب بجسيمات ألفا الموجبة، نفذت معظم الجسيمات على استقامتها وارتدت نسبة ضئيلة جداً (1 من كل 8000 جسيم)؛ ما الاستنتاج العلمي الصحيح؟",
-        choices: [
-          { letter: "أ", text: "الذرة كرة متجانسة موجبة الشحنة تنتشر فيها الإلكترونات بانتظام." },
-          { letter: "ب", text: "معظم حجم الذرة فراغ هائل، وتتركز كتلتها وشحنتها الموجبة في نواة مركزية صغيرة جداً وكثيفة." },
-          { letter: "ج", text: "جسيمات ألفا عديمة الشحنة لذا لم تتأثر بإلكترونات الذهب السالبة." },
-          { letter: "د", text: "صفيحة الذهب تحوي ثقوباً واسعة بين ذراتها فقط." }
-        ],
-        correct_letter: "ب",
-        explanation: "نفاذ معظم جسيمات ألفا يثبت أن معظم حجم الذرة فراغ هائل، وارتداد النسبة الضئيلة يثبت اصطدامها بجسم مركزي موجب الشحنة فائق الكثافة هو النواة."
-      },
-      {
-        num: 4,
-        lesson: "نماذج الذرة",
-        level: "تطبيق",
-        question: "إذا احتوت ذرة متعادلة كهربائياً على ٤٩ بروتوناً في نواتها، فما عدد الإلكترونات التي تدور حولها؟",
-        choices: [
-          { letter: "أ", text: "٩٨ إلكتروناً" },
-          { letter: "ب", text: "٢٤ إلكتروناً" },
-          { letter: "ج", text: "٤٩ إلكتروناً" },
-          { letter: "د", text: "صفر" }
-        ],
-        correct_letter: "ج",
-        explanation: "في الذرة المتعادلة كهربائياً يتساوى عدد الشحنات الموجبة (البروتونات) مع عدد الشحنات السالبة (الإلكترونات)، لذا يساوي عدد الإلكترونات ٤٩ إلكتروناً."
-      },
-      {
-        num: 5,
-        lesson: "نماذج الذرة",
-        level: "فهم",
-        question: "ما الجسيمات المستقرة داخل نواة الذرة، وما النموذج الحديث الذي يصف حركة الإلكترونات حولها؟",
-        choices: [
-          { letter: "أ", text: "بروتونات موجبة ونيوترونات متعادلة داخل النواة، وتتحرك الإلكترونات في سحابة إلكترونية احتمالية تحيط بها." },
-          { letter: "ب", text: "إلكترونات سالبة وبروتونات موجبة داخل النواة، وتدور النيوترونات في مدارات خارجية." },
-          { letter: "ج", text: "نيوترونات متعادلة فقط داخل النواة، وتلتصق الإلكترونات على سطح كرة مصمتة." },
-          { letter: "د", text: "بروتونات موجبة فقط داخل النواة، وتنعدم الإلكترونات في الذرات المستقرة." }
-        ],
-        correct_letter: "أ",
-        explanation: "تتكون النواة من البروتونات الموجبة والنيوترونات المتعادلة (التي اكتشفها شادويك)، بينما تتحرك الإلكترونات في سحابة إلكترونية احتمالية تحيط بالنواة."
-      },
-      {
-        num: 6,
-        lesson: "النواة",
-        level: "تذكر",
-        question: "تتفق ذرات كربون-12 وكربون-13 وكربون-14 في العدد الذري (6 بروتونات) وتختلف في العدد الكتلي؛ بمَ تختلف هذه النظائر فيما بينها؟",
-        choices: [
-          { letter: "أ", text: "في عدد البروتونات داخل النواة." },
-          { letter: "ب", text: "في عدد الإلكترونات في الذرة المتعادلة." },
-          { letter: "ج", text: "في عدد النيوترونات داخل النواة." },
-          { letter: "د", text: "في نوع العنصر وخصائصه الكيميائية الأساسية." }
-        ],
-        correct_letter: "ج",
-        explanation: "النظائر ذرات للعنصر نفسه تتفق في عدد البروتونات (العدد الذري = 6) وتختلف في عدد النيوترونات (6، 7، 8 على الترتيب)، مما يؤدي إلى اختلاف العدد الكتلي."
-      },
-      {
-        num: 7,
-        lesson: "النواة",
-        level: "فهم",
-        question: "على الرغم من أن البروتونات موجبة الشحنة تتنافر كهربائياً، فما الذي يحفظ تماسكها واستقرارها داخل نواة الذرة دون أن تتفكك؟",
-        choices: [
-          { letter: "أ", text: "الجذب المغناطيسي بين الإلكترونات السالبة والنيوترونات." },
-          { letter: "ب", text: "القوة النووية الهائلة التي تربط البروتونات والنيوترونات معاً في الحيز نفسه." },
-          { letter: "ج", text: "الضغط الجوي المحيط بالذرة في الطبيعة." },
-          { letter: "د", text: "سرعة دوران النواة حول السحابة الإلكترونية." }
-        ],
-        correct_letter: "ب",
-        explanation: "القوة النووية الهائلة هي قوة رابطة كبيرة جداً تؤثر في البروتونات والنيوترونات عند تقاربها داخل النواة، فتتغلب على التنافر الكهربائي بين البروتونات."
-      },
-      {
-        num: 8,
-        lesson: "النواة",
-        level: "تحليل",
-        question: "ما التغيّر الذي يطرأ على نواة ذرة غير مستقرة عند انبعاث جسيم بيتا (β) منها، كما في تحوّل هيدروجين-3 إلى هيليوم-3؟",
-        choices: [
-          { letter: "أ", text: "يقل العدد الذري بمقدار 2 ويقل العدد الكتلي بمقدار 4." },
-          { letter: "ب", text: "يزداد العدد الذري بمقدار 1 وتبقى كتلة العنصر تقريباً ثابتة." },
-          { letter: "ج", text: "يقل العدد الذري بمقدار 1 ويزداد العدد الكتلي بمقدار 2." },
-          { letter: "د", text: "لا يتغير العدد الذري ولا يتحول العنصر إلى عنصر آخر." }
-        ],
-        correct_letter: "ب",
-        explanation: "في تحلل بيتا ينقسم نيوترون غير مستقر إلى بروتون (يبقى في النواة فيزيد العدد الذري بمقدار 1) وإلكترون عالي الطاقة ينطلق كجسيم بيتا، وتبقى الكتلة تقريباً ثابتة."
-      },
-      {
-        num: 9,
-        lesson: "النواة",
-        level: "تطبيق",
-        question: "إذا كانت فترة عمر النصف لعنصر التريتيوم هي 12.5 سنة، وكان لدينا 20 جم منه، فكم غراماً يتبقى منه بعد مرور 50 سنة؟",
-        choices: [
-          { letter: "أ", text: "10 جم" },
-          { letter: "ب", text: "5 جم" },
-          { letter: "ج", text: "2.5 جم" },
-          { letter: "د", text: "1.25 جم" }
-        ],
-        correct_letter: "د",
-        explanation: "عدد فترات عمر النصف = 50 ÷ 12.5 = 4 فترات، والكتلة المتبقية = 20 ÷ (2⁴) = 20 ÷ 16 = 1.25 جم."
-      },
-      {
-        num: 10,
-        lesson: "النواة",
-        level: "تقويم",
-        question: "أي العبارات الآتية تفسّر استخدام اليود-131 والتكنيتيوم-99 كعناصر متتبعة في الطب لتشخيص الغدة الدرقية والأورام بأمان؟",
-        choices: [
-          { letter: "أ", text: "لأن عمر نصفها قصير جداً مما يقلل المخاطر الإشعاعية على جسم المريض." },
-          { letter: "ب", text: "لأن عمر نصفها يمتد لمليارات السنين مثل اليورانيوم-238." },
-          { letter: "ج", text: "لأنها تتأثر بدرجة الحرارة والضغط داخل جسم الإنسان فتتوقف عن التحلل." },
-          { letter: "د", text: "لأنها تصدر جسيمات ألفا الثقيلة فقط التي توقف عمل الأجهزة الطبية." }
-        ],
-        correct_letter: "أ",
-        explanation: "تُستخدم العناصر المتتبعة في الطب (مثل اليود-131 والتكنيتيوم-99 ذي عمر النصف 6 ساعات) لأن لها عمر نصف قصيراً مما يقلل المخاطر الإشعاعية على المريض."
-      }
-    ];
 
     let state = {
       studentName: "",
       startedAt: null,
       remainingSeconds: EXAM_META.durationMinutes * 60,
       currentIndex: 0,
-      answers: {},
+      selectedItems: [], // [{ id, choiceOrder }]
+      answers: {}, // { [qId]: chosenText }
       submitted: false,
       synced: false,
       timeSpentSeconds: 0
@@ -684,9 +521,57 @@
 
     const el = (id) => document.getElementById(id);
 
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildRandomExamItems() {
+      const atomsPool = shuffleArray(QUESTION_POOL.filter((q) => q.lesson === "نماذج الذرة"));
+      const nucleusPool = shuffleArray(QUESTION_POOL.filter((q) => q.lesson === "النواة"));
+      const atomsTake = Math.random() < 0.5 ? 8 : 7;
+      const nucleusTake = EXAM_META.questionsPerStudent - atomsTake;
+      const picked = shuffleArray([
+        ...atomsPool.slice(0, atomsTake),
+        ...nucleusPool.slice(0, nucleusTake)
+      ]);
+      return picked.map((q) => {
+        const indices = q.choices.map((_, idx) => idx);
+        const choiceOrder = q.type === "tf" ? indices : shuffleArray(indices);
+        return { id: q.id, choiceOrder };
+      });
+    }
+
+    function getActiveQuestions() {
+      const byId = new Map(QUESTION_POOL.map((q) => [q.id, q]));
+      return (state.selectedItems || [])
+        .map((item, idx) => {
+          const base = byId.get(item.id);
+          if (!base) return null;
+          const orderedChoices = (item.choiceOrder || base.choices.map((_, i) => i)).map((origIdx, pos) => ({
+            letter: ARABIC_LETTERS[pos] || String(pos + 1),
+            text: base.choices[origIdx].text,
+            isCorrect: base.choices[origIdx].letter === base.correct_letter
+          }));
+          const correctObj = orderedChoices.find((c) => c.isCorrect);
+          return {
+            ...base,
+            displayNum: idx + 1,
+            displayChoices: orderedChoices,
+            displayCorrectLetter: correctObj ? correctObj.letter : "أ",
+            correctText: correctObj ? correctObj.text : ""
+          };
+        })
+        .filter(Boolean);
+    }
+
     async function loadStudents() {
       const sel = el("studentSelect");
-      let list = FALLBACK_STUDENTS;
+      let list = CFG.fallbackStudents;
       try {
         const res = await fetch("../studio/students.json", { cache: "no-store" });
         if (res.ok) {
@@ -711,7 +596,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const saved = JSON.parse(raw);
-        if (saved && saved.studentName) {
+        if (saved && saved.studentName && Array.isArray(saved.selectedItems) && saved.selectedItems.length === EXAM_META.questionsPerStudent) {
           state = saved;
           if (state.submitted) {
             showResultScreen(false);
@@ -738,6 +623,7 @@
       state.startedAt = Date.now();
       state.remainingSeconds = EXAM_META.durationMinutes * 60;
       state.currentIndex = 0;
+      state.selectedItems = buildRandomExamItems();
       state.answers = {};
       state.submitted = false;
       state.synced = false;
@@ -769,7 +655,7 @@
         updateTimerDisplay();
         if (state.remainingSeconds <= 0) {
           clearInterval(timerHandle);
-          submitExam(true);
+          submitExam();
         }
       }, 1000);
     }
@@ -785,16 +671,17 @@
     }
 
     function renderNav() {
+      const activeQs = getActiveQuestions();
       const nav = el("qNav");
       nav.innerHTML = "";
       let answeredCount = 0;
-      QUESTIONS.forEach((q, idx) => {
-        const isAns = Boolean(state.answers[q.num]);
+      activeQs.forEach((q, idx) => {
+        const isAns = Boolean(state.answers[q.id]);
         if (isAns) answeredCount++;
         const b = document.createElement("button");
         b.type = "button";
         b.className = "q-dot" + (idx === state.currentIndex ? " active" : "") + (isAns ? " answered" : "");
-        b.textContent = q.num;
+        b.textContent = q.displayNum;
         b.addEventListener("click", () => {
           state.currentIndex = idx;
           saveState();
@@ -803,28 +690,42 @@
         });
         nav.appendChild(b);
       });
-      el("hudProgress").textContent = answeredCount + " / " + QUESTIONS.length;
-      el("progressBar").style.width = ((answeredCount / QUESTIONS.length) * 100) + "%";
+      el("hudProgress").textContent = answeredCount + " / " + activeQs.length;
+      el("progressBar").style.width = ((answeredCount / activeQs.length) * 100) + "%";
     }
 
     function renderQuestion() {
-      const q = QUESTIONS[state.currentIndex];
-      el("qNumLabel").textContent = "السؤال " + q.num + " من " + QUESTIONS.length;
+      const activeQs = getActiveQuestions();
+      const q = activeQs[state.currentIndex];
+      el("qNumLabel").textContent = "السؤال " + q.displayNum + " من " + activeQs.length;
       el("qCogTag").textContent = "[" + q.level + "]";
       el("qLessonTag").textContent = q.lesson;
-      const chosen = state.answers[q.num] || "";
-      el("qStatusLabel").textContent = chosen ? "تمت الإجابة (" + chosen + ")" : "لم تتم الإجابة بعد";
+      el("qTypeTag").textContent = TYPE_LABELS[q.type] || "سؤال";
+
+      const chosenText = state.answers[q.id] || "";
+      const chosenObj = q.displayChoices.find((c) => c.text === chosenText);
+      el("qStatusLabel").textContent = chosenObj ? "تمت الإجابة (" + chosenObj.letter + ")" : "لم تتم الإجابة بعد";
+
+      const figBox = el("qFigure");
+      if (q.svg) {
+        figBox.innerHTML = q.svg;
+        figBox.classList.remove("hidden");
+      } else {
+        figBox.innerHTML = "";
+        figBox.classList.add("hidden");
+      }
+
       el("qText").textContent = q.question;
 
       const choicesBox = el("choicesBox");
       choicesBox.innerHTML = "";
-      q.choices.forEach((c) => {
+      q.displayChoices.forEach((c) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "choice-btn" + (chosen === c.letter ? " selected" : "");
+        btn.className = "choice-btn" + (chosenText === c.text ? " selected" : "");
         btn.innerHTML = `<span class="choice-letter">${c.letter}</span><span>${escapeHtml(c.text)}</span>`;
         btn.addEventListener("click", () => {
-          state.answers[q.num] = c.letter;
+          state.answers[q.id] = c.text;
           saveState();
           renderNav();
           renderQuestion();
@@ -833,7 +734,7 @@
       });
 
       el("prevBtn").disabled = state.currentIndex === 0;
-      el("nextBtn").disabled = state.currentIndex === QUESTIONS.length - 1;
+      el("nextBtn").disabled = state.currentIndex === activeQs.length - 1;
     }
 
     el("prevBtn").addEventListener("click", () => {
@@ -846,7 +747,8 @@
     });
 
     el("nextBtn").addEventListener("click", () => {
-      if (state.currentIndex < QUESTIONS.length - 1) {
+      const activeQs = getActiveQuestions();
+      if (state.currentIndex < activeQs.length - 1) {
         state.currentIndex++;
         saveState();
         renderNav();
@@ -855,38 +757,51 @@
     });
 
     el("submitBtn").addEventListener("click", () => {
-      const answeredCount = Object.keys(state.answers).length;
-      const unanswered = QUESTIONS.length - answeredCount;
+      const activeQs = getActiveQuestions();
+      const answeredCount = activeQs.filter((q) => Boolean(state.answers[q.id])).length;
+      const unanswered = activeQs.length - answeredCount;
       const msg = unanswered > 0
         ? `تنبيه: لا يزال لديك ${unanswered} سؤالاً بدون إجابة. هل تريد تسليم الاختبار الآن؟`
         : "هل أنت متأكد من إنهاء الاختبار وتسليم إجاباتك؟";
       if (confirm(msg)) {
-        submitExam(false);
+        submitExam();
       }
     });
 
     function computeResult() {
+      const activeQs = getActiveQuestions();
       let correctCount = 0;
       const detailParts = [];
+      const itemStats = [];
       const ansSummary = {};
-      QUESTIONS.forEach((q) => {
-        const userAns = state.answers[q.num] || "—";
-        const isCorrect = userAns === q.correct_letter;
+      activeQs.forEach((q) => {
+        const userText = state.answers[q.id] || "";
+        const userChoice = q.displayChoices.find((c) => c.text === userText);
+        const userLetter = userChoice ? userChoice.letter : "—";
+        const isCorrect = Boolean(userChoice && userChoice.isCorrect);
         if (isCorrect) correctCount++;
-        detailParts.push(`س${q.num}:${userAns}${isCorrect ? "✔" : "✘"}`);
-        ansSummary["q" + q.num] = userAns + (isCorrect ? "✔" : "✘");
+        detailParts.push(`${q.id}:${isCorrect ? "✔" : "✘"}`);
+        itemStats.push({ id: q.id, ok: isCorrect ? 1 : 0 });
+        ansSummary[q.id] = userLetter + (isCorrect ? "✔" : "✘");
       });
-      const totalScore = correctCount * EXAM_META.pointsPerQuestion;
-      const maxScore = QUESTIONS.length * EXAM_META.pointsPerQuestion;
-      return { correctCount, totalScore, maxScore, detailParts, ansSummary };
+      const totalScore = Number(((correctCount / activeQs.length) * EXAM_META.maxScore).toFixed(1));
+      return {
+        activeQs,
+        correctCount,
+        totalScore,
+        maxScore: EXAM_META.maxScore,
+        detailParts,
+        itemStats,
+        ansSummary
+      };
     }
 
-    function submitExam(autoTimeout) {
+    function submitExam() {
       if (timerHandle) clearInterval(timerHandle);
       state.submitted = true;
       state.timeSpentSeconds = (EXAM_META.durationMinutes * 60) - Math.max(0, state.remainingSeconds);
       saveState();
-      showResultScreen(true);
+      showResultScreen();
     }
 
     async function syncToSheet(res) {
@@ -910,11 +825,11 @@
         autoScore: res.totalScore,
         maxAuto: res.maxScore,
         answers: {
-          q1a: res.detailParts.slice(0, 5).join(" | "),
-          q1b: res.detailParts.slice(5, 10).join(" | "),
+          q1a: JSON.stringify(res.itemStats),
+          q1b: res.correctCount + "/" + res.activeQs.length + " | " + res.detailParts.join(" "),
           classify: res.ansSummary,
           q3a: state.timeSpentSeconds + "s",
-          q3b: res.correctCount + "/" + QUESTIONS.length,
+          q3b: res.correctCount + "/" + res.activeQs.length,
           q4: JSON.stringify(state.answers)
         }
       };
@@ -950,7 +865,7 @@
       }
     }
 
-    function showResultScreen(shouldSync) {
+    function showResultScreen() {
       el("startScreen").classList.add("hidden");
       el("quizScreen").classList.add("hidden");
       el("resultScreen").classList.remove("hidden");
@@ -961,25 +876,25 @@
       const reviewList = el("reviewList");
       reviewList.innerHTML = "";
 
-      QUESTIONS.forEach((q) => {
-        const userAns = state.answers[q.num] || "—";
-        const isCorrect = userAns === q.correct_letter;
+      res.activeQs.forEach((q) => {
+        const userText = state.answers[q.id] || "";
+        const userChoice = q.displayChoices.find((c) => c.text === userText);
+        const userLetter = userChoice ? userChoice.letter : "—";
+        const isCorrect = Boolean(userChoice && userChoice.isCorrect);
         const item = document.createElement("div");
         item.className = "review-item " + (isCorrect ? "ok" : "bad");
-        const correctChoice = q.choices.find((c) => c.letter === q.correct_letter);
-        const userChoice = q.choices.find((c) => c.letter === userAns);
-        const pts = EXAM_META.pointsPerQuestion;
 
         item.innerHTML = `
           <div style="display:flex; justify-content:space-between; gap:8px; font-weight:800; margin-bottom:6px; flex-wrap:wrap;">
-            <span><span class="cog-tag">[${escapeHtml(q.level)}]</span> س${q.num}: ${escapeHtml(q.question)}</span>
+            <span><span class="cog-tag">[${escapeHtml(q.level)}]</span> س${q.displayNum}: ${escapeHtml(q.question)}</span>
             <span style="color:${isCorrect ? 'var(--success)' : 'var(--danger)'}; white-space:nowrap;">
-              ${isCorrect ? `✔ صحيح (${pts}/${pts})` : `✘ خطأ (0/${pts})`}
+              ${isCorrect ? "✔ إجابة صحيحة" : "✘ إجابة خاطئة"}
             </span>
           </div>
+          ${q.svg ? `<div class="q-figure">${q.svg}</div>` : ""}
           <div style="font-size:0.94rem;">
-            <div>إجابتك: <strong>[${escapeHtml(userAns)}]</strong> ${userChoice ? escapeHtml(userChoice.text) : "لم تتم الإجابة"}</div>
-            ${!isCorrect ? `<div style="color:var(--success); margin-top:4px;">الإجابة الصحيحة: <strong>[${escapeHtml(q.correct_letter)}]</strong> ${correctChoice ? escapeHtml(correctChoice.text) : ""}</div>` : ""}
+            <div>إجابتك: <strong>[${escapeHtml(userLetter)}]</strong> ${userChoice ? escapeHtml(userChoice.text) : "لم تتم الإجابة"}</div>
+            ${!isCorrect ? `<div style="color:var(--success); margin-top:4px;">الإجابة الصحيحة: <strong>[${escapeHtml(q.displayCorrectLetter)}]</strong> ${escapeHtml(q.correctText)}</div>` : ""}
           </div>
           <div class="exp-box">💡 التفسير العلمي: ${escapeHtml(q.explanation)}</div>
         `;
@@ -993,7 +908,7 @@
 
       el("resultStudentBadge").textContent = "الطالب: " + state.studentName;
       el("scoreBig").textContent = `${res.totalScore} / ${res.maxScore}`;
-      el("scorePercent").textContent = `الإجابات الصحيحة: ${res.correctCount} من ${QUESTIONS.length} (${pct}%)`;
+      el("scorePercent").textContent = `الإجابات الصحيحة: ${res.correctCount} من ${res.activeQs.length} (${pct}%)`;
       el("timeSpentText").textContent = `الزمن المستغرق: ${timeStr}`;
 
       const summaryText =

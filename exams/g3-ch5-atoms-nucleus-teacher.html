@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>لوحة المعلم: اختبار نماذج الذرة والنواة | الصف الثالث المتوسط</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --tag-bg: #fee2e2;
+      --tag-text: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 16px 18px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.22);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 900; }
+    .brand-sub { font-size: 0.85rem; color: #cbd5e1; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-light:hover { background: rgba(255,255,255,0.24); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 22px auto 34px;
+      padding: 0 14px;
+      flex: 1;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.86rem; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 1.85rem; font-weight: 900; color: var(--navy); margin: 4px 0; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .hidden { display: none !important; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    .search-input {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.92rem;
+      min-width: 230px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--navy);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:hover td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+    .badge-wait { background: #f1f5f9; color: var(--muted); border: 1px solid var(--border); }
+    .badge-low { background: var(--danger-soft); color: var(--danger); }
+
+    .q-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .q-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .cog-tag {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .lesson-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .type-tag {
+      background: #f3e8ff;
+      color: #6b21a8;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .q-text {
+      font-weight: 800;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border-right: 4px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .q-figure { display: flex; justify-content: center; margin: 8px 0 12px; }
+    .q-figure svg { max-width: 100%; height: auto; }
+    .choice-row {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .choice-row.correct {
+      background: var(--success-soft);
+      border-color: #22c55e;
+      color: #166534;
+      font-weight: 800;
+    }
+    .exp-box {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #f0fdf4;
+      color: #166534;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="brand-title">لوحة المعلم — اختبار الفترة الثانية: نماذج الذرة والنواة</div>
+        <div class="brand-sub">الصف الثالث المتوسط | مراقبة الأداء المباشرة وعرض بنك الأسئلة (30 سؤالاً)</div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-light" href="./g3-ch5-atoms-nucleus.html" target="_blank" rel="noopener">📝 فتح رابط اختبار الطلاب</a>
+        <button class="btn btn-light" id="copyStudentLinkBtn">📋 نسخ رابط الطلاب</button>
+        <button class="btn btn-success" id="refreshBtn">🔄 تحديث البيانات</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBanner" style="margin-bottom:12px; font-weight:700; color:var(--muted); font-size:0.9rem;">⏳ جاري جلب أحدث التسليمات من كشف المتابعة...</div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">عدد الطلاب المختبرين</div>
+        <div class="kpi-val" id="kpiCount">0 / 22</div>
+        <div class="kpi-sub" id="kpiCountSub">نسبة التسليم: 0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">متوسط الدرجات</div>
+        <div class="kpi-val" id="kpiAvg">—</div>
+        <div class="kpi-sub">من أصل 20 درجة</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">نسبة الإتقان (≥ 10/20)</div>
+        <div class="kpi-val" id="kpiPass">—</div>
+        <div class="kpi-sub" id="kpiPassSub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">أعلى / أدنى درجة</div>
+        <div class="kpi-val" id="kpiMinMax">—</div>
+        <div class="kpi-sub">بين الطلاب المسجلين</div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="studentsTab">📊 متابعة الطلاب والأداء</button>
+      <button class="tab-btn" data-tab="analyticsTab">📈 تحليل أداء الأسئلة</button>
+      <button class="tab-btn" data-tab="bankTab">📝 عرض بنك الأسئلة (30 سؤالاً)</button>
+    </div>
+
+    <!-- تبويب متابعة الطلاب -->
+    <section class="card" id="studentsTab">
+      <div class="toolbar">
+        <div class="filter-group" id="studentFilters">
+          <button class="chip active" data-filter="all">الكل (22)</button>
+          <button class="chip" data-filter="done">تم التسليم</button>
+          <button class="chip" data-filter="pending">لم يختبر بعد</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="studentSearch" class="search-input" placeholder="ابحث باسم الطالب..." />
+          <button class="btn btn-outline" id="exportCsvBtn">📥 تصدير CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>اسم الطالب</th>
+              <th>الحالة</th>
+              <th>الدرجة (من 20)</th>
+              <th>الإجابات الصحيحة</th>
+              <th>الزمن المستغرق</th>
+              <th>وقت التسليم</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- تبويب تحليل الأسئلة -->
+    <section class="card hidden" id="analyticsTab">
+      <div style="margin-bottom:12px; color:var(--muted); font-size:0.92rem; font-weight:600;">
+        يعرض هذا الجدول نسبة الإجابة الصحيحة لكل سؤال من أسئلة البنك الثلاثين بناءً على تسليمات الطلاب الفعلية، لمساعدتك على رصد المفاهيم التي تحتاج تعزيزاً.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الرمز</th>
+              <th>الدرس</th>
+              <th>النوع</th>
+              <th>المستوى</th>
+              <th>السؤال</th>
+              <th>عدد المحاولات</th>
+              <th>نسبة الإجابة الصحيحة</th>
+            </tr>
+          </thead>
+          <tbody id="analyticsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- تبويب بنك الأسئلة -->
+    <section class="card hidden" id="bankTab">
+      <div class="toolbar">
+        <div class="filter-group" id="lessonFilters">
+          <button class="chip active" data-lesson="all">الكل (30)</button>
+          <button class="chip" data-lesson="نماذج الذرة">نماذج الذرة (15)</button>
+          <button class="chip" data-lesson="النواة">النواة (15)</button>
+        </div>
+        <div class="filter-group" id="typeFilters">
+          <button class="chip active" data-type="all">كل الأنواع</button>
+          <button class="chip" data-type="mcq">اختيارات متعددة</button>
+          <button class="chip" data-type="tf">صح وخطأ</button>
+          <button class="chip" data-type="figure">أشكال</button>
+        </div>
+        <button class="btn btn-primary" id="toggleAnswersBtn">👁 إخفاء الإجابات النموذجية</button>
+      </div>
+      <div id="bankList"></div>
+    </section>
+  </main>
+
+  <footer>
+    معلم المادة: علي جبريل - مجمع الثقافة التعليمي
+  </footer>
+
+  <script src="./g3-ch5-atoms-nucleus-bank.js"></script>
+  <script>
+    const CFG = window.G3_CH5_EXAM_CONFIG;
+    const QUESTIONS = window.G3_CH5_QUESTIONS || [];
+    const TYPE_LABELS = { mcq: "اختيار من متعدد", tf: "صح وخطأ", figure: "سؤال شكل" };
+
+    let studentList = CFG.fallbackStudents.slice();
+    let submissionsMap = new Map();
+    let studentFilter = "all";
+    let lessonFilter = "all";
+    let typeFilter = "all";
+    let showAnswers = true;
+
+    const el = (id) => document.getElementById(id);
+    const norm = (s) => String(s || "").replace(/\s+/g, " ").trim();
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadData() {
+      el("statusBanner").textContent = "⏳ جاري تحديث التسليمات من السحابة...";
+      try {
+        const sRes = await fetch("../studio/students.json", { cache: "no-store" });
+        if (sRes.ok) {
+          const sJson = await sRes.json();
+          if (Array.isArray(sJson.g3) && sJson.g3.length) studentList = sJson.g3;
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch(CFG.endpoint + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const rows = Array.isArray(data.rows) ? data.rows : [];
+        submissionsMap = new Map();
+        rows.forEach((r) => {
+          if (norm(r["معرف الدرس"]) === CFG.meta.id) {
+            const name = norm(r["اسم الطالب"]);
+            if (name && !submissionsMap.has(name)) {
+              submissionsMap.set(name, r);
+            }
+          }
+        });
+        el("statusBanner").textContent = "✔ آخر تحديث: " + new Date().toLocaleTimeString("ar-SA") + " — تم رصد " + submissionsMap.size + " تسليماً.";
+      } catch (err) {
+        el("statusBanner").textContent = "⚠️ تعذر الاتصال بالخادم حالياً (" + err.message + ").";
+      }
+
+      renderKPIs();
+      renderStudentsTable();
+      renderAnalytics();
+    }
+
+    function renderKPIs() {
+      const total = studentList.length;
+      const scores = [];
+      studentList.forEach((name) => {
+        const sub = submissionsMap.get(norm(name));
+        if (sub) scores.push(Number(sub["الدرجة الآلية"] || 0));
+      });
+      const done = scores.length;
+      el("kpiCount").textContent = `${done} / ${total}`;
+      el("kpiCountSub").textContent = `نسبة التسليم: ${total ? Math.round((done / total) * 100) : 0}%`;
+
+      if (done === 0) {
+        el("kpiAvg").textContent = "—";
+        el("kpiPass").textContent = "—";
+        el("kpiPassSub").textContent = "لا توجد تسليمات بعد";
+        el("kpiMinMax").textContent = "—";
+        return;
+      }
+
+      const avg = (scores.reduce((a, b) => a + b, 0) / done).toFixed(1);
+      const passed = scores.filter((s) => s >= 10).length;
+      const min = Math.min(...scores);
+      const max = Math.max(...scores);
+      el("kpiAvg").textContent = avg;
+      el("kpiPass").textContent = Math.round((passed / done) * 100) + "%";
+      el("kpiPassSub").textContent = `${passed} من ${done} طالب`;
+      el("kpiMinMax").textContent = `${max} / ${min}`;
+    }
+
+    function formatTimeSpent(raw) {
+      const s = parseInt(String(raw || "").replace(/\D/g, ""), 10);
+      if (isNaN(s)) return "—";
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${m} د ${sec} ث`;
+    }
+
+    function formatTimestamp(raw) {
+      if (!raw) return "—";
+      const d = new Date(raw);
+      if (isNaN(d.getTime())) return String(raw);
+      return d.toLocaleString("ar-SA", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderStudentsTable() {
+      const q = norm(el("studentSearch").value).toLowerCase();
+      const tbody = el("studentsTbody");
+      tbody.innerHTML = "";
+      let idx = 0;
+      studentList.forEach((name) => {
+        const sub = submissionsMap.get(norm(name));
+        if (studentFilter === "done" && !sub) return;
+        if (studentFilter === "pending" && sub) return;
+        if (q && !name.toLowerCase().includes(q)) return;
+        idx++;
+        const tr = document.createElement("tr");
+        const score = sub ? Number(sub["الدرجة الآلية"] || 0) : null;
+        const scoreBadge = sub
+          ? `<strong style="color:${score >= 10 ? 'var(--success)' : 'var(--danger)'}">${score} / 20</strong>`
+          : "—";
+        tr.innerHTML = `
+          <td>${idx}</td>
+          <td style="font-weight:700;">${escapeHtml(name)}</td>
+          <td>${sub ? '<span class="badge badge-ok">✔ تم التسليم</span>' : '<span class="badge badge-wait">⏳ لم يختبر</span>'}</td>
+          <td>${scoreBadge}</td>
+          <td>${sub ? escapeHtml(sub["س3-ب"] || "—") : "—"}</td>
+          <td>${sub ? formatTimeSpent(sub["س3-أ"]) : "—"}</td>
+          <td>${sub ? formatTimestamp(sub["الطابع الزمني"]) : "—"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAnalytics() {
+      const stats = new Map();
+      QUESTIONS.forEach((q) => stats.set(q.id, { attempts: 0, correct: 0 }));
+      submissionsMap.forEach((sub) => {
+        try {
+          const arr = JSON.parse(sub["س1-أ"] || "[]");
+          if (Array.isArray(arr)) {
+            arr.forEach((item) => {
+              const st = stats.get(item.id);
+              if (st) {
+                st.attempts++;
+                if (item.ok) st.correct++;
+              }
+            });
+          }
+        } catch (e) {}
+      });
+
+      const tbody = el("analyticsTbody");
+      tbody.innerHTML = "";
+      QUESTIONS.forEach((q) => {
+        const st = stats.get(q.id);
+        const pct = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) : null;
+        const pctBadge = pct === null
+          ? '<span class="badge badge-wait">لا توجد بيانات</span>'
+          : `<span class="badge ${pct >= 60 ? 'badge-ok' : 'badge-low'}">${pct}% (${st.correct}/${st.attempts})</span>`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${q.id}</strong></td>
+          <td>${escapeHtml(q.lesson)}</td>
+          <td>${TYPE_LABELS[q.type] || q.type}</td>
+          <td><span class="cog-tag">[${escapeHtml(q.level)}]</span></td>
+          <td style="max-width:380px;">${escapeHtml(q.question)}</td>
+          <td>${st.attempts}</td>
+          <td>${pctBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderBank() {
+      const box = el("bankList");
+      box.innerHTML = "";
+      const filtered = QUESTIONS.filter((q) => {
+        if (lessonFilter !== "all" && q.lesson !== lessonFilter) return false;
+        if (typeFilter !== "all" && q.type !== typeFilter) return false;
+        return true;
+      });
+      filtered.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        const choicesHtml = q.choices.map((c) => {
+          const isOk = showAnswers && c.letter === q.correct_letter;
+          return `<div class="choice-row ${isOk ? 'correct' : ''}"><strong>${c.letter})</strong> ${escapeHtml(c.text)} ${isOk ? ' ✔' : ''}</div>`;
+        }).join("");
+        card.innerHTML = `
+          <div class="q-head">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <strong>#${idx + 1} (${q.id})</strong>
+              <span class="cog-tag">[${escapeHtml(q.level)}]</span>
+              <span class="lesson-tag">${escapeHtml(q.lesson)}</span>
+              <span class="type-tag">${TYPE_LABELS[q.type] || q.type}</span>
+            </div>
+          </div>
+          ${q.svg ? `<div class="q-figure">${q.svg}</div>` : ""}
+          <div class="q-text">${escapeHtml(q.question)}</div>
+          <div>${choicesHtml}</div>
+          ${showAnswers ? `<div class="exp-box">💡 التفسير العلمي: ${escapeHtml(q.explanation)}</div>` : ""}
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["studentsTab", "analyticsTab", "bankTab"].forEach((id) => el(id).classList.add("hidden"));
+        el(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    el("studentFilters").addEventListener("click", (e) => {
+      if (!e.target.dataset.filter) return;
+      studentFilter = e.target.dataset.filter;
+      el("studentFilters").querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      e.target.classList.add("active");
+      renderStudentsTable();
+    });
+
+    el("studentSearch").addEventListener("input", renderStudentsTable);
+
+    el("lessonFilters").addEventListener("click", (e) => {
+      if (!e.target.dataset.lesson) return;
+      lessonFilter = e.target.dataset.lesson;
+      el("lessonFilters").querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      e.target.classList.add("active");
+      renderBank();
+    });
+
+    el("typeFilters").addEventListener("click", (e) => {
+      if (!e.target.dataset.type) return;
+      typeFilter = e.target.dataset.type;
+      el("typeFilters").querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      e.target.classList.add("active");
+      renderBank();
+    });
+
+    el("toggleAnswersBtn").addEventListener("click", () => {
+      showAnswers = !showAnswers;
+      el("toggleAnswersBtn").textContent = showAnswers ? "👁 إخفاء الإجابات النموذجية" : "👁 إظهار الإجابات النموذجية";
+      renderBank();
+    });
+
+    el("copyStudentLinkBtn").addEventListener("click", async () => {
+      const url = new URL("./g3-ch5-atoms-nucleus.html", window.location.href).href;
+      try {
+        await navigator.clipboard.writeText(url);
+        alert("تم نسخ رابط اختبار الطلاب:\n" + url);
+      } catch (e) {
+        prompt("انسخ رابط اختبار الطلاب:", url);
+      }
+    });
+
+    el("exportCsvBtn").addEventListener("click", () => {
+      const lines = [["م", "اسم الطالب", "الحالة", "الدرجة من 20", "الإجابات الصحيحة", "الزمن"].join(",")];
+      studentList.forEach((name, idx) => {
+        const sub = submissionsMap.get(norm(name));
+        const status = sub ? "تم التسليم" : "لم يختبر";
+        const score = sub ? (sub["الدرجة الآلية"] ?? "") : "";
+        const corr = sub ? (sub["س3-ب"] ?? "") : "";
+        const time = sub ? formatTimeSpent(sub["س3-أ"]) : "";
+        lines.push([idx + 1, `"${name}"`, status, score, corr, `"${time}"`].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "نتائج_اختبار_الذرة_والنواة_ثالث_متوسط.csv";
+      a.click();
+    });
+
+    el("refreshBtn").addEventListener("click", loadData);
+
+    renderBank();
+    loadData();
+  </script>
+</body>
+</html>
