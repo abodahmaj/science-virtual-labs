@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مختبر العناصر الانتقالية الافتراضي</title>
+<style>
+  :root {
+    --bg: #070B14;
+    --panel: #0F172A;
+    --card: #1E293B;
+    --border: #334155;
+    --accent: #38BDF8;
+    --amber: #F59E0B;
+    --green: #10B981;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; max-width: 100vw; height: 100%; background: var(--bg); color: var(--text);
+    font-family: 'Cairo', 'Tahoma', 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+  }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  header {
+    background: linear-gradient(90deg, #0B192C, #0F4C5C);
+    padding: 10px 18px; border-bottom: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    flex-shrink: 0; max-width: 100%; min-width: 0;
+  }
+  .hdr-title { font-size: 20px; font-weight: 800; }
+  .hdr-sub { font-size: 13px; color: #BAE6FD; font-weight: 600; }
+  .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cog-badge {
+    background: #FEE2E2; color: #DC2626; border: 1.5px solid #EF4444;
+    padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 800;
+  }
+  .fs-btn {
+    min-height: 44px; padding: 6px 14px; border-radius: 10px;
+    border: 1.5px solid var(--accent); background: rgba(56,189,248,0.14);
+    color: #E0F2FE; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 16px; background: #0B1120; border-bottom: 1px solid var(--border);
+    overflow-x: auto; white-space: nowrap; flex-shrink: 0; max-width: 100%;
+  }
+  .modes-row { display: flex; gap: 8px; flex-shrink: 0; }
+  .mode-btn {
+    min-height: 48px; padding: 8px 16px; border-radius: 12px;
+    border: 2px solid var(--border); background: var(--card); color: var(--text);
+    font-size: 15px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+  }
+  .mode-btn.active { background: var(--amber); color: #070B14; border-color: #FDE68A; }
+
+  .phase-toggle { display: flex; gap: 6px; flex-shrink: 0; }
+  .phase-btn {
+    min-height: 48px; padding: 8px 14px; border-radius: 12px;
+    border: 2px solid #334155; background: #111827; color: #CBD5E1;
+    font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .phase-btn.active { background: #0284C7; border-color: #7DD3FC; color: #FFF; }
+
+  .rotate-hint {
+    display: none; background: #1E3A8A; color: #EFF6FF;
+    padding: 7px 14px; font-size: 13px; font-weight: 700;
+    justify-content: space-between; align-items: center; gap: 10px;
+  }
+
+  .lab-workspace {
+    flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 12px; padding: 12px 16px; align-items: stretch;
+    width: 100%; max-width: 100%; min-width: 0;
+  }
+
+  /* حاوية ساحة العمل الثابتة النسبة 16:9 (1280x720) */
+  .stage-shell {
+    background: #030712; border: 2px solid var(--border); border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px; position: relative; overflow: hidden;
+    min-height: 200px; min-width: 0; width: 100%;
+  }
+  .stage-aspect {
+    width: 100%; max-width: 100%; aspect-ratio: 1280 / 720;
+    max-height: calc(100vh - 190px); min-width: 0;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  canvas#labCanvas {
+    width: 100%; height: 100%; max-width: 100%; display: block;
+    border-radius: 12px; touch-action: none; cursor: grab;
+    background: #050A14;
+  }
+  canvas#labCanvas:active { cursor: grabbing; }
+
+  .controls-dock {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 18px;
+    padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    overflow-y: auto; max-height: calc(100vh - 175px);
+  }
+  .ctrl-card {
+    background: var(--card); border: 1px solid #334155; border-radius: 14px;
+    padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .ctrl-title { font-size: 14.5px; font-weight: 800; color: #FDE68A; }
+  .ctrl-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lab-btn {
+    min-height: 48px; flex: 1; min-width: 100px; padding: 8px 10px;
+    border-radius: 10px; border: 2px solid #475569; background: #0F172A;
+    color: #F8FAFC; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .lab-btn.selected { background: #0284C7; border-color: #7DD3FC; }
+  .lab-btn.go { background: #16A34A; border-color: #4ADE80; }
+  .lab-btn.reset { background: #B91C1C; border-color: #FCA5A5; }
+  input[type="range"] { width: 100%; height: 34px; accent-color: var(--amber); cursor: pointer; }
+  .slider-val { font-size: 13.5px; color: var(--accent); font-weight: 800; text-align: left; }
+
+  .challenge-box {
+    background: rgba(245, 158, 11, 0.12); border: 2px solid var(--amber);
+    border-radius: 14px; padding: 12px; font-size: 14.5px; line-height: 1.55;
+  }
+  .challenge-box.solved {
+    background: rgba(16, 185, 129, 0.16); border-color: var(--green);
+  }
+
+  /* نافذة منبثقة مخصصة (بدون alert) */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.8); display: none;
+    align-items: center; justify-content: center; z-index: 60; padding: 16px;
+  }
+  .modal-card {
+    background: #0F172A; border: 2.5px solid var(--accent); border-radius: 20px;
+    max-width: 480px; width: 100%; padding: 22px; text-align: right;
+  }
+  .modal-card h3 { font-size: 20px; color: #FDE68A; margin-bottom: 10px; }
+  .modal-card p { font-size: 16px; line-height: 1.6; color: #E2E8F0; margin-bottom: 16px; }
+
+  footer {
+    background: #0B1120; border-top: 1px solid var(--border);
+    padding: 8px 16px; text-align: center; font-size: 13.5px; color: var(--muted); font-weight: 700;
+    flex-shrink: 0; max-width: 100%;
+  }
+
+  /* استجابة الشاشات الطولية (الجوال عمودياً) دون تشويه أبعاد الـ Canvas الثابتة 1280x720 */
+  @media (max-width: 920px) {
+    .lab-workspace { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 8px; }
+    .stage-aspect { max-height: none; }
+    .controls-dock { max-height: none; min-width: 0; width: 100%; }
+  }
+  @media (max-width: 760px) {
+    header { padding: 8px 12px; }
+    .hdr-title { font-size: 16px; }
+    .hdr-sub { font-size: 12px; }
+    .stage-shell { padding: 4px; border-radius: 12px; }
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .rotate-hint { display: flex; flex-shrink: 0; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    header { padding: 6px 14px; }
+    .hdr-sub { display: none; }
+    .top-bar { padding: 6px 12px; min-height: 56px; }
+    .mode-btn, .phase-btn { min-height: 40px; padding: 6px 12px; font-size: 13.5px; }
+    .lab-workspace { grid-template-columns: minmax(0, 1fr) 265px; padding: 6px 10px; }
+    .stage-aspect { max-height: calc(100vh - 135px); }
+    .controls-dock { max-height: calc(100vh - 135px); padding: 10px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="hdr-title">مختبر العناصر الانتقالية الافتراضي</div>
+    <div class="hdr-sub">الصف الثالث المتوسط | محاكاة الفلزات الانتقالية، العامل المحفز، ومسرّع الجسيمات</div>
+  </div>
+  <div class="hdr-actions">
+    <span class="cog-badge">[تطبيق وتحليل واستقصاء]</span>
+    <button class="fs-btn" onclick="LabShell.toggleFullscreenLandscape()">⛶ ملء الشاشة / عرضي</button>
+  </div>
+</header>
+
+<div class="rotate-hint">
+  <span>📱 لتجربة قياس وسحب أوسع، يمكنك تدوير الجوال أفقياً (أبعاد المختبر ثابتة ولا تنضغط).</span>
+  <button class="fs-btn" style="min-height:36px;padding:4px 10px;" onclick="LabShell.toggleFullscreenLandscape()">تدوير</button>
+</div>
+
+<div class="top-bar">
+  <div class="modes-row"><button class="mode-btn active" data-mode="metals_lab" onclick="LabShell.switchMode('metals_lab', this)">🔥 الفلزات والمغناطيسية</button>
+<button class="mode-btn" data-mode="catalyst_lab" onclick="LabShell.switchMode('catalyst_lab', this)">⚡ العامل المحفز</button>
+<button class="mode-btn" data-mode="fusion_lab" onclick="LabShell.switchMode('fusion_lab', this)">🔬 مسرّع الجسيمات</button></div>
+  <div class="phase-toggle">
+    <button class="phase-btn active" id="btnPhaseExplore" onclick="LabShell.setPhase('explore', this)">🔬 الاستكشاف الحر</button>
+    <button class="phase-btn" id="btnPhaseChallenge" onclick="LabShell.setPhase('challenge', this)">🎯 التحدي العملي</button>
+  </div>
+</div>
+
+<div class="lab-workspace">
+  <section class="stage-shell" id="stageShell">
+    <div class="stage-aspect">
+      <canvas id="labCanvas" width="1280" height="720"></canvas>
+    </div>
+  </section>
+  <aside class="controls-dock" id="controlsDock"></aside>
+</div>
+
+<div class="modal-bg" id="labModal">
+  <div class="modal-card">
+    <h3 id="modalTitle">إشعار المختبر</h3>
+    <p id="modalBody"></p>
+    <button class="lab-btn go" style="width:100%;" onclick="LabShell.closeModal()">متابعة التجربة</button>
+  </div>
+</div>
+
+<footer>معلم المادة: علي جبريل — مجمع الثقافة التعليمي</footer>
+
+<script>
+// محرك الأبعاد الثابتة (1280 × 720) وإدارة اللمس والسحب والأصول
+const LabStage = (() => {
+  const W = 1280, H = 720;
+  const canvas = document.getElementById('labCanvas');
+  const ctx = canvas.getContext('2d');
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function syncResolution() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  syncResolution();
+  window.addEventListener('resize', syncResolution);
+
+  function toWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * W,
+      y: ((clientY - rect.top) / rect.height) * H
+    };
+  }
+
+  const draggables = [];
+  let activeDrag = null;
+  let onStageTap = null;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    const pt = toWorld(e.clientX, e.clientY);
+    for (let i = draggables.length - 1; i >= 0; i--) {
+      const d = draggables[i];
+      if (!d.visible || !d.visible()) continue;
+      if (d.hit(pt.x, pt.y)) {
+        activeDrag = { item: d, dx: pt.x - d.x, dy: pt.y - d.y };
+        if (d.onStart) d.onStart(pt.x, pt.y);
+        return;
+      }
+    }
+    if (onStageTap) onStageTap(pt.x, pt.y);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!activeDrag) return;
+    e.preventDefault();
+    const pt = toWorld(e.clientX, e.clientY);
+    activeDrag.item.onDrag(pt.x - activeDrag.dx, pt.y - activeDrag.dy, pt.x, pt.y);
+  });
+
+  function endDrag(e) {
+    if (!activeDrag) return;
+    if (activeDrag.item.onEnd) activeDrag.item.onEnd();
+    activeDrag = null;
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // محمل صور الويب الاختياري مع بديل آمن عند انقطاع الشبكة أو قيود CORS
+  const webImages = {};
+  function loadWebAsset(key, url) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => { webImages[key] = img; };
+    img.onerror = () => { webImages[key] = null; };
+    img.src = url;
+  }
+
+  return {
+    W, H, canvas, ctx,
+    registerDraggable(obj) { draggables.push(obj); },
+    clearDraggables() { draggables.length = 0; },
+    setTapHandler(fn) { onStageTap = fn; },
+    loadWebAsset,
+    getAsset(key) { return webImages[key] || null; }
+  };
+})();
+
+const LabShell = {
+  mode: 'metals_lab',
+  phase: 'explore',
+  onModeChange: null,
+  onPhaseChange: null,
+  switchMode(modeId, btn) {
+    this.mode = modeId;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (this.onModeChange) this.onModeChange(modeId);
+  },
+  setPhase(phaseId, btn) {
+    this.phase = phaseId;
+    document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (this.onPhaseChange) this.onPhaseChange(phaseId);
+  },
+  showModal(title, msg) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').textContent = msg;
+    document.getElementById('labModal').style.display = 'flex';
+  },
+  closeModal() {
+    document.getElementById('labModal').style.display = 'none';
+  },
+  async toggleFullscreenLandscape() {
+    const el = document.documentElement;
+    try {
+      if (!document.fullscreenElement) {
+        await el.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (_) {}
+  }
+};
+
+
+const TransitionLab = (() => {
+  const ctx = LabStage.ctx;
+  const W = LabStage.W, H = LabStage.H;
+  const dock = document.getElementById('controlsDock');
+
+  const state = {
+    selectedMetal: 'W', // W, Fe, Cr, Hg
+    heatTemp: 25,       // -50 to 3600 C
+    magnetOn: true,
+    useCatalyst: false,
+    reactionProgress: 0,
+    fusionFired: false,
+    fusionPhase: 0,     // 0=ready, 1=flying, 2=collided/fused, 3=decayed
+    particleX: 210,
+    animT: 0,
+    challengeDone: false,
+  };
+
+  const METALS = {
+    W:  { name: 'التنجستون (W)', melt: 3410, mag: false, color: '#94A3B8', use: 'فتيل المصباح الكهربائي', state25: 'صلب' },
+    Fe: { name: 'الحديد (Fe)', melt: 1538, mag: true,  color: '#64748B', use: 'الفولاذ والمغناطيس والهيموجلوبين', state25: 'صلب مغناطيسي' },
+    Cr: { name: 'الكروم (Cr)', melt: 1907, mag: false, color: '#38BDF8', use: 'الدهانات والألوان اللامعة', state25: 'صلب' },
+    Hg: { name: 'الزئبق (Hg)', melt: -39,  mag: false, color: '#E2E8F0', use: 'مقاييس الحرارة والضغط (سام)', state25: 'سائل سام' },
+  };
+
+  const CHALLENGES = {
+    metals_lab: {
+      prompt: "🎯 تحدٍ استقصائي: اختبر العناصر الأربعة بالتسخين والمغناطيس لتحديد أي فلز يصمد كفتيل مصباح عند 2500 °س، ثم حقّق التحدي بضبطه على درجة 2500 °س!",
+      check: () => state.selectedMetal === 'W' && state.heatTemp >= 2500 && state.heatTemp < 3410,
+      okMsg: "أحسنت! التنجستون (W) فقط يصمد صلباً متوهجاً عند 2500 °س لأن درجة انصهاره 3410 °س!",
+      failMsg: "اختر الفلز المناسب لفتيل المصباح واضبط درجة الحرارة ≥ 2500 °س دون أن ينصهر."
+    },
+    catalyst_lab: {
+      prompt: "🎯 تحدٍ استقصائي: فعّل العامل المحفز (البلاتين) ولاحظ أثره على سرعة التفاعل وبقائه دون تغير بعد اكتمال التفاعل (100%).",
+      check: () => state.useCatalyst && state.reactionProgress >= 99,
+      okMsg: "استنتاج صحيح! العامل المحفز يسرّع التفاعل الكيميائي ويصل إلى 100% بسرعة، وتبقى ذراته سليمة دون أن تتغير!",
+      failMsg: "فعّل العامل المحفز (البلاتين) وانتظر اكتمال التفاعل إلى 100%."
+    },
+    fusion_lab: {
+      prompt: "🎯 تحدٍ استقصائي: أطلق الجسيم السريع في مسرّع الجسيمات لإحداث اندماج نووي وتكوين عنصر مصنّع أثقل من اليورانيوم!",
+      check: () => state.fusionPhase >= 2,
+      okMsg: "ممتاز! اندمجت الأنوية في المسرّع مكوّنةً عنصراً مصنّعاً جديداً مع انطلاق طاقة وجسيم محرر، ثم يتحلل سريعاً لعدم استقراره!",
+      failMsg: "اضغط زر «إطلاق الجسيم السريع» لمحاكاة الاندماج النووي في مسرّع الجسيمات."
+    }
+  };
+
+  function drawMetalLab() {
+    const m = METALS[state.selectedMetal];
+    const melted = state.heatTemp >= m.melt;
+    const glowing = state.selectedMetal === 'W' && state.heatTemp >= 1200 && !melted;
+
+    // Heater Chamber
+    ctx.fillStyle = '#0F172A';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(120, 120, 520, 440, 18); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = 'bold 24px Cairo, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(`غرفة الاختبار الحراري والمغناطيسي: ${m.name}`, 380, 165);
+
+    // Sample visualization
+    const cx = 380, cy = 340;
+    if (melted) {
+      // Liquid puddle
+      const grad = ctx.createRadialGradient(cx, cy+50, 10, cx, cy+50, 110);
+      grad.addColorStop(0, state.heatTemp > 800 ? '#F97316' : m.color);
+      grad.addColorStop(1, '#475569');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 55, 115, 32, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Solid bar / filament
+      if (glowing) {
+        ctx.shadowColor = '#FBBF24';
+        ctx.shadowBlur = 35;
+      }
+      ctx.fillStyle = glowing ? '#FDE047' : m.color;
+      ctx.beginPath();
+      ctx.roundRect(cx - 75, cy - 35, 150, 90, 14);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // Magnet pull indicator
+    if (state.magnetOn) {
+      ctx.fillStyle = '#EF4444';
+      ctx.fillRect(545, 290, 55, 45);
+      ctx.fillStyle = '#3B82F6';
+      ctx.fillRect(545, 335, 55, 45);
+      ctx.fillStyle = '#FFF';
+      ctx.font = 'bold 18px Arial';
+      ctx.fillText('N', 572, 319);
+      ctx.fillText('S', 572, 364);
+      if (m.mag && !melted) {
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(460, 340); ctx.lineTo(540, 340); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Telemetry panel
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath(); ctx.roundRect(680, 120, 490, 440, 18); ctx.fill();
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = 'bold 26px Cairo, Arial';
+    ctx.fillText('📊 قراءات المختبر المباشرة', 1135, 175);
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '22px Cairo, Arial';
+    ctx.fillText(`• العنصر المختار: ${m.name}`, 1135, 235);
+    ctx.fillText(`• درجة حرارة السخان: ${state.heatTemp} °س`, 1135, 285);
+    ctx.fillText(`• درجة الانصهار: ${m.melt} °س`, 1135, 335);
+    ctx.fillStyle = melted ? '#F87171' : '#34D399';
+    ctx.fillText(`• الحالة الفيزيائية الآن: ${melted ? 'سائل (منصهر)' : 'صلب'}`, 1135, 385);
+    ctx.fillStyle = m.mag ? '#FBBF24' : '#94A3B8';
+    ctx.fillText(`• الاستجابة للمغناطيس: ${m.mag ? 'ينجذب بقوة (ثلاثية الحديد)' : 'لا ينجذب'}`, 1135, 435);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillText(`• أبرز استخدام: ${m.use}`, 1135, 485);
+  }
+
+  function drawCatalystLab() {
+    const rate = state.useCatalyst ? 0.95 : 0.22;
+    if (state.reactionProgress < 100) {
+      state.reactionProgress = Math.min(100, state.reactionProgress + rate);
+    }
+
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath(); ctx.roundRect(110, 120, 1060, 440, 18); ctx.fill();
+
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = 'bold 26px Cairo, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(state.useCatalyst ? '⚡ التفاعل بوجود العامل المحفز (البلاتين Pt)' : '🐢 التفاعل بدون عامل محفز', 640, 170);
+
+    // Particles moving
+    const count = 16;
+    for (let i = 0; i < count; i++) {
+      const ang = state.animT * (state.useCatalyst ? 0.08 : 0.025) + i * 0.7;
+      const px = 380 + Math.cos(ang) * (90 + (i % 3) * 45);
+      const py = 350 + Math.sin(ang * 1.3) * (70 + (i % 2) * 35);
+      ctx.fillStyle = state.reactionProgress > 60 ? '#34D399' : '#38BDF8';
+      ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Catalyst spheres intact at bottom
+    if (state.useCatalyst) {
+      for (let k = 0; k < 4; k++) {
+        ctx.fillStyle = '#FBBF24';
+        ctx.beginPath(); ctx.arc(280 + k * 65, 495, 16, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#FDE047';
+      ctx.font = 'bold 19px Cairo, Arial';
+      ctx.fillText('ذرات البلاتين المحفزة (تبقى دون تغير 100%)', 380, 535);
+    }
+
+    // Progress Bar
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath(); ctx.roundRect(700, 240, 410, 230, 16); ctx.fill();
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = 'bold 24px Cairo, Arial';
+    ctx.fillText(`نسبة اكتمال التفاعل: ${Math.round(state.reactionProgress)}%`, 905, 300);
+
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.roundRect(740, 335, 330, 34, 10); ctx.fill();
+    ctx.fillStyle = state.useCatalyst ? '#10B981' : '#38BDF8';
+    ctx.beginPath(); ctx.roundRect(740, 335, 3.3 * state.reactionProgress, 34, 10); ctx.fill();
+
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '20px Cairo, Arial';
+    ctx.fillText(state.useCatalyst ? 'السرعة: عالية جداً (×٤)' : 'السرعة: بطيئة', 905, 420);
+  }
+
+  function drawFusionLab() {
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath(); ctx.roundRect(110, 120, 1060, 440, 18); ctx.fill();
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = 'bold 26px Cairo, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('🔬 مسرّع الجسيمات — تصنيع عناصر أثقل من اليورانيوم (اندماج نووي)', 640, 170);
+
+    if (state.fusionPhase === 1) {
+      state.particleX += 14;
+      if (state.particleX >= 590) {
+        state.fusionPhase = 2;
+      }
+    }
+
+    // Target nucleus (Uranium-like)
+    if (state.fusionPhase < 2) {
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath(); ctx.arc(640, 350, 56, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 20px Cairo, Arial';
+      ctx.fillText('نواة ثقيلة', 640, 357);
+
+      // Projectile
+      ctx.fillStyle = '#FBBF24';
+      ctx.beginPath(); ctx.arc(state.particleX, 350, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FDE047';
+      ctx.font = '18px Cairo, Arial';
+      ctx.fillText('جسيم سريع', state.particleX, 310);
+    } else {
+      // Fused synthetic element + emitted energy & particle
+      ctx.fillStyle = '#A855F7';
+      ctx.shadowColor = '#C084FC';
+      ctx.shadowBlur = 28;
+      ctx.beginPath(); ctx.arc(640, 350, 68, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 22px Cairo, Arial';
+      ctx.fillText('عنصر مصنّع جديد', 640, 357);
+
+      ctx.fillStyle = '#F97316';
+      ctx.beginPath(); ctx.arc(880, 255, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText('جسيم محرر + طاقة منبثقة ⚡', 920, 300);
+
+      ctx.fillStyle = '#34D399';
+      ctx.font = '21px Cairo, Arial';
+      ctx.fillText('تم الاندماج النووي! (نظير مشع غير مستقر يتحلل خلال أجزاء من الثانية)', 640, 480);
+    }
+  }
+
+  function renderControls(mode) {
+    dock.innerHTML = '';
+    if (mode === 'metals_lab') {
+      const sel = document.createElement('select');
+      sel.className = 'px-3 py-2 rounded-lg bg-slate-800 text-white border border-slate-600';
+      Object.entries(METALS).forEach(([k, v]) => {
+        const opt = document.createElement('option');
+        opt.value = k; opt.textContent = v.name;
+        if (k === state.selectedMetal) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = (e) => { state.selectedMetal = e.target.value; };
+      dock.appendChild(sel);
+
+      const lbl = document.createElement('label');
+      lbl.className = 'text-white flex items-center gap-2';
+      lbl.innerHTML = `<span>الحرارة: <b id="tempVal">${state.heatTemp}</b> °س</span>`;
+      const rng = document.createElement('input');
+      rng.type = 'range'; rng.min = -50; rng.max = 3600; rng.step = 10; rng.value = state.heatTemp;
+      rng.oninput = (e) => {
+        state.heatTemp = Number(e.target.value);
+        document.getElementById('tempVal').textContent = state.heatTemp;
+      };
+      lbl.appendChild(rng);
+      dock.appendChild(lbl);
+    } else if (mode === 'catalyst_lab') {
+      const btn = document.createElement('button');
+      btn.className = 'px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold';
+      btn.textContent = state.useCatalyst ? 'إزالة العامل المحفز' : 'إضافة عامل محفز (البلاتين)';
+      btn.onclick = () => {
+        state.useCatalyst = !state.useCatalyst;
+        state.reactionProgress = 0;
+        renderControls(mode);
+      };
+      const rst = document.createElement('button');
+      rst.className = 'px-4 py-2 rounded-lg bg-slate-700 text-white font-bold';
+      rst.textContent = 'إعادة التفاعل';
+      rst.onclick = () => { state.reactionProgress = 0; };
+      dock.appendChild(btn);
+      dock.appendChild(rst);
+    } else if (mode === 'fusion_lab') {
+      const fire = document.createElement('button');
+      fire.className = 'px-4 py-2 rounded-lg bg-purple-500 text-white font-bold';
+      fire.textContent = '🚀 إطلاق الجسيم السريع';
+      fire.onclick = () => { state.particleX = 210; state.fusionPhase = 1; };
+      const rst = document.createElement('button');
+      rst.className = 'px-4 py-2 rounded-lg bg-slate-700 text-white font-bold';
+      rst.textContent = 'إعادة التجهيز';
+      rst.onclick = () => { state.particleX = 210; state.fusionPhase = 0; };
+      dock.appendChild(fire);
+      dock.appendChild(rst);
+    }
+
+    // Inquiry challenge button
+    const ch = CHALLENGES[mode];
+    if (ch) {
+      const hint = document.createElement('div');
+      hint.className = 'w-full text-sky-300 text-sm font-bold text-center mt-1';
+      hint.textContent = ch.prompt;
+      const chBtn = document.createElement('button');
+      chBtn.className = 'px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold';
+      chBtn.textContent = '🎯 تحقق من التحدي الاستقصائي';
+      chBtn.onclick = () => {
+        const ok = ch.check();
+        hint.className = ok
+          ? 'w-full text-emerald-300 bg-emerald-950/60 border border-emerald-500/50 rounded-lg px-3 py-1.5 text-sm font-bold text-center mt-1'
+          : 'w-full text-amber-300 bg-amber-950/60 border border-amber-500/50 rounded-lg px-3 py-1.5 text-sm font-bold text-center mt-1';
+        hint.textContent = ok ? '✅ ' + ch.okMsg : '⚠️ ' + ch.failMsg;
+      };
+      dock.appendChild(chBtn);
+      dock.appendChild(hint);
+    }
+  }
+
+  let currentMode = 'metals_lab';
+  function tick() {
+    state.animT += 1;
+    ctx.clearRect(0, 0, W, H);
+    if (currentMode === 'metals_lab') drawMetalLab();
+    else if (currentMode === 'catalyst_lab') drawCatalystLab();
+    else drawFusionLab();
+    requestAnimationFrame(tick);
+  }
+
+  return {
+    setMode(m) { currentMode = m; renderControls(m); },
+    start() { renderControls(currentMode); tick(); }
+  };
+})();
+
+window.addEventListener('lab-mode-change', (e) => TransitionLab.setMode(e.detail));
+TransitionLab.start();
+
+</script>
+</body>
+</html>

@@ -67,6 +67,8 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
   <div class="flex items-center gap-2">
     <a href="../index.html" class="tool-btn text-xs">🏠</a>
     <select id="lesson-select" onchange="loadLesson(this.value)" class="bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-bold rounded-xl px-2.5 py-1.5 focus:outline-none">
+      <option value="weathering">🏔️ أول متوسط — التجوية والتعرية وأثرهما</option>
+      <option value="transition">⚛️ ثالث متوسط — العناصر الانتقالية</option>
       <option value="movingPlates">🌍 أول متوسط — صفائح الأرض المتحركة</option>
       <option value="representativeElements">⚗️ ثالث متوسط — العناصر الممثلة</option>
       <option value="rocks">🪨 أول متوسط — أنواع الصخور</option>
@@ -327,6 +329,12 @@ body{background:#101b2b;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
 
 <script>
 const LESSONS = {
+  weathering: { grade:'g1', path:'../grade1/weathering-and-erosion', pages:6, bookPages:12, slides:20, hasInfo:true, videos:[
+    {t:'١. التجوية', id:'lIxnoNwqXq4'}, {t:'٢. التربة', id:'CS5Adj-Lx90'}, {t:'٣. التعرية', id:'nZYrSWhxfTM'}
+  ]},
+  transition: { grade:'g3', path:'../grade3/transition-elements', pages:7, bookPages:6, slides:17, hasInfo:true, videos:[
+    {t:'١. العناصر الانتقالية الداخلية', id:'BSG0GoK_MNw'}, {t:'٢. العناصر المصنعة', id:'ApFkT6t37bc'}, {t:'٣. المحفزات والمثبطات', id:'-eJkQoPi0ps'}
+  ]},
   movingPlates: { grade:'g1', path:'../grade1/moving-plates', pages:8, bookPages:0, slides:0, hasInfo:true, videos:[
     {t:'الدلائل على تكوين باطن الأرض', id:'1UwYY_7zS6A'}, {t:'اللب', id:'VKuoVaevVac'},
     {t:'الستار', id:'cCKg1zNisWk'}, {t:'القشرة الأرضية', id:'XMVlQGoz7To'},

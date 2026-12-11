@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>المختبر الافتراضي: التجوية والتعرية وأثرهما</title>
+<style>
+  :root {
+    --bg: #070B14;
+    --panel: #0F172A;
+    --card: #1E293B;
+    --border: #334155;
+    --accent: #38BDF8;
+    --amber: #F59E0B;
+    --green: #10B981;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; max-width: 100vw; height: 100%; background: var(--bg); color: var(--text);
+    font-family: 'Cairo', 'Tahoma', 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+  }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  header {
+    background: linear-gradient(90deg, #0B192C, #0F4C5C);
+    padding: 10px 18px; border-bottom: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    flex-shrink: 0; max-width: 100%; min-width: 0;
+  }
+  .hdr-title { font-size: 20px; font-weight: 800; }
+  .hdr-sub { font-size: 13px; color: #BAE6FD; font-weight: 600; }
+  .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cog-badge {
+    background: #FEE2E2; color: #DC2626; border: 1.5px solid #EF4444;
+    padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 800;
+  }
+  .fs-btn {
+    min-height: 44px; padding: 6px 14px; border-radius: 10px;
+    border: 1.5px solid var(--accent); background: rgba(56,189,248,0.14);
+    color: #E0F2FE; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 16px; background: #0B1120; border-bottom: 1px solid var(--border);
+    overflow-x: auto; white-space: nowrap; flex-shrink: 0; max-width: 100%;
+  }
+  .modes-row { display: flex; gap: 8px; flex-shrink: 0; }
+  .mode-btn {
+    min-height: 48px; padding: 8px 16px; border-radius: 12px;
+    border: 2px solid var(--border); background: var(--card); color: var(--text);
+    font-size: 15px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+  }
+  .mode-btn.active { background: var(--amber); color: #070B14; border-color: #FDE68A; }
+
+  .phase-toggle { display: flex; gap: 6px; flex-shrink: 0; }
+  .phase-btn {
+    min-height: 48px; padding: 8px 14px; border-radius: 12px;
+    border: 2px solid #334155; background: #111827; color: #CBD5E1;
+    font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .phase-btn.active { background: #0284C7; border-color: #7DD3FC; color: #FFF; }
+
+  .rotate-hint {
+    display: none; background: #1E3A8A; color: #EFF6FF;
+    padding: 7px 14px; font-size: 13px; font-weight: 700;
+    justify-content: space-between; align-items: center; gap: 10px;
+  }
+
+  .lab-workspace {
+    flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 12px; padding: 12px 16px; align-items: stretch;
+    width: 100%; max-width: 100%; min-width: 0;
+  }
+
+  /* حاوية ساحة العمل الثابتة النسبة 16:9 (1280x720) */
+  .stage-shell {
+    background: #030712; border: 2px solid var(--border); border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px; position: relative; overflow: hidden;
+    min-height: 200px; min-width: 0; width: 100%;
+  }
+  .stage-aspect {
+    width: 100%; max-width: 100%; aspect-ratio: 1280 / 720;
+    max-height: calc(100vh - 190px); min-width: 0;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  canvas#labCanvas {
+    width: 100%; height: 100%; max-width: 100%; display: block;
+    border-radius: 12px; touch-action: none; cursor: grab;
+    background: #050A14;
+  }
+  canvas#labCanvas:active { cursor: grabbing; }
+
+  .controls-dock {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 18px;
+    padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    overflow-y: auto; max-height: calc(100vh - 175px);
+  }
+  .ctrl-card {
+    background: var(--card); border: 1px solid #334155; border-radius: 14px;
+    padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .ctrl-title { font-size: 14.5px; font-weight: 800; color: #FDE68A; }
+  .ctrl-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lab-btn {
+    min-height: 48px; flex: 1; min-width: 100px; padding: 8px 10px;
+    border-radius: 10px; border: 2px solid #475569; background: #0F172A;
+    color: #F8FAFC; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .lab-btn.selected { background: #0284C7; border-color: #7DD3FC; }
+  .lab-btn.go { background: #16A34A; border-color: #4ADE80; }
+  .lab-btn.reset { background: #B91C1C; border-color: #FCA5A5; }
+  input[type="range"] { width: 100%; height: 34px; accent-color: var(--amber); cursor: pointer; }
+  .slider-val { font-size: 13.5px; color: var(--accent); font-weight: 800; text-align: left; }
+
+  .challenge-box {
+    background: rgba(245, 158, 11, 0.12); border: 2px solid var(--amber);
+    border-radius: 14px; padding: 12px; font-size: 14.5px; line-height: 1.55;
+  }
+  .challenge-box.solved {
+    background: rgba(16, 185, 129, 0.16); border-color: var(--green);
+  }
+
+  /* نافذة منبثقة مخصصة (بدون alert) */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.8); display: none;
+    align-items: center; justify-content: center; z-index: 60; padding: 16px;
+  }
+  .modal-card {
+    background: #0F172A; border: 2.5px solid var(--accent); border-radius: 20px;
+    max-width: 480px; width: 100%; padding: 22px; text-align: right;
+  }
+  .modal-card h3 { font-size: 20px; color: #FDE68A; margin-bottom: 10px; }
+  .modal-card p { font-size: 16px; line-height: 1.6; color: #E2E8F0; margin-bottom: 16px; }
+
+  footer {
+    background: #0B1120; border-top: 1px solid var(--border);
+    padding: 8px 16px; text-align: center; font-size: 13.5px; color: var(--muted); font-weight: 700;
+    flex-shrink: 0; max-width: 100%;
+  }
+
+  /* استجابة الشاشات الطولية (الجوال عمودياً) دون تشويه أبعاد الـ Canvas الثابتة 1280x720 */
+  @media (max-width: 920px) {
+    .lab-workspace { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 8px; }
+    .stage-aspect { max-height: none; }
+    .controls-dock { max-height: none; min-width: 0; width: 100%; }
+  }
+  @media (max-width: 760px) {
+    header { padding: 8px 12px; }
+    .hdr-title { font-size: 16px; }
+    .hdr-sub { font-size: 12px; }
+    .stage-shell { padding: 4px; border-radius: 12px; }
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .rotate-hint { display: flex; flex-shrink: 0; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    header { padding: 6px 14px; }
+    .hdr-sub { display: none; }
+    .top-bar { padding: 6px 12px; min-height: 56px; }
+    .mode-btn, .phase-btn { min-height: 40px; padding: 6px 12px; font-size: 13.5px; }
+    .lab-workspace { grid-template-columns: minmax(0, 1fr) 265px; padding: 6px 10px; }
+    .stage-aspect { max-height: calc(100vh - 135px); }
+    .controls-dock { max-height: calc(100vh - 135px); padding: 10px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="hdr-title">المختبر الافتراضي: التجوية والتعرية وأثرهما</div>
+    <div class="hdr-sub">الصف الأول المتوسط — محاكاة التجوية وحركة الكتل وتكوّن التربة والتعرية</div>
+  </div>
+  <div class="hdr-actions">
+    <span class="cog-badge">[تطبيق وتحليل واستقصاء]</span>
+    <button class="fs-btn" onclick="LabShell.toggleFullscreenLandscape()">⛶ ملء الشاشة / عرضي</button>
+  </div>
+</header>
+
+<div class="rotate-hint">
+  <span>📱 لتجربة قياس وسحب أوسع، يمكنك تدوير الجوال أفقياً (أبعاد المختبر ثابتة ولا تنضغط).</span>
+  <button class="fs-btn" style="min-height:36px;padding:4px 10px;" onclick="LabShell.toggleFullscreenLandscape()">تدوير</button>
+</div>
+
+<div class="top-bar">
+  <div class="modes-row"><button class="mode-btn active" data-mode="weathering" onclick="LabShell.switchMode('weathering', this)">🪨 التجوية (الميكانيكية والكيميائية)</button>
+<button class="mode-btn" data-mode="mass_wasting" onclick="LabShell.switchMode('mass_wasting', this)">⛰️ حركة الكتل والمنحدرات</button>
+<button class="mode-btn" data-mode="erosion_soil" onclick="LabShell.switchMode('erosion_soil', this)">🌱 التربة والرياح</button></div>
+  <div class="phase-toggle">
+    <button class="phase-btn active" id="btnPhaseExplore" onclick="LabShell.setPhase('explore', this)">🔬 الاستكشاف الحر</button>
+    <button class="phase-btn" id="btnPhaseChallenge" onclick="LabShell.setPhase('challenge', this)">🎯 التحدي العملي</button>
+  </div>
+</div>
+
+<div class="lab-workspace">
+  <section class="stage-shell" id="stageShell">
+    <div class="stage-aspect">
+      <canvas id="labCanvas" width="1280" height="720"></canvas>
+    </div>
+  </section>
+  <aside class="controls-dock" id="controlsDock"></aside>
+</div>
+
+<div class="modal-bg" id="labModal">
+  <div class="modal-card">
+    <h3 id="modalTitle">إشعار المختبر</h3>
+    <p id="modalBody"></p>
+    <button class="lab-btn go" style="width:100%;" onclick="LabShell.closeModal()">متابعة التجربة</button>
+  </div>
+</div>
+
+<footer>معلم المادة: علي جبريل — مجمع الثقافة التعليمي</footer>
+
+<script>
+// محرك الأبعاد الثابتة (1280 × 720) وإدارة اللمس والسحب والأصول
+const LabStage = (() => {
+  const W = 1280, H = 720;
+  const canvas = document.getElementById('labCanvas');
+  const ctx = canvas.getContext('2d');
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function syncResolution() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  syncResolution();
+  window.addEventListener('resize', syncResolution);
+
+  function toWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * W,
+      y: ((clientY - rect.top) / rect.height) * H
+    };
+  }
+
+  const draggables = [];
+  let activeDrag = null;
+  let onStageTap = null;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    const pt = toWorld(e.clientX, e.clientY);
+    for (let i = draggables.length - 1; i >= 0; i--) {
+      const d = draggables[i];
+      if (!d.visible || !d.visible()) continue;
+      if (d.hit(pt.x, pt.y)) {
+        activeDrag = { item: d, dx: pt.x - d.x, dy: pt.y - d.y };
+        if (d.onStart) d.onStart(pt.x, pt.y);
+        return;
+      }
+    }
+    if (onStageTap) onStageTap(pt.x, pt.y);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!activeDrag) return;
+    e.preventDefault();
+    const pt = toWorld(e.clientX, e.clientY);
+    activeDrag.item.onDrag(pt.x - activeDrag.dx, pt.y - activeDrag.dy, pt.x, pt.y);
+  });
+
+  function endDrag(e) {
+    if (!activeDrag) return;
+    if (activeDrag.item.onEnd) activeDrag.item.onEnd();
+    activeDrag = null;
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // محمل صور الويب الاختياري مع بديل آمن عند انقطاع الشبكة أو قيود CORS
+  const webImages = {};
+  function loadWebAsset(key, url) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => { webImages[key] = img; };
+    img.onerror = () => { webImages[key] = null; };
+    img.src = url;
+  }
+
+  return {
+    W, H, canvas, ctx,
+    registerDraggable(obj) { draggables.push(obj); },
+    clearDraggables() { draggables.length = 0; },
+    setTapHandler(fn) { onStageTap = fn; },
+    loadWebAsset,
+    getAsset(key) { return webImages[key] || null; }
+  };
+})();
+
+const LabShell = {
+  mode: 'weathering',
+  phase: 'explore',
+  onModeChange: null,
+  onPhaseChange: null,
+  switchMode(modeId, btn) {
+    this.mode = modeId;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (this.onModeChange) this.onModeChange(modeId);
+  },
+  setPhase(phaseId, btn) {
+    this.phase = phaseId;
+    document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (this.onPhaseChange) this.onPhaseChange(phaseId);
+  },
+  showModal(title, msg) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').textContent = msg;
+    document.getElementById('labModal').style.display = 'flex';
+  },
+  closeModal() {
+    document.getElementById('labModal').style.display = 'none';
+  },
+  async toggleFullscreenLandscape() {
+    const el = document.documentElement;
+    try {
+      if (!document.fullscreenElement) {
+        await el.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (_) {}
+  }
+};
+
+
+const WeatheringLab = (() => {
+  const ctx = LabStage.ctx;
+  const W = LabStage.W, H = LabStage.H;
+  const dock = document.getElementById('controlsDock');
+
+  const state = {
+    temp: -4,           // -15 to +35 C
+    rain: 60,           // 0 to 100 %
+    acid: 35,           // 0 to 100 %
+    slope: 32,          // 5 to 65 deg
+    saturation: 55,     // 0 to 100 %
+    vegetation: 40,     // 0 to 100 %
+    windSpeed: 45,      // 10 to 100 km/h
+    timeYears: 500,     // 100 to 5000 years
+    crackDepth: 0.25,
+    chemWear: 0.15,
+    massOffset: 0,
+    duneShift: 0,
+    animT: 0,
+    challengeIdx: 0,
+    challengeDone: false,
+  };
+
+  const CHALLENGES = {
+    weathering: {
+      prompt: "🎯 تحدٍ استقصائي: اضبط الحرارة تحت الصفر (≤ -2°س) والرطوبة (≥ 70%) لمحاكاة أسرع تجوية ميكانيكية بالجليد، ثم تحقق من النتيجة!",
+      check: () => state.temp <= -2 && state.rain >= 70,
+      okMsg: "أحسنت! عند انخفاض الحرارة دون التجمد وتوفر الماء، يتجمد الماء في الشقوق ويتمدد حجمه فيشق الصخر ميكانيكياً.",
+      failMsg: "حاول مجدداً: تحتاج لتجمد الماء داخل الشقوق إلى حرارة دون الصفر (≤ -2°س) ورطوبة عالية (≥ 70%)."
+    },
+    mass_wasting: {
+      prompt: "🎯 تحدٍ استقصائي: هيّئ ظروفاً تمنع الانزلاق الصخري والتدفق الطيني على منحدر حاد (ارفع الغطاء النباتي ≥ 75% وخفّض تشبع الماء ≤ 30%).",
+      check: () => state.vegetation >= 75 && state.saturation <= 30,
+      okMsg: "إجابة علمية موفقة! الجذور تثبت التربة وتصريف المياه يمنع إشباع الرسوبيات، مما يحمي المنحدرات من الانزلاق.",
+      failMsg: "لم تستقر التربة بعد: ارفع الغطاء النباتي إلى 75% فأكثر وخفّض تشبع الماء إلى 30% فأقل."
+    },
+    erosion_soil: {
+      prompt: "🎯 تحدٍ استقصائي: كوّن تربة سطحية عميقة وغنية بالدبال (اضبط الزمن ≥ 2500 سنة والمطر ≥ 65% مع ميل منبسط ≤ 15°).",
+      check: () => state.timeYears >= 2500 && state.rain >= 65 && state.slope <= 15,
+      okMsg: "ممتاز! الأرض المنبسطة والمناخ الرطب والزمن الطويل عوامل مثالية لتكوّن تربة سميكة غنية بالدبال.",
+      failMsg: "تحقق من العوامل: التربة السميكة تحتاج أرضاً منبسطة (ميل ≤ 15°) ومناخاً رطباً (≥ 65%) وزمن تجوية طويل (≥ 2500 سنة)."
+    }
+  };
+
+  function buildControls() {
+    const m = LabShell.mode;
+    const isChallenge = LabShell.phase === 'challenge';
+    let html = '';
+
+    if (isChallenge && CHALLENGES[m]) {
+      html += `<div class="ctrl-card" style="border-color:#F59E0B;background:#1E1B12;">
+        <div class="ctrl-title" style="color:#FBBF24;">🎯 التحدي الاستقصائي</div>
+        <p style="font-size:13px;line-height:1.5;color:#FEF3C7;margin-bottom:8px;">${CHALLENGES[m].prompt}</p>
+        <button class="lab-btn go" style="width:100%;" onclick="WeatheringLab.verifyChallenge()">تحقق من الاستنتاج</button>
+      </div>`;
+    }
+
+    if (m === 'weathering') {
+      html += `
+        <div class="ctrl-card">
+          <div class="ctrl-title">🌡️ درجة الحرارة: <span id="vTemp">${state.temp}°س</span></div>
+          <input class="range-input" type="range" min="-15" max="35" value="${state.temp}" oninput="WeatheringLab.set('temp', +this.value)">
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-title">💧 الرطوبة والأمطار: <span id="vRain">${state.rain}%</span></div>
+          <input class="range-input" type="range" min="0" max="100" value="${state.rain}" oninput="WeatheringLab.set('rain', +this.value)">
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-title">🧪 تركيز الأحماض الطبيعية: <span id="vAcid">${state.acid}%</span></div>
+          <input class="range-input" type="range" min="0" max="100" value="${state.acid}" oninput="WeatheringLab.set('acid', +this.value)">
+        </div>`;
+    } else if (m === 'mass_wasting') {
+      html += `
+        <div class="ctrl-card">
+          <div class="ctrl-title">📐 زاوية ميل المنحدر: <span id="vSlope">${state.slope}°</span></div>
+          <input class="range-input" type="range" min="5" max="65" value="${state.slope}" oninput="WeatheringLab.set('slope', +this.value)">
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-title">🌊 تشبع التربة بالماء: <span id="vSat">${state.saturation}%</span></div>
+          <input class="range-input" type="range" min="0" max="100" value="${state.saturation}" oninput="WeatheringLab.set('saturation', +this.value)">
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-title">🌳 الغطاء النباتي المثبّت: <span id="vVeg">${state.vegetation}%</span></div>
+          <input class="range-input" type="range" min="0" max="100" value="${state.vegetation}" oninput="WeatheringLab.set('vegetation', +this.value)">
+        </div>`;
+    } else {
+      html += `
+        <div class="ctrl-card">
+          <div class="ctrl-title">⏳ الزمن الجيولوجي: <span id="vTime">${state.timeYears} سنة</span></div>
+          <input class="range-input" type="range" min="100" max="5000" step="100" value="${state.timeYears}" oninput="WeatheringLab.set('timeYears', +this.value)">
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-title">📐 ميل السطح: <span id="vSlope">${state.slope}°</span></div>
+          <input class="range-input" type="range" min="5" max="55" value="${state.slope}" oninput="WeatheringLab.set('slope', +this.value)">
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-title">🌧️ الرطوبة والمطر: <span id="vRain">${state.rain}%</span></div>
+          <input class="range-input" type="range" min="0" max="100" value="${state.rain}" oninput="WeatheringLab.set('rain', +this.value)">
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-title">🌬️ سرعة الرياح: <span id="vWind">${state.windSpeed} كم/س</span></div>
+          <input class="range-input" type="range" min="10" max="100" value="${state.windSpeed}" oninput="WeatheringLab.set('windSpeed', +this.value)">
+        </div>`;
+    }
+
+    html += `<div class="ctrl-card"><button class="lab-btn reset" style="width:100%;" onclick="WeatheringLab.reset()">إعادة الضبط</button></div>`;
+    dock.innerHTML = html;
+  }
+
+  function set(key, val) {
+    state[key] = val;
+    const map = { temp: ['vTemp', val + '°س'], rain: ['vRain', val + '%'], acid: ['vAcid', val + '%'],
+                  slope: ['vSlope', val + '°'], saturation: ['vSat', val + '%'], vegetation: ['vVeg', val + '%'],
+                  timeYears: ['vTime', val + ' سنة'], windSpeed: ['vWind', val + ' كم/س'] };
+    if (map[key]) {
+      const el = document.getElementById(map[key][0]);
+      if (el) el.textContent = map[key][1];
+    }
+  }
+
+  function reset() {
+    state.temp = -4; state.rain = 60; state.acid = 35;
+    state.slope = 32; state.saturation = 55; state.vegetation = 40;
+    state.windSpeed = 45; state.timeYears = 500; state.massOffset = 0;
+    buildControls();
+  }
+
+  function verifyChallenge() {
+    const ch = CHALLENGES[LabShell.mode];
+    if (!ch) return;
+    if (ch.check()) LabShell.showModal("نتيجة الاستقصاء — نجاح", ch.okMsg);
+    else LabShell.showModal("نتيجة الاستقصاء — راجع المتغيرات", ch.failMsg);
+  }
+
+  function drawBadge(x, y, text, color) {
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, 360, 44, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "bold 20px Cairo, Tahoma, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(text, x + 344, y + 29);
+    ctx.restore();
+  }
+
+  function drawWeathering() {
+    // Sky
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, state.temp <= 0 ? "#0F172A" : "#0C4A6E");
+    sky.addColorStop(1, "#1E293B");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    // Rain / Snow particles
+    const count = Math.floor(state.rain * 0.7);
+    ctx.strokeStyle = state.temp <= 0 ? "#BAE6FD" : "#38BDF8";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < count; i++) {
+      const rx = ((i * 97 + state.animT * 3) % W);
+      const ry = ((i * 53 + state.animT * 8) % (H - 160));
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - (state.temp <= 0 ? 1 : 4), ry + (state.temp <= 0 ? 4 : 14));
+      ctx.stroke();
+    }
+
+    // Ground
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(0, 560, W, 160);
+
+    // Target physical & chemical rates
+    const mechRate = (state.temp <= 0 && state.rain > 20) ? (Math.abs(state.temp) * state.rain) / 1500 : 0.05;
+    const chemRate = (state.temp > 10 && state.rain > 30) ? ((state.temp + 10) * state.rain * (state.acid + 20)) / 350000 : 0.02;
+    state.crackDepth = Math.min(1, 0.15 + mechRate * 0.9);
+    state.chemWear = Math.min(1, chemRate * 1.4);
+
+    // Left Rock: Mechanical (Ice Wedging)
+    const gap = state.crackDepth * 26;
+    ctx.fillStyle = "#64748B";
+    ctx.beginPath();
+    ctx.moveTo(200 - gap, 560); ctx.lineTo(240 - gap, 300); ctx.lineTo(380 - gap/2, 270);
+    ctx.lineTo(395 - gap/2, 430); ctx.lineTo(385 - gap/2, 560); ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = "#475569";
+    ctx.beginPath();
+    ctx.moveTo(405 + gap/2, 560); ctx.lineTo(415 + gap/2, 430); ctx.lineTo(400 + gap/2, 270);
+    ctx.lineTo(540 + gap, 310); ctx.lineTo(580 + gap, 560); ctx.closePath(); ctx.fill();
+
+    // Ice / Water in crack
+    ctx.fillStyle = state.temp <= 0 ? "#7DD3FC" : "#0284C7";
+    ctx.beginPath();
+    ctx.moveTo(382 - gap/2, 275); ctx.lineTo(398 + gap/2, 275);
+    ctx.lineTo(405 + gap/4, 460); ctx.lineTo(385 - gap/4, 460); ctx.closePath(); ctx.fill();
+
+    // Right Rock: Chemical (Dissolution / Oxidation)
+    const wearPx = state.chemWear * 55;
+    ctx.fillStyle = state.acid > 50 ? "#B45309" : "#78716C";
+    ctx.beginPath();
+    ctx.roundRect(760 + wearPx/2, 290 + wearPx, 320 - wearPx, 270 - wearPx, 36 + wearPx);
+    ctx.fill();
+
+    // Pits on chemical rock
+    ctx.fillStyle = "#451A03";
+    for (let k = 0; k < Math.floor(state.chemWear * 12); k++) {
+      ctx.beginPath();
+      ctx.arc(820 + (k * 43) % 210, 350 + (k * 37) % 160, 6 + state.chemWear * 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawBadge(180, 40, `التجوية الميكانيكية (الجليد): ${Math.round(state.crackDepth * 100)}%`, "#38BDF8");
+    drawBadge(740, 40, `التجوية الكيميائية (الأحماض/الأكسدة): ${Math.round(state.chemWear * 100)}%`, "#F59E0B");
+  }
+
+  function drawMassWasting() {
+    ctx.fillStyle = "#0F172A"; ctx.fillRect(0, 0, W, H);
+    const rad = (state.slope * Math.PI) / 180;
+    const baseH = Math.tan(rad) * 700;
+    const topY = Math.max(120, 620 - baseH);
+
+    // Slope mountain
+    ctx.fillStyle = "#475569";
+    ctx.beginPath();
+    ctx.moveTo(0, 620); ctx.lineTo(0, topY); ctx.lineTo(950, 620); ctx.lineTo(W, 620); ctx.lineTo(W, H); ctx.lineTo(0, H);
+    ctx.closePath(); ctx.fill();
+
+    // Instability index
+    const risk = Math.max(0, (state.slope * 1.1 + state.saturation * 0.9 - state.vegetation * 0.95) / 100);
+    if (risk > 0.65) state.massOffset = (state.massOffset + risk * 2.5) % 240;
+    else state.massOffset *= 0.9;
+
+    // Trees on slope
+    const treeCount = Math.floor(state.vegetation / 15);
+    for (let i = 0; i < treeCount; i++) {
+      const tx = 140 + i * 110;
+      const ty = topY + (tx / 950) * (620 - topY);
+      ctx.strokeStyle = "#78350F"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + (risk > 0.4 ? 10 : 0), ty - 42); ctx.stroke();
+      ctx.fillStyle = "#16A34A";
+      ctx.beginPath(); ctx.arc(tx + (risk > 0.4 ? 10 : 0), ty - 52, 20, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Moving rock / mud block
+    const bx = 260 + state.massOffset * Math.cos(rad);
+    const by = topY + (bx / 950) * (620 - topY) - 18;
+    ctx.fillStyle = state.saturation > 65 ? "#92400E" : "#94A3B8";
+    ctx.beginPath(); ctx.roundRect(bx, by, 70, 44, 10); ctx.fill();
+
+    const kind = risk < 0.35 ? "منحدر مستقر" : (state.saturation > 65 ? "تدفق طيني سريع!" : (state.slope > 42 ? "انزلاق صخري خطير!" : "زحف بطيء للتربة"));
+    drawBadge(760, 40, `الحالة: ${kind}`, risk > 0.6 ? "#EF4444" : "#10B981");
+  }
+
+  function drawErosionSoil() {
+    ctx.fillStyle = "#0C4A6E"; ctx.fillRect(0, 0, W, H);
+    // Soil thickness grows with time & rain, shrinks with slope
+    const flatness = Math.max(0.2, 1 - state.slope / 65);
+    const humusH = Math.min(130, 18 + (state.timeYears / 5000) * (state.rain / 100) * flatness * 120);
+    const subH = Math.min(140, 35 + (state.timeYears / 5000) * 110);
+
+    // 3 Soil Horizons on Left
+    ctx.fillStyle = "#1C1917"; ctx.fillRect(80, 320, 460, humusH);
+    ctx.fillStyle = "#78350F"; ctx.fillRect(80, 320 + humusH, 460, subH);
+    ctx.fillStyle = "#57534E"; ctx.fillRect(80, 320 + humusH + subH, 460, 160);
+
+    // Wind & Dune on Right
+    state.duneShift = (state.duneShift + state.windSpeed * 0.04) % 120;
+    ctx.fillStyle = "#D97706";
+    ctx.beginPath();
+    ctx.moveTo(620, 620);
+    ctx.quadraticCurveTo(840 + state.duneShift, 360, 1040 + state.duneShift * 0.5, 620);
+    ctx.closePath(); ctx.fill();
+
+    drawBadge(120, 40, `سمك الدبال والتربة: ${Math.round(humusH)} سم`, "#10B981");
+    drawBadge(740, 40, `هجرة الكثيب الرملي (الرياح: ${state.windSpeed} كم/س)`, "#F59E0B");
+  }
+
+  function loop() {
+    state.animT += 1;
+    if (LabShell.mode === 'weathering') drawWeathering();
+    else if (LabShell.mode === 'mass_wasting') drawMassWasting();
+    else drawErosionSoil();
+    requestAnimationFrame(loop);
+  }
+
+  LabShell.onModeChange = () => buildControls();
+  LabShell.onPhaseChange = () => buildControls();
+  LabStage.setTapHandler(() => { state.massOffset += 15; state.duneShift += 12; });
+  buildControls();
+  loop();
+
+  return { set, reset, verifyChallenge };
+})();
+
+</script>
+</body>
+</html>
