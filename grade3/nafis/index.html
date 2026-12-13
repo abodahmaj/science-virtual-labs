@@ -20,6 +20,8 @@
   <meta name="twitter:description" content="بوابة العلوم التفاعلية — مختبرات افتراضية، اختبارات محاكية لنافس، مراجعات وتقارير | أ. علي جبريل" />
   <meta name="twitter:image" content="https://abodahmaj.github.io/science-virtual-labs/assets/og-science.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./cognitive_plan_data.js?v=20261214"></script>
+  <script src="./cognitive_plan_ui.js?v=20261214"></script>
   <script>
     tailwind.config = { darkMode: 'class' };
     (function () {
@@ -123,6 +125,8 @@
         </div>
       </div>
 
+      <div id="cognitive-plan-card" class="hidden"></div>
+
       <div>
         <h3 class="text-lg font-black mb-3 flex items-center gap-2"><span>📋</span><span>الاختبارات المحاكية المتاحة</span></h3>
         <div id="exams-list" class="grid grid-cols-1 gap-4"></div>
@@ -216,6 +220,8 @@
     معلم المادة: <span class="font-bold text-slate-900 dark:text-slate-200">علي جبريل</span> — مجمع الثقافة التعليمي
   </footer>
 
+  <script src="./cognitive_plan_data.js?v=20261214"></script>
+  <script src="./cognitive_plan_ui.js?v=20261214"></script>
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbztG6fZwneuC9H5P8kqzsUkPcSdTtmjq2yoThVvstIR9MTMD0SR3er8wjrAIHPVjb0/exec";
 
@@ -303,6 +309,9 @@
     function renderHub() {
       document.getElementById('hub-student-name').textContent = state.student.name;
       document.getElementById('hub-student-code').textContent = state.student.code;
+      if (window.renderStudentCognitivePlan) {
+        window.renderStudentCognitivePlan('cognitive-plan-card', state.student.code);
+      }
       const list = document.getElementById('exams-list');
       if (!state.exams.length) {
         list.innerHTML = '<div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-slate-500">لا توجد اختبارات مفتوحة حالياً.</div>';
