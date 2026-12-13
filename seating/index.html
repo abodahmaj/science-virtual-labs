@@ -419,8 +419,142 @@
   .modal textarea { min-height: 170px; resize: vertical; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
+  .grid-scroll-wrap {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-list-view {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .mobile-col-card {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .mobile-col-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #E2E8F0;
+    color: #0F172A;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .mobile-col-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mobile-seat-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mobile-row-tag {
+    min-width: 54px;
+    text-align: center;
+    background: #F1F5F9;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 8px 6px;
+    border-radius: 8px;
+  }
+  .mobile-seat-row .seat-slot,
+  .mobile-seat-row .special-card {
+    flex: 1;
+    min-height: 54px;
+  }
+
+  .mobile-only-btn { display: none; }
+
+  @media (hover: none), (max-width: 900px) {
+    .del-btn, .add-slot-hint { opacity: 1; }
+    .del-btn { width: 24px; height: 24px; font-size: 15px; }
+  }
+
+  @media (max-width: 900px) {
+    :root {
+      --row-col-w: 58px;
+      --seat-col-w: minmax(118px, 1fr);
+    }
+    body {
+      padding: 10px;
+      gap: 10px;
+    }
+    .toolbar {
+      padding: 10px 12px;
+      gap: 8px;
+    }
+    .toolbar-group {
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .btn, .select-input, .step-btn {
+      min-height: 40px;
+    }
+    .mobile-only-btn { display: inline-flex; }
+    .sheet {
+      padding: 12px 10px;
+      border-radius: 14px;
+    }
+    .header {
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+    .header h1 { font-size: 18px; }
+    .grid-scroll-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+    .col-headers, .classroom-grid {
+      min-width: max-content;
+      gap: 8px;
+    }
+    .row-label {
+      position: sticky;
+      right: 0;
+      z-index: 4;
+      font-size: 12.5px;
+      box-shadow: -3px 0 8px rgba(15, 23, 42, 0.08);
+    }
+    .seat-name { font-size: 14px; }
+    .board-wrap {
+      padding-right: 0;
+      margin-top: 10px;
+    }
+    .board {
+      width: 94%;
+      font-size: 14px;
+      padding: 8px 12px;
+    }
+    body.mobile-list-mode .grid-scroll-wrap,
+    body.mobile-list-mode .board-wrap {
+      display: none;
+    }
+    body.mobile-list-mode .mobile-list-view {
+      display: flex;
+    }
+  }
+
   /* تنسيق الطباعة الصارم على ورقة A4 أفقية واحدة */
   @media print {
+    :root {
+      --row-col-w: 76px !important;
+      --seat-col-w: 1fr !important;
+    }
     html, body {
       width: 100% !important;
       height: 100% !important;
@@ -430,8 +564,20 @@
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
-    .toolbar, .hint-bar, .modal-backdrop, .del-btn, .add-slot-hint, .col-row-ctrl, .edit-only {
+    .toolbar, .hint-bar, .modal-backdrop, .del-btn, .add-slot-hint, .col-row-ctrl, .edit-only, .mobile-only-btn, .mobile-list-view {
       display: none !important;
+    }
+    .grid-scroll-wrap {
+      overflow: visible !important;
+      display: flex !important;
+    }
+    .col-headers, .classroom-grid {
+      min-width: 0 !important;
+      grid-template-columns: 76px repeat(var(--cols, 6), 1fr) !important;
+    }
+    .row-label {
+      position: static !important;
+      box-shadow: none !important;
     }
     .sheet {
       border: none !important;
@@ -512,6 +658,7 @@
       <button class="btn btn-secondary edit-only" onclick="loadFromGoogleSheets(false)">⬇️ استرجاع</button>
       <span id="syncStatus" style="font-size:12px;font-weight:800;color:#1E3A8A;padding:0 4px;"></span>
       <button class="btn btn-secondary edit-only" onclick="openSheetsConfigModal()">⚙️ ربط الشيت</button>
+      <button class="btn btn-secondary mobile-only-btn" id="mobileViewBtn" onclick="toggleMobileView()">📋 عرض الأعمدة</button>
       <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة / PDF (A4)</button>
       <button class="btn btn-secondary" id="authModeBtn" onclick="toggleEditAuth()">🔓 دخول التعديل</button>
     </div>
@@ -526,8 +673,12 @@
       <h1 id="sheetTitle" contenteditable="false" oninput="updateTitle(this.textContent)">توزيع طلاب الصف الثالث المتوسط</h1>
     </div>
 
-    <div class="col-headers" id="colHeaders"></div>
-    <div class="classroom-grid" id="grid"></div>
+    <div class="grid-scroll-wrap" id="gridScrollWrap">
+      <div class="col-headers" id="colHeaders"></div>
+      <div class="classroom-grid" id="grid"></div>
+    </div>
+
+    <div class="mobile-list-view" id="mobileListView"></div>
 
     <div class="board-wrap">
       <div class="board">السبورة</div>
@@ -1170,9 +1321,10 @@ function doPost(e) {
     document.getElementById("toggleNumsBtn").textContent = state.showNumbers ? "🔢 إخفاء الأرقام" : "🔢 إظهار الأرقام";
 
     const maxRows = getMaxRows(cls);
+    document.documentElement.style.setProperty("--cols", cls.cols);
 
     const colHeaders = document.getElementById("colHeaders");
-    colHeaders.style.gridTemplateColumns = `76px repeat(${cls.cols}, 1fr)`;
+    colHeaders.style.gridTemplateColumns = `var(--row-col-w, 76px) repeat(${cls.cols}, var(--seat-col-w, 1fr))`;
     colHeaders.innerHTML = `<div></div>` + Array.from({ length: cls.cols }, (_, i) => {
       const colNum = i + 1;
       const colR = getColRows(cls, colNum);
@@ -1187,7 +1339,7 @@ function doPost(e) {
     }).join("");
 
     const grid = document.getElementById("grid");
-    grid.style.gridTemplateColumns = `76px repeat(${cls.cols}, 1fr)`;
+    grid.style.gridTemplateColumns = `var(--row-col-w, 76px) repeat(${cls.cols}, var(--seat-col-w, 1fr))`;
     grid.style.gridTemplateRows = `repeat(${maxRows}, minmax(76px, 1fr))`;
     grid.innerHTML = "";
 
@@ -1349,6 +1501,114 @@ function doPost(e) {
 
         grid.appendChild(slot);
       }
+    }
+    renderMobileListView(cls, deskNumbers, doorKeys);
+  }
+
+  let isMobileListMode = false;
+  function toggleMobileView() {
+    isMobileListMode = !isMobileListMode;
+    document.body.classList.toggle("mobile-list-mode", isMobileListMode);
+    const btn = document.getElementById("mobileViewBtn");
+    if (btn) btn.textContent = isMobileListMode ? "🗺️ عرض الكروكي" : "📋 عرض الأعمدة";
+  }
+
+  function renderMobileListView(cls, deskNumbers, doorKeys) {
+    const container = document.getElementById("mobileListView");
+    if (!container) return;
+    container.innerHTML = "";
+    for (let col = 1; col <= cls.cols; col++) {
+      const colR = getColRows(cls, col);
+      const card = document.createElement("div");
+      card.className = "mobile-col-card";
+
+      const header = document.createElement("div");
+      header.className = "mobile-col-header";
+      header.innerHTML = `
+        <span>العمود ${col}</span>
+        <div class="col-row-ctrl edit-only">
+          <button type="button" class="mini-step-btn" onclick="stepColRows(${col}, -1)">−</button>
+          <span>${colR} صف</span>
+          <button type="button" class="mini-step-btn" onclick="stepColRows(${col}, 1)">+</button>
+        </div>
+      `;
+      card.appendChild(header);
+
+      const items = document.createElement("div");
+      items.className = "mobile-col-items";
+
+      for (let r = colR; r >= 1; r--) {
+        const key = `${col}-${r}`;
+        const rowWrap = document.createElement("div");
+        rowWrap.className = "mobile-seat-row";
+
+        const tag = document.createElement("div");
+        tag.className = "mobile-row-tag";
+        tag.textContent = `صف ${r}`;
+        rowWrap.appendChild(tag);
+
+        if (key === cls.teacherKey) {
+          const desk = document.createElement("div");
+          desk.className = "special-card teacher-desk" + (selectedItem?.key === key ? " seat-selected" : "");
+          desk.innerHTML = `<div class="special-title">طاولة المعلم</div>`;
+          if (isEditMode) {
+            desk.addEventListener("click", () => {
+              selectedItem = selectedItem?.key === key ? null : { type: "teacher", key };
+              render();
+            });
+          }
+          rowWrap.appendChild(desk);
+        } else if (doorKeys.includes(key)) {
+          const door = document.createElement("div");
+          door.className = "special-card door-card" + (selectedItem?.key === cls.doorTopKey ? " seat-selected" : "");
+          door.innerHTML = `<div class="special-title">باب الفصل</div>`;
+          if (isEditMode) {
+            door.addEventListener("click", () => {
+              selectedItem = selectedItem?.key === cls.doorTopKey ? null : { type: "door", key: cls.doorTopKey };
+              render();
+            });
+          }
+          rowWrap.appendChild(door);
+        } else {
+          const studentName = cls.seats[key];
+          const slot = document.createElement("div");
+          if (studentName) {
+            slot.className = "seat-slot seat-filled" + (selectedItem?.key === key ? " seat-selected" : "");
+            slot.innerHTML = `
+              <span class="desk-badge">طاولة ${deskNumbers[key]}</span>
+              <button class="del-btn" title="حذف الطالب" onclick="event.stopPropagation(); deleteStudent('${key}')">×</button>
+              <div class="seat-name">${studentName}</div>
+            `;
+          } else {
+            slot.className = "seat-slot seat-empty";
+            slot.innerHTML = `<span class="add-slot-hint">+</span>`;
+          }
+          if (isEditMode) {
+            slot.addEventListener("click", () => {
+              if (!selectedItem) {
+                if (studentName) {
+                  selectedItem = { type: "seat", key };
+                  render();
+                } else {
+                  openAddStudentModal(key);
+                }
+              } else if (selectedItem.key === key) {
+                selectedItem = null;
+                render();
+              } else {
+                const src = selectedItem;
+                selectedItem = null;
+                handleMove(src, key);
+              }
+            });
+          }
+          rowWrap.appendChild(slot);
+        }
+        items.appendChild(rowWrap);
+      }
+
+      card.appendChild(items);
+      container.appendChild(card);
     }
   }
 
