@@ -154,6 +154,55 @@
     font-size: 14px;
     padding: 7px 6px;
     border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .col-row-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 999px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #1E3A8A;
+  }
+  .mini-step-btn, .step-btn {
+    border: 1px solid #CBD5E1;
+    background: #F1F5F9;
+    color: #0F172A;
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s;
+  }
+  .mini-step-btn {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0;
+  }
+  .step-btn {
+    width: 28px;
+    height: 30px;
+    border-radius: 7px;
+    font-size: 15px;
+    padding: 0;
+  }
+  .mini-step-btn:hover, .step-btn:hover { background: #DBEAFE; border-color: #93C5FD; }
+  .seat-disabled {
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .classroom-grid {
@@ -381,7 +430,7 @@
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
-    .toolbar, .hint-bar, .modal-backdrop, .del-btn, .add-slot-hint {
+    .toolbar, .hint-bar, .modal-backdrop, .del-btn, .add-slot-hint, .col-row-ctrl, .edit-only {
       display: none !important;
     }
     .sheet {
@@ -443,9 +492,13 @@
 
     <div class="toolbar-group edit-only-group edit-only">
       <label for="colsInput">الأعمدة:</label>
-      <input id="colsInput" type="number" min="3" max="8" class="num-input" onchange="updateDimensions()">
-      <label for="rowsInput">الصفوف:</label>
-      <input id="rowsInput" type="number" min="3" max="7" class="num-input" onchange="updateDimensions()">
+      <button type="button" class="step-btn" title="إنقاص عمود" onclick="stepCols(-1)">−</button>
+      <input id="colsInput" type="number" min="2" max="10" class="num-input" onchange="updateDimensions()">
+      <button type="button" class="step-btn" title="زيادة عمود" onclick="stepCols(1)">+</button>
+      <label for="rowsInput">صفوف الكل:</label>
+      <button type="button" class="step-btn" title="إنقاص صف للجميع" onclick="stepAllRows(-1)">−</button>
+      <input id="rowsInput" type="number" min="1" max="8" class="num-input" onchange="updateAllRows()">
+      <button type="button" class="step-btn" title="زيادة صف للجميع" onclick="stepAllRows(1)">+</button>
       <button class="btn btn-secondary" id="toggleNumsBtn" onclick="toggleDeskNumbers()">🔢 إخفاء الأرقام</button>
     </div>
 
@@ -576,12 +629,16 @@ function doPost(e) {
   const STORAGE_KEY = "school_seating_multi_v2";
 
   // توزيع تلقائي يبدأ من الأعلى (الصف العلوي أولاً) ومن اليمين لليسار
-  function autoDistribute(names, cols, rows, teacherKey, doorKeys) {
+  function autoDistribute(names, cols, rows, teacherKey, doorKeys, colRows = null) {
     const seats = {};
     const blocked = new Set([teacherKey, ...doorKeys]);
+    const getCR = (c) => (colRows && colRows[c] != null ? colRows[c] : rows);
+    let maxR = rows;
+    for (let c = 1; c <= cols; c++) maxR = Math.max(maxR, getCR(c));
     let idx = 0;
-    for (let row = rows; row >= 1 && idx < names.length; row--) {
+    for (let row = maxR; row >= 1 && idx < names.length; row--) {
       for (let col = 1; col <= cols && idx < names.length; col++) {
+        if (row > getCR(col)) continue;
         const key = `${col}-${row}`;
         if (!blocked.has(key)) {
           seats[key] = names[idx++];
@@ -837,12 +894,135 @@ function doPost(e) {
     saveState();
   }
 
+  function getColRows(cls, col) {
+    if (cls.colRows && cls.colRows[col] != null) return cls.colRows[col];
+    return cls.rows;
+  }
+
+  function getMaxRows(cls) {
+    let m = 1;
+    for (let c = 1; c <= cls.cols; c++) {
+      m = Math.max(m, getColRows(cls, c));
+    }
+    return m;
+  }
+
+  function relocateOutOfBounds(cls) {
+    // تنظيف أي مفاتيح أعمدة خارج النطاق
+    if (cls.colRows) {
+      Object.keys(cls.colRows).forEach((k) => {
+        if (Number(k) > cls.cols) delete cls.colRows[k];
+      });
+    }
+
+    const isCellValid = (c, r) => c >= 1 && c <= cls.cols && r >= 1 && r <= getColRows(cls, c);
+    const maxR = getMaxRows(cls);
+    const displaced = [];
+
+    // جمع الطلاب خارج النطاق
+    Object.keys(cls.seats).forEach((k) => {
+      const [c, r] = k.split("-").map(Number);
+      if (!isCellValid(c, r)) {
+        displaced.push(cls.seats[k]);
+        delete cls.seats[k];
+      }
+    });
+
+    // التحقق من طاولة المعلم
+    const [tc, tr] = cls.teacherKey.split("-").map(Number);
+    if (!isCellValid(tc, tr)) {
+      const newTc = Math.min(tc, cls.cols);
+      const newTr = Math.min(tr, getColRows(cls, newTc));
+      const newTKey = `${newTc}-${newTr}`;
+      if (cls.seats[newTKey]) {
+        displaced.push(cls.seats[newTKey]);
+        delete cls.seats[newTKey];
+      }
+      cls.teacherKey = newTKey;
+    }
+
+    // التحقق من باب الفصل
+    let [dc, dr] = cls.doorTopKey.split("-").map(Number);
+    if (dc > cls.cols) dc = cls.cols;
+    const dColMax = getColRows(cls, dc);
+    if (dr > dColMax) dr = dColMax;
+    if (`${dc}-${dr}` === cls.teacherKey) {
+      dc = cls.cols > 1 && dc === 1 ? 2 : (dc > 1 ? dc - 1 : 1);
+      dr = Math.min(dr, getColRows(cls, dc));
+    }
+    cls.doorTopKey = `${dc}-${dr}`;
+    if ((cls.doorHeight || 2) === 2 && (dr <= 1 || `${dc}-${dr - 1}` === cls.teacherKey)) {
+      cls.doorHeight = 1;
+    }
+
+    const doorKeys = getDoorCoveredKeys(cls);
+    for (const k of doorKeys) {
+      if (cls.seats[k]) {
+        displaced.push(cls.seats[k]);
+        delete cls.seats[k];
+      }
+    }
+
+    // إعادة تسكين الطلاب المتأثرين في أقرب مقعد شاغر
+    for (const name of displaced) {
+      let placed = false;
+      for (let r = maxR; r >= 1 && !placed; r--) {
+        for (let c = 1; c <= cls.cols && !placed; c++) {
+          if (!isCellValid(c, r)) continue;
+          const k = `${c}-${r}`;
+          if (k !== cls.teacherKey && !doorKeys.includes(k) && !cls.seats[k]) {
+            cls.seats[k] = name;
+            placed = true;
+          }
+        }
+      }
+    }
+  }
+
+  function stepCols(delta) {
+    const inp = document.getElementById("colsInput");
+    const cls = getActiveClass();
+    const cur = parseInt(inp.value, 10) || cls.cols;
+    inp.value = Math.max(2, Math.min(10, cur + delta));
+    updateDimensions();
+  }
+
   function updateDimensions() {
     const cls = getActiveClass();
-    const newCols = Math.max(3, Math.min(8, parseInt(document.getElementById("colsInput").value, 10) || cls.cols));
-    const newRows = Math.max(3, Math.min(7, parseInt(document.getElementById("rowsInput").value, 10) || cls.rows));
+    const newCols = Math.max(2, Math.min(10, parseInt(document.getElementById("colsInput").value, 10) || cls.cols));
     cls.cols = newCols;
+    relocateOutOfBounds(cls);
+    saveState();
+    render();
+  }
+
+  function stepAllRows(delta) {
+    const inp = document.getElementById("rowsInput");
+    const cls = getActiveClass();
+    const cur = parseInt(inp.value, 10) || cls.rows;
+    inp.value = Math.max(1, Math.min(8, cur + delta));
+    updateAllRows();
+  }
+
+  function updateAllRows() {
+    const cls = getActiveClass();
+    const newRows = Math.max(1, Math.min(8, parseInt(document.getElementById("rowsInput").value, 10) || cls.rows));
     cls.rows = newRows;
+    cls.colRows = {};
+    relocateOutOfBounds(cls);
+    saveState();
+    render();
+  }
+
+  function stepColRows(col, delta) {
+    const cls = getActiveClass();
+    const cur = getColRows(cls, col);
+    const next = Math.max(1, Math.min(8, cur + delta));
+    if (next === cur) return;
+    cls.colRows = cls.colRows || {};
+    if (next === cls.rows) delete cls.colRows[col];
+    else cls.colRows[col] = next;
+    relocateOutOfBounds(cls);
     saveState();
     render();
   }
@@ -892,7 +1072,7 @@ function doPost(e) {
       let newTop = targetKey;
       let newHeight = 1;
 
-      if (cls.rows >= 2) {
+      if (getColRows(cls, tc) >= 2) {
         if (tr > 1 && `${tc}-${tr - 1}` !== cls.teacherKey) {
           newTop = targetKey;
           newKeys = [targetKey, `${tc}-${tr - 1}`];
@@ -913,15 +1093,17 @@ function doPost(e) {
         }
       }
       const freed = oldDoorKeys.filter((k) => !newKeys.includes(k));
+      const maxR = getMaxRows(cls);
       for (const name of displaced) {
         const dst = freed.shift();
         if (dst) {
           cls.seats[dst] = name;
         } else {
           // أول مقعد شاغر
-          for (let r = cls.rows; r >= 1; r--) {
+          for (let r = maxR; r >= 1; r--) {
             let placed = false;
             for (let c = 1; c <= cls.cols; c++) {
+              if (r > getColRows(cls, c)) continue;
               const fk = `${c}-${r}`;
               if (fk !== cls.teacherKey && !newKeys.includes(fk) && !cls.seats[fk]) {
                 cls.seats[fk] = name;
@@ -951,7 +1133,8 @@ function doPost(e) {
     const map = {};
     let n = 1;
     for (let col = 1; col <= cls.cols; col++) {
-      for (let row = 1; row <= cls.rows; row++) {
+      const colR = getColRows(cls, col);
+      for (let row = 1; row <= colR; row++) {
         const key = `${col}-${row}`;
         if (cls.seats[key]) map[key] = n++;
       }
@@ -986,22 +1169,33 @@ function doPost(e) {
     sheet.classList.toggle("no-nums", !state.showNumbers);
     document.getElementById("toggleNumsBtn").textContent = state.showNumbers ? "🔢 إخفاء الأرقام" : "🔢 إظهار الأرقام";
 
+    const maxRows = getMaxRows(cls);
+
     const colHeaders = document.getElementById("colHeaders");
     colHeaders.style.gridTemplateColumns = `76px repeat(${cls.cols}, 1fr)`;
-    colHeaders.innerHTML = `<div></div>` + Array.from({ length: cls.cols }, (_, i) =>
-      `<div class="col-head">العمود ${i + 1}</div>`
-    ).join("");
+    colHeaders.innerHTML = `<div></div>` + Array.from({ length: cls.cols }, (_, i) => {
+      const colNum = i + 1;
+      const colR = getColRows(cls, colNum);
+      return `<div class="col-head">
+        <div>العمود ${colNum}</div>
+        <div class="col-row-ctrl edit-only">
+          <button type="button" class="mini-step-btn" title="إنقاص صف في العمود ${colNum}" onclick="stepColRows(${colNum}, -1)">−</button>
+          <span>${colR} صف</span>
+          <button type="button" class="mini-step-btn" title="زيادة صف في العمود ${colNum}" onclick="stepColRows(${colNum}, 1)">+</button>
+        </div>
+      </div>`;
+    }).join("");
 
     const grid = document.getElementById("grid");
     grid.style.gridTemplateColumns = `76px repeat(${cls.cols}, 1fr)`;
-    grid.style.gridTemplateRows = `repeat(${cls.rows}, minmax(76px, 1fr))`;
+    grid.style.gridTemplateRows = `repeat(${maxRows}, minmax(76px, 1fr))`;
     grid.innerHTML = "";
 
     const deskNumbers = getDeskNumbers(cls);
     const doorKeys = getDoorCoveredKeys(cls);
 
-    for (let vrow = 1; vrow <= cls.rows; vrow++) {
-      const logicalRow = cls.rows + 1 - vrow;
+    for (let vrow = 1; vrow <= maxRows; vrow++) {
+      const logicalRow = maxRows + 1 - vrow;
 
       const rowLabel = document.createElement("div");
       rowLabel.className = "row-label";
@@ -1013,6 +1207,15 @@ function doPost(e) {
       for (let col = 1; col <= cls.cols; col++) {
         const gcol = col + 1;
         const key = `${col}-${logicalRow}`;
+
+        if (logicalRow > getColRows(cls, col)) {
+          const disabledSlot = document.createElement("div");
+          disabledSlot.className = "seat-slot seat-disabled";
+          disabledSlot.style.gridColumn = String(gcol);
+          disabledSlot.style.gridRow = String(vrow);
+          grid.appendChild(disabledSlot);
+          continue;
+        }
 
         if (key === cls.teacherKey) {
           const desk = document.createElement("div");
@@ -1160,7 +1363,8 @@ function doPost(e) {
     const cls = getActiveClass();
     const list = [];
     for (let c = 1; c <= cls.cols; c++) {
-      for (let r = 1; r <= cls.rows; r++) {
+      const colR = getColRows(cls, c);
+      for (let r = 1; r <= colR; r++) {
         const k = `${c}-${r}`;
         if (cls.seats[k]) list.push(cls.seats[k]);
       }
@@ -1205,8 +1409,10 @@ function doPost(e) {
       cls.seats[pendingAddSeatKey] = name;
     } else {
       let placed = false;
-      for (let r = cls.rows; r >= 1 && !placed; r--) {
+      const maxR = getMaxRows(cls);
+      for (let r = maxR; r >= 1 && !placed; r--) {
         for (let c = 1; c <= cls.cols && !placed; c++) {
+          if (r > getColRows(cls, c)) continue;
           const k = `${c}-${r}`;
           if (k !== cls.teacherKey && !doorKeys.includes(k) && !cls.seats[k]) {
             cls.seats[k] = name;
@@ -1254,7 +1460,8 @@ function doPost(e) {
     Object.values(state.classes).forEach((cls) => {
       let desk = 1;
       for (let c = 1; c <= cls.cols; c++) {
-        for (let r = 1; r <= cls.rows; r++) {
+        const colR = getColRows(cls, c);
+        for (let r = 1; r <= colR; r++) {
           const k = `${c}-${r}`;
           if (cls.seats[k]) {
             rows.push([cls.name, String(desk++), String(c), String(r), cls.seats[k]]);
@@ -1344,7 +1551,7 @@ function doPost(e) {
     const names = document.getElementById("editStudentsArea").value
       .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const doorKeys = getDoorCoveredKeys(cls);
-    cls.seats = autoDistribute(names, cls.cols, cls.rows, cls.teacherKey, doorKeys);
+    cls.seats = autoDistribute(names, cls.cols, cls.rows, cls.teacherKey, doorKeys, cls.colRows || null);
     saveState();
     closeModals();
     render();
