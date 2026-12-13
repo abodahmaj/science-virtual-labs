@@ -444,8 +444,9 @@
       <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📂 فتح ملف</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)">
       <button class="btn btn-secondary" onclick="resetCurrentClass()">↺ استعادة الافتراضي</button>
-      <button class="btn btn-accent" onclick="saveToGoogleSheets()">☁️ حفظ في Google Sheets</button>
-      <button class="btn btn-secondary" onclick="loadFromGoogleSheets()">⬇️ استرجاع</button>
+      <button class="btn btn-accent" onclick="saveToGoogleSheets(false)">☁️ حفظ في Google Sheets</button>
+      <button class="btn btn-secondary" onclick="loadFromGoogleSheets(false)">⬇️ استرجاع</button>
+      <span id="syncStatus" style="font-size:12px;font-weight:800;color:#1E3A8A;padding:0 4px;"></span>
       <button class="btn btn-secondary" onclick="openSheetsConfigModal()">⚙️ ربط الشيت</button>
       <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة / PDF (A4)</button>
     </div>
@@ -740,8 +741,18 @@ function doPost(e) {
     return structuredClone(DEFAULT_DATA);
   }
 
+  let autoSaveTimer = null;
+
+  function setSyncStatus(msg, color = "#1E3A8A") {
+    const el = document.getElementById("syncStatus");
+    if (el) { el.textContent = msg; el.style.color = color; }
+  }
+
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    clearTimeout(autoSaveTimer);
+    setSyncStatus("⏳ جاري الحفظ التلقائي...", "#B45309");
+    autoSaveTimer = setTimeout(() => { saveToGoogleSheets(true); }, 1500);
   }
 
   function getActiveClass() {
@@ -1183,47 +1194,55 @@ function doPost(e) {
     return rows;
   }
 
-  async function saveToGoogleSheets() {
+  async function saveToGoogleSheets(silent = false) {
     const url = getGasUrl();
     if (!url) {
-      openSheetsConfigModal();
+      if (!silent) openSheetsConfigModal();
       return;
     }
     try {
+      setSyncStatus("⏳ جاري الحفظ في الشيت...", "#B45309");
       await fetch(url, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ state, rows: buildTabularRows() })
       });
-      alert("✅ تم إرسال التوزيع لحفظه في Google Sheets بنجاح!");
+      setSyncStatus("✅ محفوظ في Google Sheets", "#047857");
+      if (!silent) alert("✅ تم حفظ التوزيع في Google Sheets بنجاح!");
     } catch (e) {
-      alert("❌ تعذر الاتصال بـ Google Sheets: " + e.message);
+      setSyncStatus("⚠️ تعذر الحفظ السحابي", "#B91C1C");
+      if (!silent) alert("❌ تعذر الاتصال بـ Google Sheets: " + e.message);
     }
   }
 
-  async function loadFromGoogleSheets() {
+  async function loadFromGoogleSheets(silent = false) {
     const url = getGasUrl();
     if (!url) {
-      openSheetsConfigModal();
+      if (!silent) openSheetsConfigModal();
       return;
     }
     try {
+      if (!silent) setSyncStatus("⏳ جاري الاسترجاع...", "#B45309");
       const res = await fetch(url);
       const json = await res.json();
       if (json && json.status === "ok" && json.data) {
         const parsed = typeof json.data === "string" ? JSON.parse(json.data) : json.data;
         if (parsed && parsed.classes) {
           state = parsed;
-          saveState();
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           render();
-          alert("✅ تم استرجاع التوزيع من Google Sheets بنجاح!");
+          setSyncStatus("☁️ متزامن مع Google Sheets", "#047857");
+          if (!silent) alert("✅ تم استرجاع التوزيع من Google Sheets بنجاح!");
           return;
         }
       }
-      alert("⚠️ لم يتم العثور على بيانات محفوظة في الشيت بعد.");
+      if (!silent) alert("⚠️ لم يتم العثور على بيانات محفوظة في الشيت بعد.");
     } catch (e) {
-      alert("❌ تعذر القراءة من Google Sheets: " + e.message);
+      if (!silent) {
+        setSyncStatus("⚠️ تعذر الاسترجاع", "#B91C1C");
+        alert("❌ تعذر القراءة من Google Sheets: " + e.message);
+      }
     }
   }
 
@@ -1288,6 +1307,7 @@ function doPost(e) {
   }
 
   render();
+  loadFromGoogleSheets(true);
 </script>
 </body>
 </html>
