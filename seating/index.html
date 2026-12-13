@@ -99,6 +99,17 @@
     padding: 0 4px;
   }
 
+  .edit-only { display: none !important; }
+  body.edit-mode .edit-only { display: inline-flex !important; }
+  body.edit-mode .edit-only-block { display: block !important; }
+  body.edit-mode .edit-only-group { display: flex !important; }
+
+  body:not(.edit-mode) .seat-filled { cursor: default; }
+  body:not(.edit-mode) .seat-empty { cursor: default; border-style: solid; border-color: transparent; background: transparent; }
+  body:not(.edit-mode) .special-card { cursor: default; }
+  body:not(.edit-mode) .del-btn,
+  body:not(.edit-mode) .add-slot-hint { display: none !important; }
+
   /* لوحة الكروكي الرئيسية */
   .sheet {
     background: #F8FAFC;
@@ -426,11 +437,11 @@
     <div class="toolbar-group">
       <label for="classSelect">الفصل:</label>
       <select id="classSelect" class="select-input" onchange="switchClass(this.value)"></select>
-      <button class="btn btn-accent" onclick="openAddClassModal()">+ فصل جديد</button>
-      <button class="btn btn-accent" onclick="openAddStudentModal()">+ إضافة طالب</button>
+      <button class="btn btn-accent edit-only" onclick="openAddClassModal()">+ فصل جديد</button>
+      <button class="btn btn-accent edit-only" onclick="openAddStudentModal()">+ إضافة طالب</button>
     </div>
 
-    <div class="toolbar-group">
+    <div class="toolbar-group edit-only-group edit-only">
       <label for="colsInput">الأعمدة:</label>
       <input id="colsInput" type="number" min="3" max="8" class="num-input" onchange="updateDimensions()">
       <label for="rowsInput">الصفوف:</label>
@@ -439,26 +450,27 @@
     </div>
 
     <div class="toolbar-group">
-      <button class="btn btn-secondary" onclick="openImportModal()">📋 تعديل/لصق الأسماء</button>
-      <button class="btn btn-secondary" onclick="exportJson()">💾 حفظ ملف</button>
-      <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📂 فتح ملف</button>
+      <button class="btn btn-secondary edit-only" onclick="openImportModal()">📋 تعديل/لصق الأسماء</button>
+      <button class="btn btn-secondary edit-only" onclick="exportJson()">💾 حفظ ملف</button>
+      <button class="btn btn-secondary edit-only" onclick="document.getElementById('importFile').click()">📂 فتح ملف</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)">
-      <button class="btn btn-secondary" onclick="resetCurrentClass()">↺ استعادة الافتراضي</button>
-      <button class="btn btn-accent" onclick="saveToGoogleSheets(false)">☁️ حفظ في Google Sheets</button>
-      <button class="btn btn-secondary" onclick="loadFromGoogleSheets(false)">⬇️ استرجاع</button>
+      <button class="btn btn-secondary edit-only" onclick="resetCurrentClass()">↺ استعادة الافتراضي</button>
+      <button class="btn btn-accent edit-only" onclick="saveToGoogleSheets(false)">☁️ حفظ في Google Sheets</button>
+      <button class="btn btn-secondary edit-only" onclick="loadFromGoogleSheets(false)">⬇️ استرجاع</button>
       <span id="syncStatus" style="font-size:12px;font-weight:800;color:#1E3A8A;padding:0 4px;"></span>
-      <button class="btn btn-secondary" onclick="openSheetsConfigModal()">⚙️ ربط الشيت</button>
+      <button class="btn btn-secondary edit-only" onclick="openSheetsConfigModal()">⚙️ ربط الشيت</button>
       <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة / PDF (A4)</button>
+      <button class="btn btn-secondary" id="authModeBtn" onclick="toggleEditAuth()">🔓 دخول التعديل</button>
     </div>
   </div>
 
-  <div class="hint-bar">
-    💡 اسحب أي طالب (أو طاولة المعلم / باب الفصل) وأفلته في أي خانة، أو انقر للتحديد ثم انقر على الموقع الجديد. يمكنك النقر على العنوان لتعديله مباشرة.
+  <div class="hint-bar edit-only edit-only-block">
+    💡 وضع التعديل مفعّل: اسحب أي طالب (أو طاولة المعلم / باب الفصل) وأفلته في أي خانة، أو انقر للتحديد ثم انقر على الموقع الجديد. يمكنك النقر على العنوان لتعديله مباشرة.
   </div>
 
   <div class="sheet" id="sheet">
     <div class="header">
-      <h1 id="sheetTitle" contenteditable="true" oninput="updateTitle(this.textContent)">توزيع طلاب الصف الثالث المتوسط</h1>
+      <h1 id="sheetTitle" contenteditable="false" oninput="updateTitle(this.textContent)">توزيع طلاب الصف الثالث المتوسط</h1>
     </div>
 
     <div class="col-headers" id="colHeaders"></div>
@@ -490,6 +502,20 @@
       <div class="modal-actions">
         <button class="btn btn-secondary" onclick="closeModals()">إلغاء</button>
         <button class="btn btn-primary" onclick="confirmEditStudents()">تحديث القائمة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الرقم السري لوضع التعديل -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal" style="max-width:380px;">
+      <h2>دخول وضع التعديل</h2>
+      <p style="font-size:13px;color:#475569;">أدخل الرقم السري لتفعيل تعديل توزيع الطلاب والأعمدة:</p>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="الرقم السري..." onkeydown="if(event.key==='Enter') verifyPin()">
+      <div id="pinError" style="font-size:12.5px;font-weight:800;color:#B91C1C;display:none;">الرقم السري غير صحيح.</div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModals()">إلغاء</button>
+        <button class="btn btn-primary" onclick="verifyPin()">دخول</button>
       </div>
     </div>
   </div>
@@ -726,6 +752,45 @@ function doPost(e) {
     }
   };
 
+  const EDIT_PIN = "7295";
+  let isEditMode = false;
+
+  function setEditMode(enabled) {
+    isEditMode = enabled;
+    selectedItem = null;
+    document.body.classList.toggle("edit-mode", enabled);
+    const titleEl = document.getElementById("sheetTitle");
+    if (titleEl) titleEl.contentEditable = enabled ? "true" : "false";
+    const authBtn = document.getElementById("authModeBtn");
+    if (authBtn) {
+      authBtn.textContent = enabled ? "🔒 قفل التعديل" : "🔓 دخول التعديل";
+      authBtn.className = enabled ? "btn btn-accent" : "btn btn-secondary";
+    }
+    render();
+  }
+
+  function toggleEditAuth() {
+    if (isEditMode) {
+      setEditMode(false);
+    } else {
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").style.display = "none";
+      document.getElementById("pinModal").classList.add("open");
+      setTimeout(() => document.getElementById("pinInput").focus(), 50);
+    }
+  }
+
+  function verifyPin() {
+    const val = document.getElementById("pinInput").value.trim();
+    if (val === EDIT_PIN) {
+      closeModals();
+      setEditMode(true);
+    } else {
+      document.getElementById("pinError").style.display = "block";
+      document.getElementById("pinInput").select();
+    }
+  }
+
   let state = loadState();
   let selectedItem = null; // { type: 'seat'|'teacher'|'door', key: string }
   let dragItem = null;
@@ -954,7 +1019,7 @@ function doPost(e) {
           desk.className = "special-card teacher-desk" + (selectedItem?.key === key ? " seat-selected" : "");
           desk.style.gridColumn = String(gcol);
           desk.style.gridRow = String(vrow);
-          desk.draggable = true;
+          desk.draggable = isEditMode;
           desk.innerHTML = `
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="6" width="18" height="4" rx="1"/>
@@ -962,30 +1027,31 @@ function doPost(e) {
             </svg>
             <div class="special-title">طاولة المعلم</div>
           `;
-          desk.addEventListener("click", () => {
-            selectedItem = selectedItem?.key === key ? null : { type: "teacher", key };
-            render();
-          });
-          desk.addEventListener("dragstart", () => { dragItem = { type: "teacher", key }; });
-          desk.addEventListener("dragover", (e) => { e.preventDefault(); desk.classList.add("seat-drag-over"); });
-          desk.addEventListener("dragleave", () => desk.classList.remove("seat-drag-over"));
-          desk.addEventListener("drop", (e) => {
-            e.preventDefault();
-            desk.classList.remove("seat-drag-over");
-            if (dragItem && dragItem.type === "seat") {
-              // تبديل طالب مع طاولة المعلم
-              const sKey = dragItem.key;
-              const sName = cls.seats[sKey];
-              if (sName) {
-                delete cls.seats[sKey];
-                cls.seats[key] = sName;
-                cls.teacherKey = sKey;
-                saveState();
-                render();
+          if (isEditMode) {
+            desk.addEventListener("click", () => {
+              selectedItem = selectedItem?.key === key ? null : { type: "teacher", key };
+              render();
+            });
+            desk.addEventListener("dragstart", () => { dragItem = { type: "teacher", key }; });
+            desk.addEventListener("dragover", (e) => { e.preventDefault(); desk.classList.add("seat-drag-over"); });
+            desk.addEventListener("dragleave", () => desk.classList.remove("seat-drag-over"));
+            desk.addEventListener("drop", (e) => {
+              e.preventDefault();
+              desk.classList.remove("seat-drag-over");
+              if (dragItem && dragItem.type === "seat") {
+                const sKey = dragItem.key;
+                const sName = cls.seats[sKey];
+                if (sName) {
+                  delete cls.seats[sKey];
+                  cls.seats[key] = sName;
+                  cls.teacherKey = sKey;
+                  saveState();
+                  render();
+                }
               }
-            }
-            dragItem = null;
-          });
+              dragItem = null;
+            });
+          }
           grid.appendChild(desk);
           continue;
         }
@@ -996,7 +1062,7 @@ function doPost(e) {
           door.style.gridColumn = String(gcol);
           const span = doorKeys.length === 2 ? 2 : 1;
           door.style.gridRow = `${vrow} / span ${span}`;
-          door.draggable = true;
+          door.draggable = isEditMode;
           door.innerHTML = `
             <div class="door-arc"></div>
             <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
@@ -1006,11 +1072,13 @@ function doPost(e) {
             </svg>
             <div class="special-title">باب الفصل</div>
           `;
-          door.addEventListener("click", () => {
-            selectedItem = selectedItem?.key === key ? null : { type: "door", key };
-            render();
-          });
-          door.addEventListener("dragstart", () => { dragItem = { type: "door", key }; });
+          if (isEditMode) {
+            door.addEventListener("click", () => {
+              selectedItem = selectedItem?.key === key ? null : { type: "door", key };
+              render();
+            });
+            door.addEventListener("dragstart", () => { dragItem = { type: "door", key }; });
+          }
           grid.appendChild(door);
           continue;
         }
@@ -1026,7 +1094,7 @@ function doPost(e) {
 
         if (studentName) {
           slot.className = "seat-slot seat-filled" + (selectedItem?.key === key ? " seat-selected" : "");
-          slot.draggable = true;
+          slot.draggable = isEditMode;
           slot.innerHTML = `
             <span class="desk-badge">طاولة ${deskNumbers[key]}</span>
             <button class="del-btn" title="حذف الطالب" onclick="event.stopPropagation(); deleteStudent('${key}')">×</button>
@@ -1037,42 +1105,44 @@ function doPost(e) {
           slot.innerHTML = `<span class="add-slot-hint" title="إضافة طالب هنا">+</span>`;
         }
 
-        slot.addEventListener("click", () => {
-          if (!selectedItem) {
-            if (studentName) {
-              selectedItem = { type: "seat", key };
+        if (isEditMode) {
+          slot.addEventListener("click", () => {
+            if (!selectedItem) {
+              if (studentName) {
+                selectedItem = { type: "seat", key };
+                render();
+              } else {
+                openAddStudentModal(key);
+              }
+            } else if (selectedItem.key === key) {
+              selectedItem = null;
               render();
             } else {
-              openAddStudentModal(key);
+              const src = selectedItem;
+              selectedItem = null;
+              handleMove(src, key);
             }
-          } else if (selectedItem.key === key) {
-            selectedItem = null;
-            render();
-          } else {
-            const src = selectedItem;
-            selectedItem = null;
-            handleMove(src, key);
-          }
-        });
+          });
 
-        slot.addEventListener("dragstart", (e) => {
-          if (!studentName) { e.preventDefault(); return; }
-          dragItem = { type: "seat", key };
-        });
-        slot.addEventListener("dragover", (e) => {
-          e.preventDefault();
-          slot.classList.add("seat-drag-over");
-        });
-        slot.addEventListener("dragleave", () => slot.classList.remove("seat-drag-over"));
-        slot.addEventListener("drop", (e) => {
-          e.preventDefault();
-          slot.classList.remove("seat-drag-over");
-          if (dragItem) {
-            selectedItem = null;
-            handleMove(dragItem, key);
-          }
-          dragItem = null;
-        });
+          slot.addEventListener("dragstart", (e) => {
+            if (!studentName) { e.preventDefault(); return; }
+            dragItem = { type: "seat", key };
+          });
+          slot.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            slot.classList.add("seat-drag-over");
+          });
+          slot.addEventListener("dragleave", () => slot.classList.remove("seat-drag-over"));
+          slot.addEventListener("drop", (e) => {
+            e.preventDefault();
+            slot.classList.remove("seat-drag-over");
+            if (dragItem) {
+              selectedItem = null;
+              handleMove(dragItem, key);
+            }
+            dragItem = null;
+          });
+        }
 
         grid.appendChild(slot);
       }
@@ -1104,6 +1174,7 @@ function doPost(e) {
     document.getElementById("importModal").classList.remove("open");
     document.getElementById("sheetsModal").classList.remove("open");
     document.getElementById("addStudentModal").classList.remove("open");
+    document.getElementById("pinModal").classList.remove("open");
   }
 
   let pendingAddSeatKey = null;
