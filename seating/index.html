@@ -235,6 +235,37 @@
   .no-nums .desk-badge { display: none; }
   .no-nums .seat-name { margin-top: 0; }
 
+  .del-btn {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: #FEE2E2;
+    color: #B91C1C;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease, background 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .seat-filled:hover .del-btn { opacity: 1; }
+  .del-btn:hover { background: #FCA5A5; }
+  .add-slot-hint {
+    font-size: 20px;
+    font-weight: 800;
+    color: #94A3B8;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .seat-empty:hover .add-slot-hint { opacity: 1; }
+
   .special-card {
     border-radius: 12px;
     display: flex;
@@ -339,7 +370,7 @@
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
-    .toolbar, .hint-bar, .modal-backdrop {
+    .toolbar, .hint-bar, .modal-backdrop, .del-btn, .add-slot-hint {
       display: none !important;
     }
     .sheet {
@@ -396,6 +427,7 @@
       <label for="classSelect">الفصل:</label>
       <select id="classSelect" class="select-input" onchange="switchClass(this.value)"></select>
       <button class="btn btn-accent" onclick="openAddClassModal()">+ فصل جديد</button>
+      <button class="btn btn-accent" onclick="openAddStudentModal()">+ إضافة طالب</button>
     </div>
 
     <div class="toolbar-group">
@@ -461,6 +493,18 @@
     </div>
   </div>
 
+  <!-- نافذة إضافة طالب واحد -->
+  <div class="modal-backdrop" id="addStudentModal">
+    <div class="modal">
+      <h2>إضافة طالب للفصل</h2>
+      <input type="text" id="singleStudentName" placeholder="اكتب اسم الطالب الرباعي...">
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModals()">إلغاء</button>
+        <button class="btn btn-primary" onclick="confirmAddStudent()">إضافة</button>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة إعداد ربط Google Sheets -->
   <div class="modal-backdrop" id="sheetsModal">
     <div class="modal" style="max-width:620px;">
@@ -502,14 +546,14 @@ function doPost(e) {
   </div>
 
 <script>
-  const STORAGE_KEY = "school_seating_multi_v1";
+  const STORAGE_KEY = "school_seating_multi_v2";
 
-  // دالة مساعدة لتوزيع قائمة أسماء تلقائياً على الأعمدة (عدا الثالث متوسط الذي يبقى ترتيبه ثابتاً حرفياً)
+  // توزيع تلقائي يبدأ من الأعلى (الصف العلوي أولاً) ومن اليمين لليسار
   function autoDistribute(names, cols, rows, teacherKey, doorKeys) {
     const seats = {};
     const blocked = new Set([teacherKey, ...doorKeys]);
     let idx = 0;
-    for (let row = 1; row <= rows && idx < names.length; row++) {
+    for (let row = rows; row >= 1 && idx < names.length; row--) {
       for (let col = 1; col <= cols && idx < names.length; col++) {
         const key = `${col}-${row}`;
         if (!blocked.has(key)) {
@@ -758,16 +802,63 @@ function doPost(e) {
     const doorKeys = getDoorCoveredKeys(cls);
 
     if (src.type === "teacher") {
-      if (doorKeys.includes(targetKey) || cls.seats[targetKey]) return;
+      if (doorKeys.includes(targetKey)) return;
+      const oldTeacherKey = cls.teacherKey;
+      const displaced = cls.seats[targetKey] || null;
       cls.teacherKey = targetKey;
+      delete cls.seats[targetKey];
+      if (displaced) cls.seats[oldTeacherKey] = displaced;
     } else if (src.type === "door") {
+      if (targetKey === cls.teacherKey) return;
+      const oldDoorKeys = [...doorKeys];
       const [tc, tr] = targetKey.split("-").map(Number);
-      const newTop = tr === 1 && cls.rows >= 2 ? `${tc}-2` : targetKey;
-      const newBottom = tr === 1 && cls.rows >= 2 ? targetKey : (tr > 1 ? `${tc}-${tr - 1}` : null);
-      if (newTop === cls.teacherKey || newBottom === cls.teacherKey) return;
-      if (cls.seats[newTop] || (newBottom && cls.seats[newBottom])) return;
+      let newKeys = [targetKey];
+      let newTop = targetKey;
+      let newHeight = 1;
+
+      if (cls.rows >= 2) {
+        if (tr > 1 && `${tc}-${tr - 1}` !== cls.teacherKey) {
+          newTop = targetKey;
+          newKeys = [targetKey, `${tc}-${tr - 1}`];
+          newHeight = 2;
+        } else if (tr === 1 && `${tc}-2` !== cls.teacherKey) {
+          newTop = `${tc}-2`;
+          newKeys = [newTop, targetKey];
+          newHeight = 2;
+        }
+      }
+
+      // جمع الطلاب المتأثرين في الموقع الجديد وإرجاعهم للمقاعد التي أخلاها الباب
+      const displaced = [];
+      for (const k of newKeys) {
+        if (cls.seats[k]) {
+          displaced.push(cls.seats[k]);
+          delete cls.seats[k];
+        }
+      }
+      const freed = oldDoorKeys.filter((k) => !newKeys.includes(k));
+      for (const name of displaced) {
+        const dst = freed.shift();
+        if (dst) {
+          cls.seats[dst] = name;
+        } else {
+          // أول مقعد شاغر
+          for (let r = cls.rows; r >= 1; r--) {
+            let placed = false;
+            for (let c = 1; c <= cls.cols; c++) {
+              const fk = `${c}-${r}`;
+              if (fk !== cls.teacherKey && !newKeys.includes(fk) && !cls.seats[fk]) {
+                cls.seats[fk] = name;
+                placed = true;
+                break;
+              }
+            }
+            if (placed) break;
+          }
+        }
+      }
       cls.doorTopKey = newTop;
-      cls.doorHeight = newBottom ? 2 : 1;
+      cls.doorHeight = newHeight;
     } else if (src.type === "seat") {
       if (targetKey === cls.teacherKey || doorKeys.includes(targetKey)) return;
       const v1 = cls.seats[src.key] || null;
@@ -865,6 +956,25 @@ function doPost(e) {
             render();
           });
           desk.addEventListener("dragstart", () => { dragItem = { type: "teacher", key }; });
+          desk.addEventListener("dragover", (e) => { e.preventDefault(); desk.classList.add("seat-drag-over"); });
+          desk.addEventListener("dragleave", () => desk.classList.remove("seat-drag-over"));
+          desk.addEventListener("drop", (e) => {
+            e.preventDefault();
+            desk.classList.remove("seat-drag-over");
+            if (dragItem && dragItem.type === "seat") {
+              // تبديل طالب مع طاولة المعلم
+              const sKey = dragItem.key;
+              const sName = cls.seats[sKey];
+              if (sName) {
+                delete cls.seats[sKey];
+                cls.seats[key] = sName;
+                cls.teacherKey = sKey;
+                saveState();
+                render();
+              }
+            }
+            dragItem = null;
+          });
           grid.appendChild(desk);
           continue;
         }
@@ -908,10 +1018,12 @@ function doPost(e) {
           slot.draggable = true;
           slot.innerHTML = `
             <span class="desk-badge">طاولة ${deskNumbers[key]}</span>
+            <button class="del-btn" title="حذف الطالب" onclick="event.stopPropagation(); deleteStudent('${key}')">×</button>
             <div class="seat-name">${studentName}</div>
           `;
         } else {
           slot.className = "seat-slot seat-empty";
+          slot.innerHTML = `<span class="add-slot-hint" title="إضافة طالب هنا">+</span>`;
         }
 
         slot.addEventListener("click", () => {
@@ -919,6 +1031,8 @@ function doPost(e) {
             if (studentName) {
               selectedItem = { type: "seat", key };
               render();
+            } else {
+              openAddStudentModal(key);
             }
           } else if (selectedItem.key === key) {
             selectedItem = null;
@@ -978,6 +1092,55 @@ function doPost(e) {
     document.getElementById("addClassModal").classList.remove("open");
     document.getElementById("importModal").classList.remove("open");
     document.getElementById("sheetsModal").classList.remove("open");
+    document.getElementById("addStudentModal").classList.remove("open");
+  }
+
+  let pendingAddSeatKey = null;
+
+  function deleteStudent(key) {
+    const cls = getActiveClass();
+    if (cls.seats[key]) {
+      delete cls.seats[key];
+      if (selectedItem?.key === key) selectedItem = null;
+      saveState();
+      render();
+    }
+  }
+
+  function openAddStudentModal(targetKey = null) {
+    pendingAddSeatKey = targetKey;
+    document.getElementById("singleStudentName").value = "";
+    document.getElementById("addStudentModal").classList.add("open");
+    setTimeout(() => document.getElementById("singleStudentName").focus(), 50);
+  }
+
+  function confirmAddStudent() {
+    const name = document.getElementById("singleStudentName").value.trim();
+    if (!name) return;
+    const cls = getActiveClass();
+    const doorKeys = getDoorCoveredKeys(cls);
+    if (pendingAddSeatKey && !cls.seats[pendingAddSeatKey] && pendingAddSeatKey !== cls.teacherKey && !doorKeys.includes(pendingAddSeatKey)) {
+      cls.seats[pendingAddSeatKey] = name;
+    } else {
+      let placed = false;
+      for (let r = cls.rows; r >= 1 && !placed; r--) {
+        for (let c = 1; c <= cls.cols && !placed; c++) {
+          const k = `${c}-${r}`;
+          if (k !== cls.teacherKey && !doorKeys.includes(k) && !cls.seats[k]) {
+            cls.seats[k] = name;
+            placed = true;
+          }
+        }
+      }
+      if (!placed) {
+        alert("⚠️ لا توجد طاولات فارغة! يمكنك زيادة عدد الصفوف أو الأعمدة أولاً.");
+        return;
+      }
+    }
+    pendingAddSeatKey = null;
+    saveState();
+    closeModals();
+    render();
   }
 
   const GAS_URL_KEY = "school_seating_gas_url_v1";
