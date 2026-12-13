@@ -486,8 +486,8 @@
 
   @media (max-width: 900px) {
     :root {
-      --row-col-w: 58px;
-      --seat-col-w: minmax(118px, 1fr);
+      --row-col-w: 56px;
+      --seat-col-w: 150px;
     }
     body {
       padding: 10px;
@@ -674,7 +674,6 @@
     </div>
 
     <div class="grid-scroll-wrap" id="gridScrollWrap">
-      <div class="col-headers" id="colHeaders"></div>
       <div class="classroom-grid" id="grid"></div>
     </div>
 
@@ -1323,36 +1322,44 @@ function doPost(e) {
     const maxRows = getMaxRows(cls);
     document.documentElement.style.setProperty("--cols", cls.cols);
 
-    const colHeaders = document.getElementById("colHeaders");
-    colHeaders.style.gridTemplateColumns = `var(--row-col-w, 76px) repeat(${cls.cols}, var(--seat-col-w, 1fr))`;
-    colHeaders.innerHTML = `<div></div>` + Array.from({ length: cls.cols }, (_, i) => {
-      const colNum = i + 1;
+    const grid = document.getElementById("grid");
+    grid.style.gridTemplateColumns = `var(--row-col-w, 76px) repeat(${cls.cols}, var(--seat-col-w, 1fr))`;
+    grid.style.gridTemplateRows = `auto repeat(${maxRows}, minmax(76px, 1fr))`;
+    grid.innerHTML = "";
+
+    const cornerSpacer = document.createElement("div");
+    cornerSpacer.style.gridColumn = "1";
+    cornerSpacer.style.gridRow = "1";
+    grid.appendChild(cornerSpacer);
+
+    for (let colNum = 1; colNum <= cls.cols; colNum++) {
       const colR = getColRows(cls, colNum);
-      return `<div class="col-head">
+      const head = document.createElement("div");
+      head.className = "col-head";
+      head.style.gridColumn = String(colNum + 1);
+      head.style.gridRow = "1";
+      head.innerHTML = `
         <div>العمود ${colNum}</div>
         <div class="col-row-ctrl edit-only">
           <button type="button" class="mini-step-btn" title="إنقاص صف في العمود ${colNum}" onclick="stepColRows(${colNum}, -1)">−</button>
           <span>${colR} صف</span>
           <button type="button" class="mini-step-btn" title="زيادة صف في العمود ${colNum}" onclick="stepColRows(${colNum}, 1)">+</button>
         </div>
-      </div>`;
-    }).join("");
-
-    const grid = document.getElementById("grid");
-    grid.style.gridTemplateColumns = `var(--row-col-w, 76px) repeat(${cls.cols}, var(--seat-col-w, 1fr))`;
-    grid.style.gridTemplateRows = `repeat(${maxRows}, minmax(76px, 1fr))`;
-    grid.innerHTML = "";
+      `;
+      grid.appendChild(head);
+    }
 
     const deskNumbers = getDeskNumbers(cls);
     const doorKeys = getDoorCoveredKeys(cls);
 
     for (let vrow = 1; vrow <= maxRows; vrow++) {
+      const gridRowIdx = vrow + 1;
       const logicalRow = maxRows + 1 - vrow;
 
       const rowLabel = document.createElement("div");
       rowLabel.className = "row-label";
       rowLabel.style.gridColumn = "1";
-      rowLabel.style.gridRow = String(vrow);
+      rowLabel.style.gridRow = String(gridRowIdx);
       rowLabel.textContent = `الصف ${logicalRow}`;
       grid.appendChild(rowLabel);
 
@@ -1364,7 +1371,7 @@ function doPost(e) {
           const disabledSlot = document.createElement("div");
           disabledSlot.className = "seat-slot seat-disabled";
           disabledSlot.style.gridColumn = String(gcol);
-          disabledSlot.style.gridRow = String(vrow);
+          disabledSlot.style.gridRow = String(gridRowIdx);
           grid.appendChild(disabledSlot);
           continue;
         }
@@ -1373,7 +1380,7 @@ function doPost(e) {
           const desk = document.createElement("div");
           desk.className = "special-card teacher-desk" + (selectedItem?.key === key ? " seat-selected" : "");
           desk.style.gridColumn = String(gcol);
-          desk.style.gridRow = String(vrow);
+          desk.style.gridRow = String(gridRowIdx);
           desk.draggable = isEditMode;
           desk.innerHTML = `
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
@@ -1416,7 +1423,7 @@ function doPost(e) {
           door.className = "special-card door-card" + (selectedItem?.key === key ? " seat-selected" : "");
           door.style.gridColumn = String(gcol);
           const span = doorKeys.length === 2 ? 2 : 1;
-          door.style.gridRow = `${vrow} / span ${span}`;
+          door.style.gridRow = `${gridRowIdx} / span ${span}`;
           door.draggable = isEditMode;
           door.innerHTML = `
             <div class="door-arc"></div>
@@ -1445,7 +1452,7 @@ function doPost(e) {
         const studentName = cls.seats[key];
         const slot = document.createElement("div");
         slot.style.gridColumn = String(gcol);
-        slot.style.gridRow = String(vrow);
+        slot.style.gridRow = String(gridRowIdx);
 
         if (studentName) {
           slot.className = "seat-slot seat-filled" + (selectedItem?.key === key ? " seat-selected" : "");
