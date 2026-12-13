@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>توزيع طلاب الفصول الدراسية</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap');
+
+  @page {
+    size: A4 landscape;
+    margin: 7mm;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: #F1F5F9;
+    color: #0F172A;
+    min-height: 100vh;
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* شريط الأدوات التفاعلي (يختفي عند الطباعة) */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 14px;
+    padding: 11px 16px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toolbar label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #334155;
+  }
+
+  .select-input, .num-input {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 7px 11px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
+    background: #F8FAFC;
+    color: #0F172A;
+  }
+  .num-input {
+    width: 60px;
+    text-align: center;
+  }
+
+  .btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: #1E3A8A; color: #FFFFFF; }
+  .btn-primary:hover { background: #1E40AF; }
+  .btn-secondary { background: #E2E8F0; color: #1E293B; }
+  .btn-secondary:hover { background: #CBD5E1; }
+  .btn-accent { background: #EFF6FF; color: #1E3A8A; border: 1px solid #BFDBFE; }
+  .btn-accent:hover { background: #DBEAFE; }
+
+  .hint-bar {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+    padding: 0 4px;
+  }
+
+  /* لوحة الكروكي الرئيسية */
+  .sheet {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+
+  .header {
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 13px 28px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-size: 25px;
+    font-weight: 800;
+    outline: none;
+  }
+  .header h1[contenteditable="true"]:focus {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+  }
+
+  .col-headers {
+    display: grid;
+    gap: 11px;
+    margin-bottom: 8px;
+  }
+  .col-head {
+    text-align: center;
+    background: #E2E8F0;
+    color: #1E293B;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 7px 6px;
+    border-radius: 9px;
+  }
+
+  .classroom-grid {
+    display: grid;
+    gap: 11px;
+    flex: 1;
+  }
+
+  .row-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #E2E8F0;
+    color: #1E293B;
+    font-size: 15px;
+    font-weight: 800;
+    border-radius: 10px;
+  }
+
+  .seat-slot {
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 10px 10px 8px;
+    text-align: center;
+    transition: box-shadow 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+    user-select: none;
+  }
+
+  .seat-filled {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-right: 5px solid #1E3A8A;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    cursor: grab;
+  }
+  .seat-filled:hover {
+    border-color: #3B82F6;
+    box-shadow: 0 6px 14px rgba(30, 58, 138, 0.12);
+  }
+  .seat-filled:active { cursor: grabbing; }
+
+  .seat-empty {
+    background: rgba(226, 232, 240, 0.35);
+    border: 1.5px dashed #CBD5E1;
+    cursor: pointer;
+  }
+  .seat-empty:hover {
+    border-color: #64748B;
+    background: rgba(226, 232, 240, 0.65);
+  }
+
+  .seat-selected {
+    outline: 3px solid #2563EB;
+    outline-offset: 2px;
+    background: #EFF6FF !important;
+    transform: translateY(-2px);
+  }
+
+  .seat-drag-over {
+    outline: 3px dashed #0EA5E9;
+    outline-offset: 2px;
+    background: #F0F9FF !important;
+  }
+
+  .desk-badge {
+    position: absolute;
+    top: 6px;
+    left: 7px;
+    background: #EFF6FF;
+    color: #1E3A8A;
+    border: 1px solid #BFDBFE;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    line-height: 1.4;
+  }
+
+  .seat-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.35;
+    margin-top: 10px;
+  }
+  .no-nums .desk-badge { display: none; }
+  .no-nums .seat-name { margin-top: 0; }
+
+  .special-card {
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    padding: 10px;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+  }
+  .special-card:active { cursor: grabbing; }
+  .teacher-desk {
+    background: #F1F5F9;
+    border: 2px dashed #334155;
+    color: #1E293B;
+  }
+  .door-card {
+    background: #FEF3C7;
+    border: 2px solid #B45309;
+    color: #78350F;
+  }
+  .door-arc {
+    position: absolute;
+    bottom: -32px;
+    left: -32px;
+    width: 110px;
+    height: 110px;
+    border: 2px dashed rgba(180, 83, 9, 0.4);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .special-title {
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .board-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+    padding-right: 76px;
+  }
+  .board {
+    width: 72%;
+    background: #1E293B;
+    color: #F8FAFC;
+    text-align: center;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 2px solid #64748B;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  /* نافذة منبثقة لإضافة فصل أو لصق أسماء */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 22px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal h2 { font-size: 19px; font-weight: 800; color: #0F172A; }
+  .modal input, .modal textarea {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 10px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    width: 100%;
+  }
+  .modal textarea { min-height: 170px; resize: vertical; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* تنسيق الطباعة الصارم على ورقة A4 أفقية واحدة */
+  @media print {
+    html, body {
+      width: 100% !important;
+      height: 100% !important;
+      background: #FFFFFF !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .toolbar, .hint-bar, .modal-backdrop {
+      display: none !important;
+    }
+    .sheet {
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      background: #FFFFFF !important;
+      padding: 4mm 6mm !important;
+      height: 100vh !important;
+    }
+    .header {
+      padding: 10px 20px !important;
+      margin-bottom: 8px !important;
+    }
+    .header h1 { font-size: 21px !important; }
+    .col-headers {
+      gap: 8px !important;
+      margin-bottom: 6px !important;
+    }
+    .col-head { font-size: 12.5px !important; padding: 5px !important; }
+    .classroom-grid {
+      gap: 8px !important;
+    }
+    .row-label { font-size: 12.5px !important; }
+    .seat-slot { padding: 6px 8px !important; }
+    .seat-empty {
+      background: transparent !important;
+      border: none !important;
+    }
+    .desk-badge {
+      font-size: 10px !important;
+      top: 4px !important;
+      left: 5px !important;
+      padding: 0 5px !important;
+    }
+    .seat-name { font-size: 13px !important; margin-top: 8px !important; }
+    .no-nums .seat-name { margin-top: 0 !important; }
+    .special-title { font-size: 14px !important; }
+    .board-wrap {
+      margin-top: 8px !important;
+      padding-right: 64px !important;
+    }
+    .board {
+      padding: 7px 14px !important;
+      font-size: 14.5px !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <label for="classSelect">الفصل:</label>
+      <select id="classSelect" class="select-input" onchange="switchClass(this.value)"></select>
+      <button class="btn btn-accent" onclick="openAddClassModal()">+ فصل جديد</button>
+    </div>
+
+    <div class="toolbar-group">
+      <label for="colsInput">الأعمدة:</label>
+      <input id="colsInput" type="number" min="3" max="8" class="num-input" onchange="updateDimensions()">
+      <label for="rowsInput">الصفوف:</label>
+      <input id="rowsInput" type="number" min="3" max="7" class="num-input" onchange="updateDimensions()">
+      <button class="btn btn-secondary" id="toggleNumsBtn" onclick="toggleDeskNumbers()">🔢 إخفاء الأرقام</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button class="btn btn-secondary" onclick="openImportModal()">📋 تعديل/لصق الأسماء</button>
+      <button class="btn btn-secondary" onclick="exportJson()">💾 حفظ ملف</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📂 فتح ملف</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)">
+      <button class="btn btn-secondary" onclick="resetCurrentClass()">↺ استعادة الافتراضي</button>
+      <button class="btn btn-accent" onclick="saveToGoogleSheets()">☁️ حفظ في Google Sheets</button>
+      <button class="btn btn-secondary" onclick="loadFromGoogleSheets()">⬇️ استرجاع</button>
+      <button class="btn btn-secondary" onclick="openSheetsConfigModal()">⚙️ ربط الشيت</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة / PDF (A4)</button>
+    </div>
+  </div>
+
+  <div class="hint-bar">
+    💡 اسحب أي طالب (أو طاولة المعلم / باب الفصل) وأفلته في أي خانة، أو انقر للتحديد ثم انقر على الموقع الجديد. يمكنك النقر على العنوان لتعديله مباشرة.
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="header">
+      <h1 id="sheetTitle" contenteditable="true" oninput="updateTitle(this.textContent)">توزيع طلاب الصف الثالث المتوسط</h1>
+    </div>
+
+    <div class="col-headers" id="colHeaders"></div>
+    <div class="classroom-grid" id="grid"></div>
+
+    <div class="board-wrap">
+      <div class="board">السبورة</div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة فصل جديد -->
+  <div class="modal-backdrop" id="addClassModal">
+    <div class="modal">
+      <h2>إضافة فصل جديد</h2>
+      <input type="text" id="newClassName" placeholder="مثال: الصف الثاني المتوسط - أ">
+      <textarea id="newClassStudents" placeholder="ألصق أسماء الطلاب هنا (اسم في كل سطر)..."></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModals()">إلغاء</button>
+        <button class="btn btn-primary" onclick="confirmAddClass()">إنشاء الفصل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل/لصق أسماء الفصل الحالي -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal">
+      <h2>تعديل قائمة طلاب الفصل الحالي</h2>
+      <textarea id="editStudentsArea" placeholder="اسم طالب في كل سطر..."></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModals()">إلغاء</button>
+        <button class="btn btn-primary" onclick="confirmEditStudents()">تحديث القائمة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إعداد ربط Google Sheets -->
+  <div class="modal-backdrop" id="sheetsModal">
+    <div class="modal" style="max-width:620px;">
+      <h2>ربط المزامنة المباشرة مع Google Sheets</h2>
+      <p style="font-size:13px;color:#334155;line-height:1.6;">
+        الجدول المعتمد جاهز على حسابك:
+        <a href="https://docs.google.com/spreadsheets/d/1felzplG8i0qt45GcOl7WiEDQhR7ZLoIK08f3rADY4zc/edit" target="_blank" style="color:#1E3A8A;font-weight:800;">فتح جدول «توزيع طلاب الفصول الدراسية»</a>
+      </p>
+      <label style="font-size:13px;font-weight:800;">رابط Apps Script Web App:</label>
+      <input type="url" id="gasUrlInput" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec">
+      <details style="font-size:12.5px;color:#334155;background:#F8FAFC;padding:10px;border-radius:10px;border:1px solid #CBD5E1;">
+        <summary style="cursor:pointer;font-weight:800;color:#1E3A8A;">طريقة التفعيل لأول مرة (انسخ الكود وألصقه في الإضافات ➔ Apps Script داخل الشيت)</summary>
+        <pre id="gasCodeBlock" dir="ltr" style="margin-top:8px;background:#0F172A;color:#E2E8F0;padding:10px;border-radius:8px;overflow:auto;max-height:160px;font-size:11.5px;">function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sync = ss.getSheetByName('JSON_Sync');
+  const data = sync ? sync.getRange('B2').getValue() : '';
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', data: data })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sync = ss.getSheetByName('JSON_Sync') || ss.insertSheet('JSON_Sync');
+  sync.getRange('A1:B2').setValues([['key', 'json_data'], ['school_seating_multi_v1', JSON.stringify(payload.state)]]);
+  if (payload.rows && payload.rows.length) {
+    const tbl = ss.getSheetByName('التوزيع_الجدولي') || ss.insertSheet('التوزيع_الجدولي');
+    tbl.clearContents();
+    tbl.getRange(1, 1, payload.rows.length, 5).setValues(payload.rows);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        <button class="btn btn-secondary" style="margin-top:8px;" onclick="copyGasCode()">📋 نسخ كود Apps Script</button>
+      </details>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModals()">إغلاق</button>
+        <button class="btn btn-primary" onclick="saveGasUrl()">حفظ الرابط</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_KEY = "school_seating_multi_v1";
+
+  // دالة مساعدة لتوزيع قائمة أسماء تلقائياً على الأعمدة (عدا الثالث متوسط الذي يبقى ترتيبه ثابتاً حرفياً)
+  function autoDistribute(names, cols, rows, teacherKey, doorKeys) {
+    const seats = {};
+    const blocked = new Set([teacherKey, ...doorKeys]);
+    let idx = 0;
+    for (let row = 1; row <= rows && idx < names.length; row++) {
+      for (let col = 1; col <= cols && idx < names.length; col++) {
+        const key = `${col}-${row}`;
+        if (!blocked.has(key)) {
+          seats[key] = names[idx++];
+        }
+      }
+    }
+    return seats;
+  }
+
+  // البيانات الافتراضية لجميع صفوف المدرسة
+  const DEFAULT_DATA = {
+    activeId: "g3",
+    showNumbers: true,
+    classes: {
+      // ⚠️ الصف الثالث المتوسط — الترتيب المعتمد محفوظ 100% بدون أي تعديل
+      g3: {
+        name: "الصف الثالث المتوسط",
+        title: "توزيع طلاب الصف الثالث المتوسط",
+        cols: 6,
+        rows: 5,
+        teacherKey: "1-1",
+        doorTopKey: "6-2", // يمتد على 6-2 و 6-1
+        doorHeight: 2,
+        seats: {
+          "1-2": "حازم محمد بن يحي عسيري",
+          "1-3": "محمد موسى محمد المخلوطي",
+          "1-4": "فارس جابر يحي الالمعي",
+          "1-5": "مشعل ابراهيم حسين المخلوطي",
+          "2-1": "حسام محمد يحيى عسيري",
+          "2-2": "أصيل عبدالله علي عسيري",
+          "2-3": "عبدالاله محمد بن ابراهيم عسيري",
+          "2-4": "مؤيد بدر بن ابراهيم عسيري",
+          "3-1": "عزام عيسى فايع عسيري",
+          "3-2": "ريان علي محمد عسيري",
+          "3-3": "يحيى محمد علي عسيري",
+          "3-4": "عمار مفرح يحي عسيري",
+          "4-1": "راشد احمد مفرح عسيري",
+          "4-2": "احمد محمد علي عسيري",
+          "4-3": "حسن محمد حسن غرامه",
+          "5-1": "اياد محمد بن جابر عسيري",
+          "5-2": "عامر زايد مونس ال مشوه",
+          "5-3": "عبدالله هادي الحسين عسيري",
+          "5-4": "نواف عبدالله هادي عسيري",
+          "6-3": "فارس محمد جابر آل حسيكان",
+          "6-4": "عزام محمد بن أحمد النجعي",
+          "6-5": "عبدالله محمد بن ابراهيم عسيري"
+        }
+      },
+      g2: {
+        name: "الصف الثاني المتوسط (18)",
+        title: "توزيع طلاب الصف الثاني المتوسط",
+        cols: 5,
+        rows: 5,
+        teacherKey: "1-1",
+        doorTopKey: "5-2",
+        doorHeight: 2,
+        seats: autoDistribute([
+          "احمد سلطان محمد آل محنش",
+          "تركي علي سعيد عياش هندي",
+          "تميم علي احمد محمد",
+          "خالد مفرح جابر آل طحله",
+          "راكان عبدالله علي عسيري",
+          "رايد زايد مونس ال امشوه",
+          "ريان ابراهيم علي عسيري",
+          "زياد احمد يحي عسيري",
+          "سعيد احمد سعيد الحيدي",
+          "عبدالباري اكرم عوض بلجذم",
+          "عبدالله احمد بن محمد ال صعب",
+          "عبدالوهاب يحي علي عسيري",
+          "ماطر احمد ماطر عسيري",
+          "محمد بن فائع بن محمد عسيري",
+          "وسام محمد احمد عسيري",
+          "وسيم علي ابراهيم عسيري",
+          "وليد احمد يحى عسيري",
+          "يزيد علي يحي عسيري"
+        ], 5, 5, "1-1", ["5-1", "5-2"])
+      },
+      g1: {
+        name: "الصف الأول المتوسط (19)",
+        title: "توزيع طلاب الصف الأول المتوسط",
+        cols: 5,
+        rows: 5,
+        teacherKey: "1-1",
+        doorTopKey: "5-2",
+        doorHeight: 2,
+        seats: autoDistribute([
+          "احمد علي فايع عسيري",
+          "احمد محمد احمد عسيري",
+          "احمد محمد شعبان عبود",
+          "الحسين يحي الحسين عسيري",
+          "بندر محمد يحي عسيري",
+          "حسين ابراهيم حسين المخلوطي",
+          "زياد احمد الحسين عسيري",
+          "سعود احمد سعيد الحيدي",
+          "عادل بن عبدالرحمن بن الحسين حسن عسيري",
+          "عبدالاله يحيى ملفي عسيري",
+          "عبدالله أحمد محمد العسيري",
+          "علي عبدالله محمد عسيري",
+          "محمد ابراهيم على عسيري",
+          "محمد احمد علي عسيري",
+          "محمد موسى يحي عسيري",
+          "موسى محمد بن موسى ابراهيم هادي الشريف",
+          "وليد يحي محمد عسيري",
+          "يحيى حسن يحيى عسيري",
+          "يحيى محمد حسن غرامه"
+        ], 5, 5, "1-1", ["5-1", "5-2"])
+      },
+      p6: {
+        name: "الصف السادس الابتدائي (10)",
+        title: "توزيع طلاب الصف السادس الابتدائي",
+        cols: 4,
+        rows: 4,
+        teacherKey: "1-1",
+        doorTopKey: "4-2",
+        doorHeight: 2,
+        seats: autoDistribute([
+          "أديب مفرح يحي عسيري",
+          "تركي هادي شعبان عسيري",
+          "ثامر فهد مفرح عسيري",
+          "جميل علي ناصر عسيري",
+          "عصام عيسى فايع عسيري",
+          "علي ابراهيم على عسيري",
+          "مجاهد علي احمد عسيري",
+          "محمد ناصر محمد عسيري",
+          "يحيى محمد يحي الاسلمي",
+          "يزيد احمد يحي عسيري"
+        ], 4, 4, "1-1", ["4-1", "4-2"])
+      },
+      p5: {
+        name: "الصف الخامس الابتدائي (8)",
+        title: "توزيع طلاب الصف الخامس الابتدائي",
+        cols: 4,
+        rows: 4,
+        teacherKey: "1-1",
+        doorTopKey: "4-2",
+        doorHeight: 2,
+        seats: autoDistribute([
+          "حازم موسى محمد عسيري",
+          "حسن علي يحي عسيري",
+          "سهيل محمد شعبان عبود",
+          "عبدالاله عبدالله محمد عسيري",
+          "عبدالعزيز ضيف الله احمد آل قاسم",
+          "عبدالله موسى يحي عسيري",
+          "محمد أحمد محمد عسيري",
+          "محمد عيسى يحي الكعتلي"
+        ], 4, 4, "1-1", ["4-1", "4-2"])
+      },
+      p4: {
+        name: "الصف الرابع الابتدائي (9)",
+        title: "توزيع طلاب الصف الرابع الابتدائي",
+        cols: 4,
+        rows: 4,
+        teacherKey: "1-1",
+        doorTopKey: "4-2",
+        doorHeight: 2,
+        seats: autoDistribute([
+          "أنور الحسين عبدالله الألمعي",
+          "تركي جميل حديش عسيري",
+          "تميم حامد احمد آل معلين",
+          "عمر اسماعيل عيسى صبيخي",
+          "عمر محمد يحيى عسيري",
+          "فواز فرحان حمود حماطي",
+          "ليث احمد شعبان عبود",
+          "محمد عيسى محمد عسيري",
+          "هادي أحمد هادي عسيري"
+        ], 4, 4, "1-1", ["4-1", "4-2"])
+      }
+    }
+  };
+
+  let state = loadState();
+  let selectedItem = null; // { type: 'seat'|'teacher'|'door', key: string }
+  let dragItem = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.classes && parsed.activeId) return parsed;
+      }
+    } catch (e) {}
+    return structuredClone(DEFAULT_DATA);
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function getActiveClass() {
+    return state.classes[state.activeId] || state.classes.g3;
+  }
+
+  function switchClass(id) {
+    state.activeId = id;
+    selectedItem = null;
+    saveState();
+    render();
+  }
+
+  function updateTitle(txt) {
+    const cls = getActiveClass();
+    cls.title = txt.trim();
+    saveState();
+  }
+
+  function updateDimensions() {
+    const cls = getActiveClass();
+    const newCols = Math.max(3, Math.min(8, parseInt(document.getElementById("colsInput").value, 10) || cls.cols));
+    const newRows = Math.max(3, Math.min(7, parseInt(document.getElementById("rowsInput").value, 10) || cls.rows));
+    cls.cols = newCols;
+    cls.rows = newRows;
+    saveState();
+    render();
+  }
+
+  function toggleDeskNumbers() {
+    state.showNumbers = !state.showNumbers;
+    saveState();
+    render();
+  }
+
+  function resetCurrentClass() {
+    if (DEFAULT_DATA.classes[state.activeId]) {
+      state.classes[state.activeId] = structuredClone(DEFAULT_DATA.classes[state.activeId]);
+      selectedItem = null;
+      saveState();
+      render();
+    }
+  }
+
+  function getDoorCoveredKeys(cls) {
+    const [dc, dr] = cls.doorTopKey.split("-").map(Number);
+    const keys = [cls.doorTopKey];
+    if ((cls.doorHeight || 2) === 2 && dr > 1) {
+      keys.push(`${dc}-${dr - 1}`);
+    }
+    return keys;
+  }
+
+  function handleMove(src, targetKey) {
+    const cls = getActiveClass();
+    if (!src || src.key === targetKey) return;
+
+    const doorKeys = getDoorCoveredKeys(cls);
+
+    if (src.type === "teacher") {
+      if (doorKeys.includes(targetKey) || cls.seats[targetKey]) return;
+      cls.teacherKey = targetKey;
+    } else if (src.type === "door") {
+      const [tc, tr] = targetKey.split("-").map(Number);
+      const newTop = tr === 1 && cls.rows >= 2 ? `${tc}-2` : targetKey;
+      const newBottom = tr === 1 && cls.rows >= 2 ? targetKey : (tr > 1 ? `${tc}-${tr - 1}` : null);
+      if (newTop === cls.teacherKey || newBottom === cls.teacherKey) return;
+      if (cls.seats[newTop] || (newBottom && cls.seats[newBottom])) return;
+      cls.doorTopKey = newTop;
+      cls.doorHeight = newBottom ? 2 : 1;
+    } else if (src.type === "seat") {
+      if (targetKey === cls.teacherKey || doorKeys.includes(targetKey)) return;
+      const v1 = cls.seats[src.key] || null;
+      const v2 = cls.seats[targetKey] || null;
+      if (!v1 && !v2) return;
+      if (v2) cls.seats[src.key] = v2; else delete cls.seats[src.key];
+      if (v1) cls.seats[targetKey] = v1; else delete cls.seats[targetKey];
+    }
+    saveState();
+    render();
+  }
+
+  function getDeskNumbers(cls) {
+    const map = {};
+    let n = 1;
+    for (let col = 1; col <= cls.cols; col++) {
+      for (let row = 1; row <= cls.rows; row++) {
+        const key = `${col}-${row}`;
+        if (cls.seats[key]) map[key] = n++;
+      }
+    }
+    return map;
+  }
+
+  function renderSelect() {
+    const sel = document.getElementById("classSelect");
+    sel.innerHTML = "";
+    Object.entries(state.classes).forEach(([id, cls]) => {
+      const opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = cls.name;
+      if (id === state.activeId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function render() {
+    renderSelect();
+    const cls = getActiveClass();
+    document.getElementById("colsInput").value = cls.cols;
+    document.getElementById("rowsInput").value = cls.rows;
+
+    const titleEl = document.getElementById("sheetTitle");
+    if (document.activeElement !== titleEl) {
+      titleEl.textContent = cls.title;
+    }
+
+    const sheet = document.getElementById("sheet");
+    sheet.classList.toggle("no-nums", !state.showNumbers);
+    document.getElementById("toggleNumsBtn").textContent = state.showNumbers ? "🔢 إخفاء الأرقام" : "🔢 إظهار الأرقام";
+
+    const colHeaders = document.getElementById("colHeaders");
+    colHeaders.style.gridTemplateColumns = `76px repeat(${cls.cols}, 1fr)`;
+    colHeaders.innerHTML = `<div></div>` + Array.from({ length: cls.cols }, (_, i) =>
+      `<div class="col-head">العمود ${i + 1}</div>`
+    ).join("");
+
+    const grid = document.getElementById("grid");
+    grid.style.gridTemplateColumns = `76px repeat(${cls.cols}, 1fr)`;
+    grid.style.gridTemplateRows = `repeat(${cls.rows}, minmax(76px, 1fr))`;
+    grid.innerHTML = "";
+
+    const deskNumbers = getDeskNumbers(cls);
+    const doorKeys = getDoorCoveredKeys(cls);
+
+    for (let vrow = 1; vrow <= cls.rows; vrow++) {
+      const logicalRow = cls.rows + 1 - vrow;
+
+      const rowLabel = document.createElement("div");
+      rowLabel.className = "row-label";
+      rowLabel.style.gridColumn = "1";
+      rowLabel.style.gridRow = String(vrow);
+      rowLabel.textContent = `الصف ${logicalRow}`;
+      grid.appendChild(rowLabel);
+
+      for (let col = 1; col <= cls.cols; col++) {
+        const gcol = col + 1;
+        const key = `${col}-${logicalRow}`;
+
+        if (key === cls.teacherKey) {
+          const desk = document.createElement("div");
+          desk.className = "special-card teacher-desk" + (selectedItem?.key === key ? " seat-selected" : "");
+          desk.style.gridColumn = String(gcol);
+          desk.style.gridRow = String(vrow);
+          desk.draggable = true;
+          desk.innerHTML = `
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="6" width="18" height="4" rx="1"/>
+              <path d="M5 10v9M19 10v9M9 10v5h6v-5"/>
+            </svg>
+            <div class="special-title">طاولة المعلم</div>
+          `;
+          desk.addEventListener("click", () => {
+            selectedItem = selectedItem?.key === key ? null : { type: "teacher", key };
+            render();
+          });
+          desk.addEventListener("dragstart", () => { dragItem = { type: "teacher", key }; });
+          grid.appendChild(desk);
+          continue;
+        }
+
+        if (key === cls.doorTopKey) {
+          const door = document.createElement("div");
+          door.className = "special-card door-card" + (selectedItem?.key === key ? " seat-selected" : "");
+          door.style.gridColumn = String(gcol);
+          const span = doorKeys.length === 2 ? 2 : 1;
+          door.style.gridRow = `${vrow} / span ${span}`;
+          door.draggable = true;
+          door.innerHTML = `
+            <div class="door-arc"></div>
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17"/>
+              <path d="M3 21h18"/>
+              <circle cx="13" cy="12" r="1.2" fill="currentColor"/>
+            </svg>
+            <div class="special-title">باب الفصل</div>
+          `;
+          door.addEventListener("click", () => {
+            selectedItem = selectedItem?.key === key ? null : { type: "door", key };
+            render();
+          });
+          door.addEventListener("dragstart", () => { dragItem = { type: "door", key }; });
+          grid.appendChild(door);
+          continue;
+        }
+
+        if (doorKeys.includes(key)) {
+          continue;
+        }
+
+        const studentName = cls.seats[key];
+        const slot = document.createElement("div");
+        slot.style.gridColumn = String(gcol);
+        slot.style.gridRow = String(vrow);
+
+        if (studentName) {
+          slot.className = "seat-slot seat-filled" + (selectedItem?.key === key ? " seat-selected" : "");
+          slot.draggable = true;
+          slot.innerHTML = `
+            <span class="desk-badge">طاولة ${deskNumbers[key]}</span>
+            <div class="seat-name">${studentName}</div>
+          `;
+        } else {
+          slot.className = "seat-slot seat-empty";
+        }
+
+        slot.addEventListener("click", () => {
+          if (!selectedItem) {
+            if (studentName) {
+              selectedItem = { type: "seat", key };
+              render();
+            }
+          } else if (selectedItem.key === key) {
+            selectedItem = null;
+            render();
+          } else {
+            const src = selectedItem;
+            selectedItem = null;
+            handleMove(src, key);
+          }
+        });
+
+        slot.addEventListener("dragstart", (e) => {
+          if (!studentName) { e.preventDefault(); return; }
+          dragItem = { type: "seat", key };
+        });
+        slot.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          slot.classList.add("seat-drag-over");
+        });
+        slot.addEventListener("dragleave", () => slot.classList.remove("seat-drag-over"));
+        slot.addEventListener("drop", (e) => {
+          e.preventDefault();
+          slot.classList.remove("seat-drag-over");
+          if (dragItem) {
+            selectedItem = null;
+            handleMove(dragItem, key);
+          }
+          dragItem = null;
+        });
+
+        grid.appendChild(slot);
+      }
+    }
+  }
+
+  // نوافذ إضافة فصل وتعديل القائمة
+  function openAddClassModal() {
+    document.getElementById("newClassName").value = "";
+    document.getElementById("newClassStudents").value = "";
+    document.getElementById("addClassModal").classList.add("open");
+  }
+
+  function openImportModal() {
+    const cls = getActiveClass();
+    const list = [];
+    for (let c = 1; c <= cls.cols; c++) {
+      for (let r = 1; r <= cls.rows; r++) {
+        const k = `${c}-${r}`;
+        if (cls.seats[k]) list.push(cls.seats[k]);
+      }
+    }
+    document.getElementById("editStudentsArea").value = list.join("\n");
+    document.getElementById("importModal").classList.add("open");
+  }
+
+  function closeModals() {
+    document.getElementById("addClassModal").classList.remove("open");
+    document.getElementById("importModal").classList.remove("open");
+    document.getElementById("sheetsModal").classList.remove("open");
+  }
+
+  const GAS_URL_KEY = "school_seating_gas_url_v1";
+  const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxoMYtWIAs3SFqh3Cfp96iNL8AkiRWSHEE1H74Q0LdE76Gqyn95OPShGKCkJ-dvqZbp/exec";
+
+  function getGasUrl() {
+    return localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL;
+  }
+
+  function openSheetsConfigModal() {
+    document.getElementById("gasUrlInput").value = getGasUrl();
+    document.getElementById("sheetsModal").classList.add("open");
+  }
+
+  function saveGasUrl() {
+    const url = document.getElementById("gasUrlInput").value.trim();
+    if (url) localStorage.setItem(GAS_URL_KEY, url);
+    else localStorage.removeItem(GAS_URL_KEY);
+    closeModals();
+  }
+
+  function copyGasCode() {
+    const code = document.getElementById("gasCodeBlock").textContent;
+    navigator.clipboard.writeText(code).then(() => alert("تم نسخ كود Apps Script بنجاح!"));
+  }
+
+  function buildTabularRows() {
+    const rows = [["الفصل", "رقم الطاولة", "العمود", "الصف", "اسم الطالب"]];
+    Object.values(state.classes).forEach((cls) => {
+      let desk = 1;
+      for (let c = 1; c <= cls.cols; c++) {
+        for (let r = 1; r <= cls.rows; r++) {
+          const k = `${c}-${r}`;
+          if (cls.seats[k]) {
+            rows.push([cls.name, String(desk++), String(c), String(r), cls.seats[k]]);
+          }
+        }
+      }
+    });
+    return rows;
+  }
+
+  async function saveToGoogleSheets() {
+    const url = getGasUrl();
+    if (!url) {
+      openSheetsConfigModal();
+      return;
+    }
+    try {
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ state, rows: buildTabularRows() })
+      });
+      alert("✅ تم إرسال التوزيع لحفظه في Google Sheets بنجاح!");
+    } catch (e) {
+      alert("❌ تعذر الاتصال بـ Google Sheets: " + e.message);
+    }
+  }
+
+  async function loadFromGoogleSheets() {
+    const url = getGasUrl();
+    if (!url) {
+      openSheetsConfigModal();
+      return;
+    }
+    try {
+      const res = await fetch(url);
+      const json = await res.json();
+      if (json && json.status === "ok" && json.data) {
+        const parsed = typeof json.data === "string" ? JSON.parse(json.data) : json.data;
+        if (parsed && parsed.classes) {
+          state = parsed;
+          saveState();
+          render();
+          alert("✅ تم استرجاع التوزيع من Google Sheets بنجاح!");
+          return;
+        }
+      }
+      alert("⚠️ لم يتم العثور على بيانات محفوظة في الشيت بعد.");
+    } catch (e) {
+      alert("❌ تعذر القراءة من Google Sheets: " + e.message);
+    }
+  }
+
+  function confirmAddClass() {
+    const name = document.getElementById("newClassName").value.trim() || "فصل جديد";
+    const names = document.getElementById("newClassStudents").value
+      .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const id = "cls_" + Date.now();
+    const cols = 5, rows = 5;
+    state.classes[id] = {
+      name: `${name} (${names.length})`,
+      title: `توزيع طلاب ${name}`,
+      cols,
+      rows,
+      teacherKey: "1-1",
+      doorTopKey: "5-2",
+      doorHeight: 2,
+      seats: autoDistribute(names, cols, rows, "1-1", ["5-1", "5-2"])
+    };
+    state.activeId = id;
+    saveState();
+    closeModals();
+    render();
+  }
+
+  function confirmEditStudents() {
+    const cls = getActiveClass();
+    const names = document.getElementById("editStudentsArea").value
+      .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const doorKeys = getDoorCoveredKeys(cls);
+    cls.seats = autoDistribute(names, cls.cols, cls.rows, cls.teacherKey, doorKeys);
+    saveState();
+    closeModals();
+    render();
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "توزيع_الفصول_الدراسية.json";
+    a.click();
+  }
+
+  function importJson(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed && parsed.classes) {
+          state = parsed;
+          saveState();
+          render();
+        }
+      } catch (err) {
+        alert("تعذر قراءة الملف المحدد.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  render();
+</script>
+</body>
+</html>
