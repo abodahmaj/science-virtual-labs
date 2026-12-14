@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>محرك تحليل اختبارات نافس — تقرير A4 تفاعلي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0f4c5c;
+      --primary-light: #e6f0f3;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --border-soft: #cbd5e1;
+    }
+
+    * {
+      font-family: 'Cairo', sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #eef2f6;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toolbar-panel {
+      background: linear-gradient(135deg, #0f4c5c 0%, #16324f 100%);
+      color: #ffffff;
+    }
+
+    .a4-sheet {
+      width: 210mm;
+      background: #ffffff;
+      margin: 18px auto;
+      padding: 11mm 12mm;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.14);
+      border-radius: 6px;
+      position: relative;
+    }
+
+    /* كسر الصفحة الاختياري فقط عند تفعيل الفصل اليدوي */
+    .manual-page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    /* منع الانقسام فقط للعناصر الصغيرة (البطاقات، الترويسة، صفوف الجدول الفردية، لوحة التوقيع) */
+    .keep-together {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    thead {
+      display: table-header-group;
+    }
+
+    tfoot {
+      display: table-footer-group;
+    }
+
+    tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+    }
+
+    .cell-ok {
+      background-color: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .cell-bad {
+      background-color: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+    }
+
+    .cell-na {
+      background-color: #f1f5f9;
+      color: #64748b;
+    }
+
+    .editable-field {
+      border-bottom: 1px dashed #94a3b8;
+      padding: 1px 4px;
+      border-radius: 3px;
+      transition: background 0.15s ease;
+    }
+
+    .editable-field:hover,
+    .editable-field:focus {
+      background-color: #fef9c3;
+      outline: none;
+      border-bottom-color: #0f4c5c;
+    }
+
+    .sig-pad-canvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm 7mm;
+      }
+
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #reportWrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      /* في الطباعة يتدفق التقرير بانسيابية تامة دون صناديق مقصوصة أو صفحات شبه فارغة */
+      .a4-sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+
+      .a4-sheet + .a4-sheet {
+        margin-top: 6mm !important;
+        padding-top: 4mm !important;
+        border-top: 1px solid #e2e8f0;
+      }
+
+      .manual-page-break {
+        page-break-before: always !important;
+        break-before: page !important;
+        border-top: none !important;
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+      }
+
+      /* إلغاء overflow-x-auto عند الطباعة حتى لا تُقص الجداول أو تنقطع */
+      .table-scroll-wrap {
+        overflow: visible !important;
+        width: 100% !important;
+        border: none !important;
+      }
+
+      #matrixTable {
+        width: 100% !important;
+        table-layout: fixed !important;
+        font-size: 8.5px !important;
+      }
+
+      #matrixTable th,
+      #matrixTable td {
+        padding: 2px 1px !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+      }
+
+      #matrixTable th.col-idx,
+      #matrixTable td.col-idx {
+        width: 22px !important;
+      }
+
+      #matrixTable th.col-name,
+      #matrixTable td.col-name {
+        width: 115px !important;
+        font-size: 8.5px !important;
+      }
+
+      #matrixTable th.col-score,
+      #matrixTable td.col-score {
+        width: 30px !important;
+      }
+
+      #distractorsTable {
+        width: 100% !important;
+        font-size: 9.5px !important;
+      }
+
+      #distractorsTable th,
+      #distractorsTable td {
+        padding: 4px 5px !important;
+      }
+
+      .editable-field {
+        border-bottom: none !important;
+        background: transparent !important;
+      }
+
+      #chartOuterScroll {
+        overflow: visible !important;
+        width: 100% !important;
+      }
+
+      #chartCanvasContainer {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 195px !important;
+      }
+
+      #scoresChartCanvas {
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شريط التحكم العلوي (لا يُطبع) -->
+  <header class="toolbar-panel no-print sticky top-0 z-40 shadow-lg border-b border-teal-900/40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-black text-lg shadow">
+          ن
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight">محرك تحليل اختبارات نافس — تقرير A4 تفاعلي</h1>
+          <p class="text-xs text-teal-100">قراءة ديناميكية لملفات الإكسل مع تنسيق طباعة A4 انسيابي ولوحة توقيع رسمية</p>
+        </div>
+      </div>
+
+      <div id="activeControls" class="hidden flex-wrap items-center gap-2">
+        <label for="fileInputTop" class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
+          <span>📂 ملف جديد</span>
+        </label>
+        <input id="fileInputTop" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+
+        <div class="flex bg-teal-950/70 p-1 rounded-lg border border-teal-700/50 text-xs">
+          <button id="modeActiveBtn" type="button" onclick="setCohortMode('active')" class="px-2.5 py-1.5 rounded-md font-bold bg-white text-teal-950 transition">
+            المختبرون فعلياً
+          </button>
+          <button id="modeAllBtn" type="button" onclick="setCohortMode('all')" class="px-2.5 py-1.5 rounded-md font-bold text-teal-100 hover:text-white transition">
+            جميع الطلاب
+          </button>
+        </div>
+
+        <button id="pageBreakToggleBtn" type="button" onclick="togglePageBreakMode()" class="bg-teal-900/80 hover:bg-teal-800 text-teal-100 font-bold text-xs px-3 py-2 rounded-lg border border-teal-600/70 transition" title="التبديل بين التدفق التلقائي للصفحات أو بدء تحليل المهارات في صفحة مستقلة">
+          📄 تدفق الصفحات: تلقائي
+        </button>
+
+        <button id="toggleEditBtn" type="button" onclick="toggleEditMode()" class="bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs px-3 py-2 rounded-lg border border-teal-600 transition">
+          ✏️ تعديل الترويسة والتوقيعات
+        </button>
+
+        <button type="button" onclick="prepareAndPrint()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-lg transition shadow">
+          🖨️ طباعة / حفظ PDF (A4)
+        </button>
+
+        <button type="button" onclick="resetApp()" class="bg-rose-600/90 hover:bg-rose-500 text-white font-bold text-xs px-2.5 py-2 rounded-lg transition" title="تفريغ البيانات والعودة لشاشة الإرفاق">
+          🗑️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- شاشة الاستقبال المفرغة (تظهر قبل إرفاق الملف) -->
+  <section id="emptyStateScreen" class="max-w-4xl mx-auto my-10 px-4">
+    <div id="dropZone" class="bg-white border-2 border-dashed border-teal-700/50 hover:border-teal-700 rounded-2xl p-8 sm:p-12 text-center shadow-md transition cursor-pointer">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-teal-50 text-teal-800 flex items-center justify-center text-3xl font-black border border-teal-200">
+        📊
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-slate-800 mb-2">أرفق ملف إكسل الخاص باختبار "نافس" لبدء التحليل</h2>
+      <p class="text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed mb-6">
+        التطبيق مفرغ تماماً من أي بيانات طلاب أو أسئلة أو درجات مسبقة. بمجرد سحب أو اختيار ملف الإكسل (<span class="font-bold text-slate-800">.xlsx / .xls / .csv</span>)، سيقرأ التطبيق تلقائياً:
+        <span class="font-bold text-teal-800">الأسئلة ونواتج التعلم، أسماء الطلاب ودرجاتهم، استجاباتهم، مفاتيح الإجابة، وحالات الغياب</span> ويُنشئ تقريراً تفاعلياً منسقاً للطباعة على ورق <span class="font-bold text-slate-800">A4</span> دون انقطاع للجداول.
+      </p>
+
+      <label for="fileInputEmpty" class="inline-flex items-center gap-2 bg-teal-800 hover:bg-teal-900 text-white font-extrabold text-sm px-6 py-3 rounded-xl cursor-pointer shadow-md transition">
+        <span>📥 اختيار ملف الإكسل من الجهاز</span>
+      </label>
+      <input id="fileInputEmpty" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+
+      <div id="uploadErrorBox" class="hidden mt-5 max-w-xl mx-auto bg-rose-50 border border-rose-300 text-rose-800 text-xs sm:text-sm font-bold p-3 rounded-xl"></div>
+
+      <div class="mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-right text-xs text-slate-600">
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          <div class="font-extrabold text-slate-800 mb-1">1. خصوصية ومحلية 100%</div>
+          تتم قراءة وتحليل ملف الإكسل مباشرة داخل متصفحك دون رفع أي بيانات خارجية.
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          <div class="font-extrabold text-slate-800 mb-1">2. طباعة A4 بدون فراغات</div>
+          تدفق ذكي للجداول مع تكرار الترويسة في كل صفحة وعدم قص الأعمدة أو الصفوف.
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          <div class="font-extrabold text-slate-800 mb-1">3. لوحة توقيع واعتماد رسمي</div>
+          إمكانية تخصيص أسماء الموقعين والتوقيع الإلكتروني المباشر أو الطباعة للتوقيع اليدوي.
+        </div>
+      </div>
+
+      <div class="mt-6 pt-3 border-t border-slate-100 text-center">
+        <span class="inline-block text-xs font-extrabold tracking-widest text-teal-900/80 bg-teal-50/80 border border-teal-200/80 px-4 py-1 rounded-full" dir="ltr">BY ALIMO</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- حاوية التقرير التفاعلي -->
+  <main id="reportWrapper" class="hidden pb-12">
+
+    <!-- القسم الأول: الترويسة، المؤشرات، التصنيف، الرسم البياني، والمصفوفة -->
+    <article class="a4-sheet">
+      <!-- الترويسة الرسمية -->
+      <div class="border-b-2 border-teal-900 pb-3 mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 keep-together">
+        <div>
+          <div class="text-xs font-bold text-amber-700 tracking-wide">المملكة العربية السعودية — وزارة التعليم — التقويم المدرسي والاختبارات الوطنية (نافس)</div>
+          <h2 id="reportMainTitle" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">
+            التقرير التحليلي لنتائج اختبار نافس المحاكي
+          </h2>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mt-1">
+            <span>المدرسة: <strong id="metaSchool" class="text-slate-900 editable-field" contenteditable="false">—</strong></span>
+            <span>الرقم الإحصائي: <strong id="metaStatId" class="text-slate-900 editable-field" contenteditable="false">—</strong></span>
+            <span>النوع: <strong id="metaGender" class="text-slate-900 editable-field" contenteditable="false">—</strong></span>
+            <span>المادة والصف: <strong id="metaSubjectGrade" class="text-slate-900 editable-field" contenteditable="false">—</strong></span>
+            <span>التاريخ: <strong id="metaReportDate" class="text-slate-900 editable-field" contenteditable="false">—</strong></span>
+          </div>
+        </div>
+        <div class="text-right sm:text-left bg-teal-50 border border-teal-200 rounded-xl px-3.5 py-2 shrink-0">
+          <div class="text-[11px] font-bold text-teal-800">وضع الاحتساب</div>
+          <div id="activeModeBadge" class="text-sm font-black text-teal-950">المختبرون فعلياً</div>
+          <div id="metaFileName" class="text-[10px] text-slate-500 mt-0.5 truncate max-w-[190px]">—</div>
+        </div>
+      </div>
+
+      <!-- تنبيه الغياب / عدم الرصد إن وجد -->
+      <div id="absentAlertBox" class="hidden mb-3 bg-amber-50 border-r-4 border-amber-500 p-2 rounded-lg text-xs text-amber-950 keep-together"></div>
+
+      <!-- بطاقات المؤشرات الإحصائية -->
+      <section class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3 keep-together">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 text-center">
+          <div class="text-[11px] font-bold text-slate-500">عدد الطلاب المحتسبين</div>
+          <div id="kpiCount" class="text-lg font-black text-slate-900 mt-0.5">0</div>
+          <div id="kpiCountSub" class="text-[10px] text-slate-500">من أصل 0</div>
+        </div>
+        <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-2 text-center">
+          <div class="text-[11px] font-bold text-teal-800">المتوسط الحسابي</div>
+          <div id="kpiMean" class="text-lg font-black text-teal-950 mt-0.5">0.00</div>
+          <div id="kpiMeanPct" class="text-[10px] font-bold text-teal-700">0%</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 text-center">
+          <div class="text-[11px] font-bold text-slate-500">الوسيط الحسابي</div>
+          <div id="kpiMedian" class="text-lg font-black text-slate-900 mt-0.5">0</div>
+          <div id="kpiStd" class="text-[10px] text-slate-500">الانحراف: 0.00</div>
+        </div>
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2 text-center">
+          <div class="text-[11px] font-bold text-emerald-800">الإتقان الكامل (النهائية)</div>
+          <div id="kpiFullCount" class="text-lg font-black text-emerald-900 mt-0.5">0</div>
+          <div id="kpiFullPct" class="text-[10px] font-bold text-emerald-700">0%</div>
+        </div>
+        <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-2 text-center col-span-2 sm:col-span-1">
+          <div class="text-[11px] font-bold text-rose-800">بحاجة لتدخل (&lt;50%)</div>
+          <div id="kpiLowCount" class="text-lg font-black text-rose-900 mt-0.5">0</div>
+          <div id="kpiLowPct" class="text-[10px] font-bold text-rose-700">0%</div>
+        </div>
+      </section>
+
+      <!-- تصنيف المستويات بعرض كامل -->
+      <section class="bg-slate-50/80 border border-slate-200 rounded-xl p-2.5 mb-3 keep-together">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">تصنيف الطلاب وفق مستويات الأداء في نافس</h3>
+          <span class="no-print text-[11px] text-slate-600">💡 انقر على اسم أي طالب في الجدول أو عموده في الرسم لعرض بطاقة التشخيص الفردي</span>
+        </div>
+        <div id="tiersBreakdown" class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs"></div>
+      </section>
+
+      <!-- الرسم البياني بعرض الورقة الكامل -->
+      <section class="bg-white border border-slate-200 rounded-xl p-2.5 mb-3 keep-together">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2">
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">درجات الطلاب وفق تسلسلهم في الكشف</h3>
+            <span id="chartScaleNote" class="no-print text-[10px] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[10px] font-bold">
+            <div class="no-print flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+              <button id="chartViewSeqBtn" type="button" onclick="setChartViewMode('sequence')" class="px-2 py-0.5 rounded bg-teal-800 text-white font-bold transition">حسب تسلسل الكشف</button>
+              <button id="chartViewDistBtn" type="button" onclick="setChartViewMode('distribution')" class="px-2 py-0.5 rounded text-slate-700 hover:text-slate-900 font-bold transition">توزيع الدرجات (للكثافة العالية)</button>
+            </div>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></i>متقدم (≥85%)</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></i>متوسط (50-84%)</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></i>تدخل (&lt;50%)</span>
+          </div>
+        </div>
+        <div id="chartOuterScroll" class="w-full overflow-x-auto pb-1">
+          <div id="chartCanvasContainer" class="relative w-full" style="height: 220px;">
+            <canvas id="scoresChartCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- بطاقة التشخيص الفردي عند النقر على طالب -->
+      <div id="studentDiagnosticCard" class="hidden mb-3 bg-teal-50/90 border border-teal-300 rounded-xl p-3 text-xs keep-together"></div>
+
+      <!-- مصفوفة درجات واستجابات الطلاب (بدون avoid-break على الجدول الكامل حتى لا ينقطع أو يترك فراغاً!) -->
+      <section>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 keep-together">
+          <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">
+            مصفوفة درجات واستجابات الطلاب على الأسئلة (<span id="questionsCountLabel">0</span> أسئلة)
+          </h3>
+          <div class="flex items-center gap-3 text-[10px] font-bold text-slate-600">
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">1 : صواب</span>
+            <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">0 : خطأ / غير متقن</span>
+            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">— : لم يجب</span>
+          </div>
+        </div>
+        <div class="table-scroll-wrap overflow-x-auto rounded-xl border border-slate-300">
+          <table id="matrixTable" class="text-[10px] text-center"></table>
+        </div>
+      </section>
+    </article>
+
+    <!-- القسم الثاني: تحليل المهارات والمشتتات + خطة التدخل العلاجي + لوحة التوقيع الرسمية -->
+    <article id="secondSectionSheet" class="a4-sheet">
+      <div class="border-b border-slate-300 pb-2 mb-3 flex items-center justify-between keep-together">
+        <div>
+          <span class="text-[11px] font-bold text-teal-800">تابع التقرير التحليلي — تشخيص المهارات والمشتتات وخطة المعالجة</span>
+          <h2 id="page2Title" class="text-base sm:text-lg font-black text-slate-900">تحليل نواتج التعلم والمشتتات وخطة التدخل التربوي</h2>
+        </div>
+        <span id="page2SchoolTag" class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-lg">—</span>
+      </div>
+
+      <!-- مهارات الإتقان الكامل -->
+      <section class="mb-3 keep-together">
+        <h3 class="text-xs sm:text-sm font-extrabold text-emerald-900 mb-1.5">✅ المهارات ونواتج التعلم الأعلى إتقاناً (100% بين المختبرين)</h3>
+        <div id="masteredSkillsBox" class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-2.5 text-xs text-slate-800"></div>
+      </section>
+
+      <!-- جدول تحليل المهارات الأقل إتقاناً والمشتتات (يتدفق بانسيابية مع تكرار الترويسة عند تعدد الصفحات) -->
+      <section class="mb-4">
+        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 mb-1.5 keep-together">🔍 تحليل المهارات الأقل إتقاناً والمشتتات الشائعة</h3>
+        <div class="table-scroll-wrap overflow-x-auto rounded-xl border border-slate-300">
+          <table id="distractorsTable" class="text-[11px] text-right">
+            <thead class="bg-slate-800 text-white">
+              <tr>
+                <th class="p-2 w-12 text-center">السؤال</th>
+                <th class="p-2">المهارة / ناتج التعلم</th>
+                <th class="p-2 w-16 text-center">الإتقان</th>
+                <th class="p-2 w-14 text-center">المفتاح</th>
+                <th class="p-2">تحليل المشتتات (الاختيارات الخاطئة)</th>
+                <th class="p-2">الطلاب المخفقون</th>
+              </tr>
+            </thead>
+            <tbody id="distractorsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- خطة التدخل التربوي والعلاجي المولدة آلياً -->
+      <section class="mb-4 keep-together">
+        <h3 class="text-xs sm:text-sm font-extrabold text-teal-950 mb-1.5">🎯 خطة التدخل التربوي والعلاجي المقترحة</h3>
+        <div id="remedialPlanBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs leading-relaxed text-slate-800"></div>
+      </section>
+
+      <!-- لوحة التوقيع والاعتماد الرسمي -->
+      <section class="mt-4 pt-3 border-t-2 border-teal-900 keep-together">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-800 inline-block"></span>
+            <h3 class="text-xs sm:text-sm font-black text-slate-900">لوحة التوقيع والاعتماد الرسمي</h3>
+          </div>
+          <div class="no-print flex items-center gap-2">
+            <button type="button" onclick="addSignatureColumn()" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded-lg border border-slate-300 transition">
+              + إضافة خانة توقيع
+            </button>
+            <button type="button" onclick="clearAllSignaturePads()" class="text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg border border-rose-200 transition">
+              مسح التواقيع المرسومة
+            </button>
+          </div>
+        </div>
+
+        <div id="signatureBoardGrid" class="grid grid-cols-3 gap-3 text-center text-xs">
+          <!-- الخانة 1 -->
+          <div class="sig-card bg-slate-50/90 rounded-xl p-2.5 border border-slate-300 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] font-extrabold text-teal-900 editable-field" contenteditable="false">معد التقرير / معلم المادة</div>
+              <div class="text-xs font-black text-slate-900 mt-1 editable-field" contenteditable="false">أ. ....................................</div>
+            </div>
+            <div class="my-2 relative bg-white border border-dashed border-slate-300 rounded-lg h-16 flex items-center justify-center overflow-hidden">
+              <canvas class="sig-pad-canvas w-full h-full" width="220" height="64"></canvas>
+              <span class="sig-placeholder pointer-events-none absolute text-[10px] text-slate-400">ارسم التوقيع هنا أو اتركه للتوقيع اليدوي</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-200 pt-1">
+              <span>التاريخ: <span class="editable-field sig-date" contenteditable="false">—</span></span>
+              <span class="font-bold text-slate-600">التوقيع</span>
+            </div>
+          </div>
+
+          <!-- الخانة 2 -->
+          <div class="sig-card bg-slate-50/90 rounded-xl p-2.5 border border-slate-300 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] font-extrabold text-teal-900 editable-field" contenteditable="false">منسق الاختبارات الوطنية (نافس)</div>
+              <div class="text-xs font-black text-slate-900 mt-1 editable-field" contenteditable="false">أ. ....................................</div>
+            </div>
+            <div class="my-2 relative bg-white border border-dashed border-slate-300 rounded-lg h-16 flex items-center justify-center overflow-hidden">
+              <canvas class="sig-pad-canvas w-full h-full" width="220" height="64"></canvas>
+              <span class="sig-placeholder pointer-events-none absolute text-[10px] text-slate-400">ارسم التوقيع هنا أو اتركه للتوقيع اليدوي</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-200 pt-1">
+              <span>التاريخ: <span class="editable-field sig-date" contenteditable="false">—</span></span>
+              <span class="font-bold text-slate-600">التوقيع</span>
+            </div>
+          </div>
+
+          <!-- الخانة 3 -->
+          <div class="sig-card bg-slate-50/90 rounded-xl p-2.5 border border-slate-300 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] font-extrabold text-teal-900 editable-field" contenteditable="false">مدير المدرسة</div>
+              <div class="text-xs font-black text-slate-900 mt-1 editable-field" contenteditable="false">أ. ....................................</div>
+            </div>
+            <div class="my-2 relative bg-white border border-dashed border-slate-300 rounded-lg h-16 flex items-center justify-center overflow-hidden">
+              <canvas class="sig-pad-canvas w-full h-full" width="220" height="64"></canvas>
+              <span class="sig-placeholder pointer-events-none absolute text-[10px] text-slate-400">التوقيع والختم الرسمي</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-200 pt-1">
+              <span>التاريخ: <span class="editable-field sig-date" contenteditable="false">—</span></span>
+              <span class="font-bold text-slate-600">الختم والتوقيع</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- تذييل الصفحة (يظهر على الشاشة ويختفي عند الطباعة) -->
+      <footer class="no-print mt-4 pt-2 border-t border-slate-200 text-center keep-together">
+        <span class="text-[11px] font-extrabold tracking-widest text-slate-500" dir="ltr">BY ALIMO</span>
+      </footer>
+    </article>
+
+  </main>
+
+  <script>
+    let parsedDataset = null;
+    let cohortMode = 'active'; // 'active' | 'all'
+    let chartViewMode = 'sequence'; // 'sequence' | 'distribution'
+    let isEditingMeta = false;
+    let forceManualPageBreak = false;
+    let scoresChartInstance = null;
+    let selectedStudentIndex = null;
+
+    const fileInputEmpty = document.getElementById('fileInputEmpty');
+    const fileInputTop = document.getElementById('fileInputTop');
+    const dropZone = document.getElementById('dropZone');
+    const uploadErrorBox = document.getElementById('uploadErrorBox');
+
+    // تهيئة التاريخ الافتراضي في الترويسة ولوحة التوقيع
+    function initDefaultDates() {
+      const todayStr = new Date().toLocaleDateString('ar-SA-u-ca-islamic', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      });
+      document.getElementById('metaReportDate').textContent = todayStr;
+      document.querySelectorAll('.sig-date').forEach(el => {
+        if (el.textContent.trim() === '—') el.textContent = todayStr;
+      });
+    }
+
+    // تفعيل لوحات الرسم للتوقيع بالماوس أو اللمس
+    function bindSignaturePads() {
+      document.querySelectorAll('.sig-pad-canvas').forEach(canvas => {
+        if (canvas.dataset.bound === '1') return;
+        canvas.dataset.bound = '1';
+
+        const ctx = canvas.getContext('2d');
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        let drawing = false;
+
+        function getPos(e) {
+          const rect = canvas.getBoundingClientRect();
+          const scaleX = canvas.width / rect.width;
+          const scaleY = canvas.height / rect.height;
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          return {
+            x: (clientX - rect.left) * scaleX,
+            y: (clientY - rect.top) * scaleY
+          };
+        }
+
+        function startDraw(e) {
+          drawing = true;
+          const pos = getPos(e);
+          ctx.beginPath();
+          ctx.moveTo(pos.x, pos.y);
+          const placeholder = canvas.parentElement.querySelector('.sig-placeholder');
+          if (placeholder) placeholder.classList.add('hidden');
+        }
+
+        function moveDraw(e) {
+          if (!drawing) return;
+          e.preventDefault();
+          const pos = getPos(e);
+          ctx.lineTo(pos.x, pos.y);
+          ctx.stroke();
+        }
+
+        function endDraw() {
+          drawing = false;
+        }
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', moveDraw, { passive: false });
+        canvas.addEventListener('touchend', endDraw);
+      });
+    }
+
+    function clearAllSignaturePads() {
+      document.querySelectorAll('.sig-pad-canvas').forEach(canvas => {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const placeholder = canvas.parentElement.querySelector('.sig-placeholder');
+        if (placeholder) placeholder.classList.remove('hidden');
+      });
+    }
+
+    function addSignatureColumn() {
+      const grid = document.getElementById('signatureBoardGrid');
+      const currentCards = grid.querySelectorAll('.sig-card').length;
+      if (currentCards >= 4) {
+        alert('الحد الأقصى للوحة التوقيع هو 4 خانات لضمان تناسق الطباعة على ورق A4.');
+        return;
+      }
+      const todayStr = document.getElementById('metaReportDate').textContent || '—';
+      const card = document.createElement('div');
+      card.className = 'sig-card bg-slate-50/90 rounded-xl p-2.5 border border-slate-300 flex flex-col justify-between';
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="w-4"></span>
+            <div class="text-[11px] font-extrabold text-teal-900 editable-field" contenteditable="${isEditingMeta ? 'true' : 'false'}">وكيل الشؤون التعليمية</div>
+            <button type="button" onclick="removeSignatureCard(this)" class="no-print text-rose-500 hover:text-rose-700 text-[10px] font-bold" title="حذف الخانة">✕</button>
+          </div>
+          <div class="text-xs font-black text-slate-900 mt-1 editable-field" contenteditable="${isEditingMeta ? 'true' : 'false'}">أ. ....................................</div>
+        </div>
+        <div class="my-2 relative bg-white border border-dashed border-slate-300 rounded-lg h-16 flex items-center justify-center overflow-hidden">
+          <canvas class="sig-pad-canvas w-full h-full" width="220" height="64"></canvas>
+          <span class="sig-placeholder pointer-events-none absolute text-[10px] text-slate-400">ارسم التوقيع هنا</span>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-200 pt-1">
+          <span>التاريخ: <span class="editable-field sig-date" contenteditable="${isEditingMeta ? 'true' : 'false'}">${escapeHtml(todayStr)}</span></span>
+          <span class="font-bold text-slate-600">التوقيع</span>
+        </div>
+      `;
+      grid.appendChild(card);
+      updateSignatureGridCols();
+      bindSignaturePads();
+    }
+
+    function removeSignatureCard(btn) {
+      const card = btn.closest('.sig-card');
+      if (card) {
+        card.remove();
+        updateSignatureGridCols();
+      }
+    }
+
+    function updateSignatureGridCols() {
+      const grid = document.getElementById('signatureBoardGrid');
+      const count = grid.querySelectorAll('.sig-card').length;
+      grid.className = `grid grid-cols-${Math.max(1, Math.min(4, count))} gap-3 text-center text-xs`;
+    }
+
+    initDefaultDates();
+    bindSignaturePads();
+
+    [fileInputEmpty, fileInputTop].forEach(input => {
+      input.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleExcelFile(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+    });
+
+    ['dragenter', 'dragover'].forEach(evtName => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('border-teal-800', 'bg-teal-50/40');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evtName => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('border-teal-800', 'bg-teal-50/40');
+      });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files[0]) {
+        handleExcelFile(files[0]);
+      }
+    });
+
+    function showUploadError(msg) {
+      uploadErrorBox.textContent = msg;
+      uploadErrorBox.classList.remove('hidden');
+    }
+
+    function resetApp() {
+      parsedDataset = null;
+      cohortMode = 'active';
+      selectedStudentIndex = null;
+      if (scoresChartInstance) {
+        scoresChartInstance.destroy();
+        scoresChartInstance = null;
+      }
+      document.getElementById('reportWrapper').classList.add('hidden');
+      document.getElementById('activeControls').classList.add('hidden');
+      document.getElementById('activeControls').classList.remove('flex');
+      document.getElementById('emptyStateScreen').classList.remove('hidden');
+      uploadErrorBox.classList.add('hidden');
+    }
+
+    function togglePageBreakMode() {
+      forceManualPageBreak = !forceManualPageBreak;
+      const btn = document.getElementById('pageBreakToggleBtn');
+      const sec2 = document.getElementById('secondSectionSheet');
+      if (forceManualPageBreak) {
+        sec2.classList.add('manual-page-break');
+        btn.textContent = '📄 تدفق الصفحات: صفحة مستقلة للتحليل';
+      } else {
+        sec2.classList.remove('manual-page-break');
+        btn.textContent = '📄 تدفق الصفحات: تلقائي';
+      }
+    }
+
+    function prepareAndPrint() {
+      // التأكد من إعادة تحجيم الرسم البياني ليناسب عرض ورقة A4 بدقة قبل الطباعة
+      if (scoresChartInstance) {
+        scoresChartInstance.resize();
+      }
+      setTimeout(() => {
+        window.print();
+      }, 120);
+    }
+
+    function setCohortMode(mode) {
+      cohortMode = mode;
+      const activeBtn = document.getElementById('modeActiveBtn');
+      const allBtn = document.getElementById('modeAllBtn');
+
+      if (mode === 'active') {
+        activeBtn.className = 'px-2.5 py-1.5 rounded-md font-bold bg-white text-teal-950 transition';
+        allBtn.className = 'px-2.5 py-1.5 rounded-md font-bold text-teal-100 hover:text-white transition';
+        document.getElementById('activeModeBadge').textContent = 'المختبرون فعلياً';
+      } else {
+        allBtn.className = 'px-2.5 py-1.5 rounded-md font-bold bg-white text-teal-950 transition';
+        activeBtn.className = 'px-2.5 py-1.5 rounded-md font-bold text-teal-100 hover:text-white transition';
+        document.getElementById('activeModeBadge').textContent = 'جميع الطلاب';
+      }
+
+      if (parsedDataset) {
+        renderFullReport();
+      }
+    }
+
+    function toggleEditMode() {
+      isEditingMeta = !isEditingMeta;
+      const btn = document.getElementById('toggleEditBtn');
+      const fields = document.querySelectorAll('.editable-field');
+
+      fields.forEach(el => {
+        el.contentEditable = isEditingMeta ? 'true' : 'false';
+      });
+
+      if (isEditingMeta) {
+        btn.textContent = '💾 حفظ التعديلات';
+        btn.className = 'bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-lg transition';
+        fields[0]?.focus();
+      } else {
+        btn.textContent = '✏️ تعديل الترويسة والتوقيعات';
+        btn.className = 'bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs px-3 py-2 rounded-lg border border-teal-600 transition';
+      }
+    }
+
+    function handleExcelFile(file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[firstSheetName];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+          if (!rows || rows.length === 0) {
+            showUploadError('الملف المرفق فارغ أو لا يحتوي على صفوف بيانات قابلة للقراءة.');
+            return;
+          }
+
+          const built = parseNafesRows(rows, file.name);
+          if (!built) {
+            showUploadError('تعذر التعرف على أعمدة الأسئلة أو الطلاب في ملف الإكسل. تأكد من إرفاق ملف درجات نافس المصدّر.');
+            return;
+          }
+
+          parsedDataset = built;
+          selectedStudentIndex = null;
+          uploadErrorBox.classList.add('hidden');
+          document.getElementById('emptyStateScreen').classList.add('hidden');
+          document.getElementById('reportWrapper').classList.remove('hidden');
+          document.getElementById('activeControls').classList.remove('hidden');
+          document.getElementById('activeControls').classList.add('flex');
+
+          populateMetadataFields();
+          renderFullReport();
+          bindSignaturePads();
+        } catch (err) {
+          console.error(err);
+          showUploadError('حدث خطأ أثناء قراءة ملف الإكسل: ' + (err.message || 'تنسيق غير مدعوم'));
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function parseNafesRows(rows, fileName) {
+      const headers = Object.keys(rows[0]);
+
+      const nameCol = headers.find(h => h.includes('اسم الطالب')) || headers.find(h => h.includes('الاسم')) || headers[3] || headers[0];
+      const schoolCol = headers.find(h => h.trim() === 'المدرسة') || headers.find(h => h.includes('المدرسة'));
+      const statCol = headers.find(h => h.includes('الرقم الإحصائي') || h.includes('الإحصائي'));
+      const genderCol = headers.find(h => h.includes('بنين') || h.includes('الجنس'));
+      const totalScoreCol = headers.find(h => h.includes('الدرجة'));
+
+      const questionCols = headers.filter(h => /^س\s*\d+/i.test(h.trim()));
+      if (questionCols.length === 0) return null;
+
+      questionCols.sort((a, b) => {
+        const na = parseInt((a.trim().match(/^س\s*(\d+)/i) || [0, 0])[1], 10);
+        const nb = parseInt((b.trim().match(/^س\s*(\d+)/i) || [0, 0])[1], 10);
+        return na - nb;
+      });
+
+      const questions = questionCols.map((colName, idx) => {
+        const match = colName.trim().match(/^س\s*(\d+)\s*:?\s*(.*)$/i);
+        const qNum = match ? parseInt(match[1], 10) : idx + 1;
+        const skillText = match && match[2] ? match[2].trim() : colName.trim();
+        const ansCol = headers.find(h => new RegExp(`^إجابة\\s*س\\s*${qNum}$`, 'i').test(h.trim()))
+          || headers.find(h => h.includes(`إجابة س${qNum}`));
+        return {
+          index: idx,
+          code: `س${qNum}`,
+          colName,
+          ansCol: ansCol || null,
+          skill: skillText || `نواتج التعلم للسؤال ${qNum}`
+        };
+      });
+
+      const students = rows
+        .filter(r => String(r[nameCol] ?? '').trim() !== '')
+        .map((r, sIdx) => {
+          const scoresArr = questions.map(q => {
+            const raw = r[q.colName];
+            const num = Number(raw);
+            return !Number.isNaN(num) && raw !== '' ? (num > 0 ? 1 : 0) : 0;
+          });
+
+          const choicesArr = questions.map(q => {
+            if (!q.ansCol) return '';
+            return String(r[q.ansCol] ?? '').trim();
+          });
+
+          const sumQ = scoresArr.reduce((acc, v) => acc + v, 0);
+          let totalScore = sumQ;
+          if (totalScoreCol && r[totalScoreCol] !== '' && !Number.isNaN(Number(r[totalScoreCol]))) {
+            totalScore = Number(r[totalScoreCol]);
+          }
+
+          const hasAnyChoice = choicesArr.some(c => c !== '');
+          const isAbsent = totalScore === 0 && sumQ === 0 && !hasAnyChoice;
+
+          return {
+            id: sIdx + 1,
+            name: String(r[nameCol]).trim(),
+            school: schoolCol ? String(r[schoolCol] ?? '').trim() : '',
+            statId: statCol ? String(r[statCol] ?? '').trim() : '',
+            gender: genderCol ? String(r[genderCol] ?? '').trim() : '',
+            score: totalScore,
+            scores: scoresArr,
+            choices: choicesArr,
+            isAbsent
+          };
+        });
+
+      if (students.length === 0) return null;
+
+      const answerKeys = questions.map((q, qIdx) => {
+        if (!q.ansCol) return '—';
+        const counts = {};
+        students.forEach(st => {
+          if (!st.isAbsent && st.scores[qIdx] === 1 && st.choices[qIdx]) {
+            const ch = st.choices[qIdx];
+            counts[ch] = (counts[ch] || 0) + 1;
+          }
+        });
+        let bestChoice = '—';
+        let bestCount = 0;
+        Object.entries(counts).forEach(([ch, cnt]) => {
+          if (cnt > bestCount) {
+            bestCount = cnt;
+            bestChoice = ch;
+          }
+        });
+        return bestChoice;
+      });
+
+      const firstStudent = students[0];
+      const maxScore = Math.max(
+        questions.length,
+        ...students.map(s => Number(s.score) || 0)
+      );
+
+      const cleanFileName = fileName.replace(/\.(xlsx|xls|csv)$/i, '').replace(/_\(\d+\)$/, '');
+      let subjectGrade = cleanFileName;
+      const parts = cleanFileName.split('_');
+      if (parts.length >= 4) {
+        subjectGrade = parts.slice(2).join(' — ').replace(/_/g, ' ');
+      }
+
+      return {
+        fileName,
+        school: firstStudent.school || 'غير محدد في الملف',
+        statId: firstStudent.statId || '—',
+        gender: firstStudent.gender || '—',
+        subjectGrade,
+        maxScore,
+        questions,
+        answerKeys,
+        students
+      };
+    }
+
+    function populateMetadataFields() {
+      if (!parsedDataset) return;
+      document.getElementById('reportMainTitle').textContent =
+        `التقرير التحليلي لنتائج اختبار نافس — ${parsedDataset.subjectGrade}`;
+      document.getElementById('page2Title').textContent =
+        `تحليل المهارات والمشتتات وخطة التدخل — ${parsedDataset.subjectGrade}`;
+      document.getElementById('metaSchool').textContent = parsedDataset.school;
+      document.getElementById('metaStatId').textContent = parsedDataset.statId;
+      document.getElementById('metaGender').textContent = parsedDataset.gender;
+      document.getElementById('metaSubjectGrade').textContent = parsedDataset.subjectGrade;
+      document.getElementById('metaFileName').textContent = parsedDataset.fileName;
+      document.getElementById('page2SchoolTag').textContent = `${parsedDataset.school} (${parsedDataset.statId})`;
+      document.getElementById('questionsCountLabel').textContent = parsedDataset.questions.length;
+    }
+
+    function computeMedian(arr) {
+      if (!arr.length) return 0;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    function computeStd(arr, mean) {
+      if (arr.length <= 1) return 0;
+      const variance = arr.reduce((sum, v) => sum + Math.pow(v - mean, 2), 0) / (arr.length - 1);
+      return Math.sqrt(variance);
+    }
+
+    function renderFullReport() {
+      if (!parsedDataset) return;
+
+      const allStudents = parsedDataset.students;
+      const activeStudents = allStudents.filter(s => !s.isAbsent);
+      const absentStudents = allStudents.filter(s => s.isAbsent);
+
+      const alertBox = document.getElementById('absentAlertBox');
+      if (absentStudents.length > 0) {
+        alertBox.classList.remove('hidden');
+        alertBox.innerHTML = `<span class="font-extrabold">تنبيه رصد / غياب (${absentStudents.length}):</span> لم تُرصد إجابات للطلاب التالية أسماؤهم بدرجة (0): <span class="font-bold">${absentStudents.map(s => s.name).join('، ')}</span>. يمكنك التبديل بين احتسابهم أو استبعادهم من الشريط العلوي.`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      const targetStudents = cohortMode === 'active'
+        ? (activeStudents.length > 0 ? activeStudents : allStudents)
+        : allStudents;
+
+      const scores = targetStudents.map(s => Number(s.score) || 0);
+      const maxS = parsedDataset.maxScore || parsedDataset.questions.length || 20;
+      const count = targetStudents.length;
+      const mean = count ? scores.reduce((a, b) => a + b, 0) / count : 0;
+      const meanPct = maxS ? (mean / maxS) * 100 : 0;
+      const median = computeMedian(scores);
+      const std = computeStd(scores, mean);
+
+      const fullMarkCount = targetStudents.filter(s => !s.isAbsent && s.score >= maxS).length;
+      const fullMarkPct = count ? (fullMarkCount / count) * 100 : 0;
+
+      const lowCount = targetStudents.filter(s => s.isAbsent || ((s.score / maxS) * 100) < 50).length;
+      const lowPct = count ? (lowCount / count) * 100 : 0;
+
+      document.getElementById('kpiCount').textContent = count;
+      document.getElementById('kpiCountSub').textContent = `من أصل ${allStudents.length} طالب`;
+      document.getElementById('kpiMean').textContent = mean.toFixed(2);
+      document.getElementById('kpiMeanPct').textContent = `${meanPct.toFixed(1)}% من ${maxS}`;
+      document.getElementById('kpiMedian').textContent = Number.isInteger(median) ? median : median.toFixed(1);
+      document.getElementById('kpiStd').textContent = `الانحراف: ${std.toFixed(2)}`;
+      document.getElementById('kpiFullCount').textContent = fullMarkCount;
+      document.getElementById('kpiFullPct').textContent = `${fullMarkPct.toFixed(1)}%`;
+      document.getElementById('kpiLowCount').textContent = lowCount;
+      document.getElementById('kpiLowPct').textContent = `${lowPct.toFixed(1)}%`;
+
+      const advList = targetStudents.filter(s => !s.isAbsent && ((s.score / maxS) * 100) >= 85);
+      const midList = targetStudents.filter(s => !s.isAbsent && ((s.score / maxS) * 100) >= 50 && ((s.score / maxS) * 100) < 85);
+      const remList = targetStudents.filter(s => s.isAbsent || ((s.score / maxS) * 100) < 50);
+
+      document.getElementById('tiersBreakdown').innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2">
+          <div class="flex justify-between font-extrabold text-emerald-900">
+            <span>مستوى متقدم / متميز (≥85%)</span>
+            <span>${advList.length} طلاب</span>
+          </div>
+          <div class="text-[11px] text-emerald-800 mt-0.5 leading-snug">${advList.length ? advList.map(s => `${s.name}`).join('، ') : 'لا يوجد'}</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-lg p-2">
+          <div class="flex justify-between font-extrabold text-amber-900">
+            <span>مستوى متوسط (50% – 84%)</span>
+            <span>${midList.length} طلاب</span>
+          </div>
+          <div class="text-[11px] text-amber-800 mt-0.5 leading-snug">${midList.length ? midList.map(s => `${s.name} (${s.score})`).join('، ') : 'لا يوجد'}</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-lg p-2">
+          <div class="flex justify-between font-extrabold text-rose-900">
+            <span>تدخل علاجي عاجل (&lt;50% أو غائب)</span>
+            <span>${remList.length} طلاب</span>
+          </div>
+          <div class="text-[11px] text-rose-800 mt-0.5 leading-snug">${remList.length ? remList.map(s => `${s.name} (${s.isAbsent ? 'غير مختبر' : s.score})`).join('، ') : 'لا يوجد'}</div>
+        </div>
+      `;
+
+      renderScoresChart(targetStudents, maxS);
+      renderMatrixTable(targetStudents, maxS);
+      renderSkillsAndRemedial(activeStudents.length > 0 ? activeStudents : targetStudents);
+    }
+
+    function buildDistinctAxisLabels(list) {
+      const baseLabels = list.map(s => {
+        const parts = s.name.trim().split(/\s+/);
+        if (parts.length <= 2) return parts.join(' ');
+        if (parts.length === 3) return parts.join(' ');
+        return `${parts[0]} ${parts[1]} ${parts[parts.length - 1]}`;
+      });
+
+      const counts = {};
+      baseLabels.forEach(lbl => { counts[lbl] = (counts[lbl] || 0) + 1; });
+
+      return list.map((s, idx) => {
+        const lbl = baseLabels[idx];
+        if (counts[lbl] > 1) {
+          return `${s.id}. ${s.name}`;
+        }
+        return `${s.id}. ${lbl}`;
+      });
+    }
+
+    function setChartViewMode(mode) {
+      chartViewMode = mode;
+      const seqBtn = document.getElementById('chartViewSeqBtn');
+      const distBtn = document.getElementById('chartViewDistBtn');
+      if (mode === 'sequence') {
+        seqBtn.className = 'px-2 py-0.5 rounded bg-teal-800 text-white font-bold transition';
+        distBtn.className = 'px-2 py-0.5 rounded text-slate-700 hover:text-slate-900 font-bold transition';
+      } else {
+        distBtn.className = 'px-2 py-0.5 rounded bg-teal-800 text-white font-bold transition';
+        seqBtn.className = 'px-2 py-0.5 rounded text-slate-700 hover:text-slate-900 font-bold transition';
+      }
+      if (parsedDataset) {
+        renderFullReport();
+      }
+    }
+
+    function renderScoresChart(studentsList, maxS) {
+      const container = document.getElementById('chartCanvasContainer');
+      const scaleNote = document.getElementById('chartScaleNote');
+      const ctx = document.getElementById('scoresChartCanvas').getContext('2d');
+
+      if (scoresChartInstance) {
+        scoresChartInstance.destroy();
+      }
+
+      const n = studentsList.length;
+
+      if (chartViewMode === 'distribution') {
+        container.style.width = '100%';
+        container.style.height = '215px';
+        scaleNote.textContent = `توزيع تكراري لـ ${n} طالباً حسب الدرجة`;
+
+        const freq = Array.from({ length: maxS + 1 }, (_, scoreVal) => {
+          const matching = studentsList.filter(s => Math.round(s.score) === scoreVal);
+          return { scoreVal, count: matching.length, names: matching.map(s => `${s.id}. ${s.name}`) };
+        });
+
+        scoresChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: freq.map(f => `${f.scoreVal} / ${maxS}`),
+            datasets: [{
+              label: 'عدد الطلاب',
+              data: freq.map(f => f.count),
+              backgroundColor: freq.map(f => {
+                const pct = (f.scoreVal / maxS) * 100;
+                if (pct >= 85) return '#059669';
+                if (pct >= 50) return '#d97706';
+                return '#dc2626';
+              }),
+              borderRadius: 5,
+              maxBarThickness: 32
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: (items) => `الدرجة: ${freq[items[0].dataIndex].scoreVal} من ${maxS}`,
+                  label: (item) => {
+                    const entry = freq[item.dataIndex];
+                    return `عدد الطلاب: ${entry.count} (${((entry.count / (n || 1)) * 100).toFixed(1)}%)`;
+                  },
+                  afterLabel: (item) => {
+                    const entry = freq[item.dataIndex];
+                    if (!entry.names.length) return '';
+                    const preview = entry.names.slice(0, 6).join('، ');
+                    return entry.names.length > 6 ? `${preview} ... (+${entry.names.length - 6})` : preview;
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { precision: 0 },
+                title: { display: true, text: 'عدد الطلاب', font: { family: 'Cairo', size: 10, weight: 'bold' } }
+              },
+              x: {
+                ticks: { font: { family: 'Cairo', size: 10, weight: 'bold' } },
+                title: { display: true, text: 'الدرجة المحققة', font: { family: 'Cairo', size: 10, weight: 'bold' } }
+              }
+            }
+          }
+        });
+        return;
+      }
+
+      const ordered = [...studentsList];
+      const isLargeCohort = n > 45;
+      const isMediumCohort = n > 28 && n <= 45;
+
+      if (isLargeCohort) {
+        const dynamicWidthPx = Math.max(720, n * 16);
+        container.style.width = dynamicWidthPx + 'px';
+        container.style.height = '240px';
+        scaleNote.textContent = `${n} طالباً — عرض موسّع (استخدم زر التوزيع التكراري للطباعة المدمجة)`;
+      } else {
+        container.style.width = '100%';
+        container.style.height = isMediumCohort ? '230px' : '220px';
+        scaleNote.textContent = `${n} طالباً — عرض كامل الورقة`;
+      }
+
+      const labels = isLargeCohort
+        ? ordered.map(s => `${s.id}`)
+        : buildDistinctAxisLabels(ordered);
+
+      const dataVals = ordered.map(s => s.score);
+      const bgColors = ordered.map(s => {
+        if (s.isAbsent) return '#94a3b8';
+        const pct = (s.score / maxS) * 100;
+        if (pct >= 85) return '#059669';
+        if (pct >= 50) return '#d97706';
+        return '#dc2626';
+      });
+
+      scoresChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: `الدرجة (من ${maxS})`,
+            data: dataVals,
+            backgroundColor: bgColors,
+            borderRadius: isLargeCohort ? 2 : 4,
+            barPercentage: isLargeCohort ? 0.85 : 0.75,
+            categoryPercentage: isLargeCohort ? 0.9 : 0.82
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          onClick: (evt, elements) => {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              const st = ordered[idx];
+              if (st) showStudentDiagnostic(st.id);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const st = ordered[items[0].dataIndex];
+                  return st ? `${st.id} - ${st.name}` : '';
+                },
+                label: (item) => {
+                  const st = ordered[item.dataIndex];
+                  if (!st) return '';
+                  return st.isAbsent ? 'غير مختبر / لم تُرصد إجابات (0)' : `الدرجة: ${st.score} من ${maxS} (${((st.score / maxS) * 100).toFixed(0)}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: maxS,
+              ticks: { stepSize: Math.max(1, Math.ceil(maxS / 5)) }
+            },
+            x: {
+              ticks: {
+                font: { family: 'Cairo', size: isLargeCohort ? 8 : (isMediumCohort ? 8.5 : 9.5), weight: 'bold' },
+                autoSkip: n > 80,
+                maxTicksLimit: n > 80 ? 50 : undefined,
+                maxRotation: isLargeCohort ? 90 : 48,
+                minRotation: isLargeCohort ? 45 : 30
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderMatrixTable(studentsList, maxS) {
+      const table = document.getElementById('matrixTable');
+      const qs = parsedDataset.questions;
+
+      let theadHtml = `<thead class="bg-slate-800 text-white"><tr>
+        <th class="col-idx p-1.5 w-8">م</th>
+        <th class="col-name p-1.5 text-right min-w-[130px]">اسم الطالب</th>
+        <th class="col-score p-1.5 w-12">الدرجة</th>`;
+
+      qs.forEach(q => {
+        theadHtml += `<th class="p-1" title="${escapeHtml(q.skill)}">${q.code}</th>`;
+      });
+      theadHtml += `</tr></thead>`;
+
+      let tbodyHtml = `<tbody>`;
+      studentsList.forEach(st => {
+        const isSelected = selectedStudentIndex === st.id;
+        tbodyHtml += `<tr class="${isSelected ? 'ring-2 ring-teal-700 bg-teal-50/40' : ''}">
+          <td class="col-idx p-1 font-bold text-slate-500">${st.id}</td>
+          <td class="col-name p-1 text-right font-bold text-slate-900">
+            <button type="button" onclick="showStudentDiagnostic(${st.id})" class="hover:text-teal-800 hover:underline text-right w-full cursor-pointer">
+              ${escapeHtml(st.name)}
+            </button>
+          </td>
+          <td class="col-score p-1 font-black ${st.isAbsent ? 'text-slate-400' : ((st.score / maxS) >= 0.85 ? 'text-emerald-700' : ((st.score / maxS) >= 0.5 ? 'text-amber-700' : 'text-rose-700'))}">
+            ${st.score}
+          </td>`;
+
+        qs.forEach((q, qIdx) => {
+          if (st.isAbsent) {
+            tbodyHtml += `<td class="p-1 cell-na">—</td>`;
+          } else if (st.scores[qIdx] === 1) {
+            tbodyHtml += `<td class="p-1 cell-ok" title="${escapeHtml(q.code)}: إجابة صحيحة (${escapeHtml(st.choices[qIdx] || '1')})">1</td>`;
+          } else {
+            const ch = st.choices[qIdx] ? ` (${escapeHtml(st.choices[qIdx])})` : '';
+            tbodyHtml += `<td class="p-1 cell-bad" title="${escapeHtml(q.code)}: خطأ${ch}">0</td>`;
+          }
+        });
+
+        tbodyHtml += `</tr>`;
+      });
+      tbodyHtml += `</tbody>`;
+
+      table.innerHTML = theadHtml + tbodyHtml;
+    }
+
+    function showStudentDiagnostic(studentId) {
+      if (!parsedDataset) return;
+      const st = parsedDataset.students.find(s => s.id === studentId);
+      const card = document.getElementById('studentDiagnosticCard');
+      if (!st) return;
+
+      selectedStudentIndex = studentId;
+      const maxS = parsedDataset.maxScore || parsedDataset.questions.length || 20;
+
+      if (st.isAbsent) {
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="font-black text-slate-900">تشخيص الطالب: ${escapeHtml(st.name)} <span class="text-slate-500 font-bold">(غير مختبر / لم تُرصد إجابات)</span></div>
+            <button type="button" onclick="closeDiagnostic()" class="no-print text-xs font-bold text-slate-600 hover:text-slate-900">إغلاق ✕</button>
+          </div>
+          <p class="mt-1 text-slate-700">لم يتم تسجيل أي إجابات أو درجة لهذا الطالب في ملف الإكسل؛ يُنصح بالتأكد من حضوره أو إعادة تمكينه من أداء الاختبار المحاكي.</p>
+        `;
+        card.classList.remove('hidden');
+        renderFullReport();
+        return;
+      }
+
+      const missed = [];
+      const mastered = [];
+      parsedDataset.questions.forEach((q, idx) => {
+        if (st.scores[idx] === 1) {
+          mastered.push(`${q.code}: ${q.skill}`);
+        } else {
+          const chosen = st.choices[idx] ? ` [اختار: ${st.choices[idx]} | المفتاح: ${parsedDataset.answerKeys[idx]}]` : '';
+          missed.push(`<li><strong>${escapeHtml(q.code)}:</strong> ${escapeHtml(q.skill)}<span class="text-rose-700 font-bold">${escapeHtml(chosen)}</span></li>`);
+        }
+      });
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between border-b border-teal-200 pb-1.5 mb-2">
+          <div>
+            <span class="font-black text-sm text-teal-950">بطاقة تشخيص فردي: ${escapeHtml(st.name)}</span>
+            <span class="mr-2 px-2 py-0.5 rounded-full bg-teal-800 text-white font-bold text-[11px]">الدرجة: ${st.score} / ${maxS} (${((st.score / maxS) * 100).toFixed(0)}%)</span>
+          </div>
+          <button type="button" onclick="closeDiagnostic()" class="no-print text-xs font-bold text-teal-900 hover:text-rose-700">إغلاق ✕</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <div class="font-extrabold text-emerald-800 mb-1">المهارات المتقنة (${mastered.length} من ${parsedDataset.questions.length}):</div>
+            <div class="text-[11px] text-slate-700 leading-relaxed">${mastered.length ? mastered.map(m => `<span class="inline-block bg-white border border-emerald-200 rounded px-1.5 py-0.5 m-0.5">${escapeHtml(m)}</span>`).join('') : 'لا توجد مهارات متقنة بعد'}</div>
+          </div>
+          <div>
+            <div class="font-extrabold text-rose-800 mb-1">المهارات التي تحتاج دعماً (${missed.length}):</div>
+            ${missed.length ? `<ul class="list-disc list-inside space-y-0.5 text-[11px] text-slate-800">${missed.join('')}</ul>` : '<div class="text-emerald-800 font-bold">أتقن جميع مهارات الاختبار بنجاح!</div>'}
+          </div>
+        </div>
+      `;
+      card.classList.remove('hidden');
+      renderFullReport();
+    }
+
+    function closeDiagnostic() {
+      selectedStudentIndex = null;
+      document.getElementById('studentDiagnosticCard').classList.add('hidden');
+      renderFullReport();
+    }
+
+    function renderSkillsAndRemedial(evalStudents) {
+      const qs = parsedDataset.questions;
+      const totalEval = evalStudents.length || 1;
+
+      const skillStats = qs.map((q, qIdx) => {
+        const correctCount = evalStudents.reduce((sum, st) => sum + (st.scores[qIdx] === 1 ? 1 : 0), 0);
+        const pct = (correctCount / totalEval) * 100;
+        const wrongStudents = evalStudents.filter(st => st.scores[qIdx] === 0);
+
+        const distCounts = {};
+        wrongStudents.forEach(st => {
+          const ch = st.choices[qIdx] || 'لم يحدد';
+          distCounts[ch] = (distCounts[ch] || 0) + 1;
+        });
+
+        const distText = Object.entries(distCounts)
+          .sort((a, b) => b[1] - a[1])
+          .map(([ch, cnt]) => `الخيار (${ch}): ${cnt} ${cnt === 1 ? 'طالب' : 'طلاب'}`)
+          .join('، ');
+
+        return {
+          ...q,
+          qIdx,
+          key: parsedDataset.answerKeys[qIdx],
+          correctCount,
+          pct,
+          wrongCount: wrongStudents.length,
+          distText: distText || '—',
+          wrongNames: wrongStudents.map(s => s.name)
+        };
+      });
+
+      const fullMastered = skillStats.filter(s => s.pct === 100);
+      const masteredBox = document.getElementById('masteredSkillsBox');
+      if (fullMastered.length > 0) {
+        masteredBox.innerHTML = `<div class="flex flex-wrap gap-1.5">${fullMastered.map(s =>
+          `<span class="bg-white border border-emerald-300 text-emerald-950 font-bold px-2.5 py-1 rounded-lg text-[11px]">${escapeHtml(s.code)}: ${escapeHtml(s.skill)}</span>`
+        ).join('')}</div>`;
+      } else {
+        masteredBox.innerHTML = `<span class="text-slate-600">لا توجد مهارة حققت 100% في هذا الاختبار؛ يُنصح بمراجعة المهارات الأعلى أداءً لتعزيز الثبات.</span>`;
+      }
+
+      const weakestFirst = [...skillStats].sort((a, b) => a.pct - b.pct || b.wrongCount - a.wrongCount);
+      const tbody = document.getElementById('distractorsBody');
+
+      tbody.innerHTML = weakestFirst.map(item => {
+        const badgeClass = item.pct < 50
+          ? 'bg-rose-100 text-rose-800 border-rose-200'
+          : (item.pct < 80 ? 'bg-amber-100 text-amber-900 border-amber-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200');
+
+        return `<tr>
+          <td class="p-1.5 text-center font-black text-slate-900">${escapeHtml(item.code)}</td>
+          <td class="p-1.5 font-bold text-slate-800">${escapeHtml(item.skill)}</td>
+          <td class="p-1.5 text-center"><span class="px-2 py-0.5 rounded-full border font-extrabold text-[10px] ${badgeClass}">${item.pct.toFixed(0)}%</span></td>
+          <td class="p-1.5 text-center font-black text-teal-900">${escapeHtml(item.key)}</td>
+          <td class="p-1.5 text-slate-700">${escapeHtml(item.distText)}</td>
+          <td class="p-1.5 text-slate-700">${item.wrongNames.length ? escapeHtml(item.wrongNames.join('، ')) : '<span class="text-emerald-700 font-bold">أتقنها الجميع</span>'}</td>
+        </tr>`;
+      }).join('');
+
+      const topGaps = weakestFirst.filter(s => s.wrongCount > 0).slice(0, 4);
+      const lowPerformers = evalStudents.filter(st => ((st.score / (parsedDataset.maxScore || qs.length || 20)) * 100) < 50);
+
+      const gapsBullets = topGaps.length
+        ? topGaps.map(g => `<li><strong>${escapeHtml(g.code)} (${escapeHtml(g.skill)}) — نسبة الإتقان ${g.pct.toFixed(0)}%:</strong> تركز الخطأ في (${escapeHtml(g.distText)}) لدى (${escapeHtml(g.wrongNames.join('، '))}). يُوصى بتقديم نشاط استقصائي أو مقارنة مركزة وتدريبهم على أسئلة محاكية لنمط نافس.</li>`).join('')
+        : '<li>جميع المهارات حققت إتقاناً مرتفعاً؛ يُوصى بتقديم أسئلة إثرائية عليا (تحليل واستنتاج) للحفاظ على المستوى.</li>';
+
+      const lowNamesText = lowPerformers.length
+        ? lowPerformers.map(p => `${p.name} (${p.score})`).join('، ')
+        : 'لا يوجد طلاب دون 50% في الفئة المحتسبة';
+
+      document.getElementById('remedialPlanBox').innerHTML = `
+        <div>
+          <div class="font-extrabold text-teal-950 mb-1">1. معالجة أبرز الفجوات المهارية للصف:</div>
+          <ul class="list-disc list-inside space-y-1">${gapsBullets}</ul>
+        </div>
+        <div>
+          <div class="font-extrabold text-teal-950 mb-1">2. خطة الدعم الفردي وتعلم الأقران:</div>
+          <p>تخصيص جلسات دعم مركز للطلاب الأكثر احتياجاً (<strong>${escapeHtml(lowNamesText)}</strong>) عبر إشراك الطلاب المتفوقين كأقران داعمين، وتزويدهم ببطاقات مفاهيم مبسطة واختبارات قصيرة متدرجة.</p>
+        </div>
+        <div>
+          <div class="font-extrabold text-teal-950 mb-1">3. متابعة الأثر والتحسين:</div>
+          <p>إعادة قياس المهارات المستهدفة في الاختبار المحاكي القادم ومقارنة متوسط الإتقان ونسب الفجوات لقياس فاعلية الخطة العلاجية.</p>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
