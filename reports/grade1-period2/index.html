@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>كشف رصد وتحليل نتائج اختبار الفترة الثانية — الصف الأول المتوسط</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background:#F1F5F9; color:#0F172A; margin:0; padding:16px; }
+  .wrap { max-width: 780px; margin:auto; }
+  .hero { background:linear-gradient(135deg,#1E3A8A,#0F766E); color:#fff; padding:20px; border-radius:14px; margin-bottom:16px; }
+  .hero h1 { margin:0; font-size:20px; }
+  .hero p { margin:6px 0 0; font-size:13px; opacity:0.9; }
+  .card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 2px 10px rgba(0,0,0,0.06); margin-bottom:14px; }
+  select { width:100%; padding:12px; border-radius:10px; border:1px solid #CBD5E1; font-size:15px; font-family:inherit; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin-top:12px; }
+  .stat { background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:10px; text-align:center; }
+  .stat b { display:block; font-size:18px; color:#1E3A8A; }
+  .stat span { font-size:12px; color:#475569; }
+  .box-blue { background:#EFF6FF; border-right:4px solid #1E3A8A; padding:10px 12px; border-radius:8px; margin-top:10px; }
+  .box-green { background:#F0FDF4; border-right:4px solid #166534; padding:10px 12px; border-radius:8px; margin-top:10px; }
+  .footer { text-align:center; font-size:12px; color:#64748B; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><h1>كشف رصد وتحليل نتائج اختبار الفترة الثانية — الصف الأول المتوسط</h1><p>المعادن جواهر الأرض — أنواع الصخور</p></div>
+  <div class="card">
+    <label style="font-weight:bold;display:block;margin-bottom:8px;">اختر اسم الطالب للاطلاع على النتيجة والتشخيص:</label>
+    <select id="studentSelect"><option value="">-- اختر اسمك --</option></select>
+    <div id="resultArea" style="display:none;margin-top:14px;">
+      <div class="grid" id="statsGrid"></div>
+      <div class="box-blue" id="gapsBox"></div>
+      <div class="box-green" id="handBox"></div>
+    </div>
+  </div>
+  <div class="footer">معلم المادة: علي جبريل - مجمع الثقافة التعليمي</div>
+</div>
+<script>
+const students = [{"name": "احمد علي فايع عسيري", "page": 4, "s1": 4, "s2": 3, "s3": 0, "s4": 1.0, "score": 8.0, "absent": false, "pen": "حبر أزرق", "handwriting": "شطب كثيف في س3 وس4 وخروج للهوامش اليمنى؛ يُنصح باستخدام قلم رصاص أولاً.", "gaps": "س1(1،3،6،8،9،10)، س2(2،3)، س3(1-3)، س4(أغفل سرعة التبريد)", "status": "حاضر"}, {"name": "احمد محمد احمد عسيري", "page": 13, "s1": 4, "s2": 1, "s3": 0, "s4": 1.0, "score": 6.0, "absent": false, "pen": "رصاص/حبر باهت", "handwriting": "خط غير مستقر في س3 وشطب غير مقروء مع اختصار مخل في س4.", "gaps": "س1(2،3،5،7،8،9)، س2(2،3،4،5)، س3(1-3)، س4(أغفل مكان التبريد)", "status": "حاضر"}, {"name": "احمد محمد شعبان عبود", "page": 5, "s1": 1, "s2": 2, "s3": 0, "s4": 1.0, "score": 4.0, "absent": false, "pen": "حبر داكن", "handwriting": "خط مرتب داخل الإطارات؛ ضعف شديد في استيعاب مفاهيم المعادن والصخور.", "gaps": "س1(عدا فقرة 3)، س2(2،4،5)، س3(1-3)، س4(أغفل السرعة وحجم البلورات)", "status": "حاضر"}, {"name": "الحسين يحي الحسين عسيري", "page": 12, "s1": 5, "s2": 5, "s3": 1, "s4": 0.0, "score": 11.0, "absent": false, "pen": "حبر أسود", "handwriting": "خط جيد ومنتظم داخل الصناديق؛ عكس حجم البلورات في س4.", "gaps": "س1(2،5،7،8،10)، س3(1،2)، س4(عكس حجم البلورات)", "status": "حاضر"}, {"name": "بندر محمد يحي عسيري", "page": 16, "s1": 7, "s2": 2, "s3": 1, "s4": 1.5, "score": 11.5, "absent": false, "pen": "حبر أزرق داكن", "handwriting": "شطب وطمس كثيف في س3 وخروج للهوامش اليمنى في س3 وس4.", "gaps": "س1(2،3،4)، س2(1،2،5)، س3(2،3)، س4(أغفل حجم البلورات في الجوفية)", "status": "حاضر"}, {"name": "حسين ابراهيم حسين المخلوطي", "page": 17, "s1": 5, "s2": 2, "s3": 0, "s4": 0.0, "score": 7.0, "absent": false, "pen": "قلم رصاص", "handwriting": "خط مقبول في التحديد، لكنه ترك س3 وس4 فارغين تماماً.", "gaps": "س1(2،4،7،9،10)، س2(1،2،5)، س3(فارغ)، س4(فارغ)", "status": "حاضر"}, {"name": "زياد احمد الحسين عسيري", "page": 1, "s1": 2, "s2": 5, "s3": 0, "s4": 0.0, "score": 7.0, "absent": false, "pen": "حبر أزرق", "handwriting": "خط واضح ومرتب؛ اعتمد على نسخ رأس السؤال في س3 وس4 بدلاً من الإجابة.", "gaps": "س1(عدا 4،7)، س3(نسخ التعريف)، س4(نسخ رأس السؤال)", "status": "حاضر"}, {"name": "سعود احمد سعيد الحيدي", "page": 2, "s1": 9, "s2": 5, "s3": 2, "s4": 1.0, "score": 17.0, "absent": false, "pen": "حبر داكن", "handwriting": "خط كبير وواضح مع شطب في س3(2) وس4(2) وخروج طفيف عن الإطار.", "gaps": "س1(7)، س3(2)، س4(عكس حجم البلورات)", "status": "حاضر"}, {"name": "عادل بن عبدالرحمن بن الحسين حسن عسيري", "page": 11, "s1": 7, "s2": 4, "s3": 1, "s4": 1.0, "score": 13.0, "absent": false, "pen": "حبر أزرق", "handwriting": "خط جميل ومرتب على السطر؛ يحتاج إكمال عناصر المقارنة في س4.", "gaps": "س1(4،5،7)، س2(2)، س3(2،3)، س4(أغفل السرعة والبلورات)", "status": "حاضر"}, {"name": "عبدالاله يحيى ملفي عسيري", "page": 3, "s1": 7, "s2": 2, "s3": 0, "s4": 2.0, "score": 11.0, "absent": false, "pen": "حبر أزرق", "handwriting": "خط متوسط الوضوح، خروج عن مربع س4(1) لليمين وشطب في س3(1).", "gaps": "س1(5،6،9)، س2(2،4،5)، س3(1-3)", "status": "حاضر"}, {"name": "عبدالله أحمد محمد العسيري", "page": 15, "s1": 3, "s2": 1, "s3": 0, "s4": 0.0, "score": 4.0, "absent": false, "pen": "قلم رصاص", "handwriting": "خط غير مستقر وخروج عن الإطار في س3(2).", "gaps": "س1(عدا 2،9،10)، س2(2-5)، س3(1-3)، س4(عكس البلورات)", "status": "حاضر"}, {"name": "علي عبدالله محمد عسيري", "page": 6, "s1": 5, "s2": 1, "s3": 0, "s4": 0.0, "score": 6.0, "absent": false, "pen": "حبر أزرق", "handwriting": "خط مقبول؛ لم يكتب اسمه ثلاثياً كاملاً، وتشتت في س3 وس4.", "gaps": "س1(2،4،5،6،7)، س2(2-5)، س3(1-3)، س4(أجاب بالحرارة فقط)", "status": "حاضر"}, {"name": "محمد ابراهيم على عسيري", "page": null, "s1": 0, "s2": 0, "s3": 0, "s4": 0.0, "score": 0.0, "absent": true, "pen": "-", "handwriting": "غائب عن الاختبار.", "gaps": "مؤجل: لم يتم تسليم الورقة (غياب)", "status": "غائب"}, {"name": "محمد احمد علي عسيري", "page": 7, "s1": 5, "s2": 2, "s3": 2, "s4": 0.0, "score": 9.0, "absent": false, "pen": "حبر أزرق", "handwriting": "شطب واضح في س3(2،3) وس4 مع عدم استقرار على السطر.", "gaps": "س1(1،2،3،8،9)، س2(2،4،5)، س3(3)، س4(عكس حجم البلورات)", "status": "حاضر"}, {"name": "محمد موسى يحي عسيري", "page": 14, "s1": 4, "s2": 4, "s3": 0, "s4": 0.5, "score": 8.5, "absent": false, "pen": "حبر أسود", "handwriting": "شطب وطمس كثيف في مربعات س3 الثلاثة وتداخل في الكتابة.", "gaps": "س1(1-4،7،9)، س2(4)، س3(1-3)، س4(إجابة ناقصة)", "status": "حاضر"}, {"name": "موسى محمد بن موسى ابراهيم هادي الشريف", "page": null, "s1": 0, "s2": 0, "s3": 0, "s4": 0.0, "score": 0.0, "absent": true, "pen": "-", "handwriting": "غائب عن الاختبار.", "gaps": "مؤجل: لم يتم تسليم الورقة (غياب)", "status": "غائب"}, {"name": "وليد يحي محمد عسيري", "page": 9, "s1": 1, "s2": 4, "s3": 0, "s4": 0.0, "score": 5.0, "absent": false, "pen": "حبر أسود", "handwriting": "خط عريض وواضح، لكنه ترك س1(4) وس4 فارغين.", "gaps": "س1(عدا 3)، س2(2)، س3(1-3)، س4(فارغ)", "status": "حاضر"}, {"name": "يحيى حسن يحيى عسيري", "page": 8, "s1": 5, "s2": 4, "s3": 0, "s4": 1.0, "score": 10.0, "absent": false, "pen": "حبر أزرق داكن", "handwriting": "خط متوسط؛ علامات كبيرة في س2 تخرج عن الجدول.", "gaps": "س1(4-7،9)، س2(4)، س3(1-3)، س4(أغفل مكان التبريد)", "status": "حاضر"}, {"name": "يحيى محمد حسن غرامه", "page": 10, "s1": 5, "s2": 3, "s3": 0, "s4": 0.0, "score": 8.0, "absent": false, "pen": "قلم رصاص", "handwriting": "خط باهت قليلاً مع ميلان للكتابة خارج إطار س3(3) يساراً.", "gaps": "س1(1،3،4،9،10)، س2(2،3)، س3(1-3)، س4(عكس حجم البلورات)", "status": "حاضر"}];
+const sel = document.getElementById('studentSelect');
+students.forEach((s, idx) => {
+  const opt = document.createElement('option');
+  opt.value = idx;
+  opt.textContent = s.name + (s.absent ? ' (غائب)' : ` — ${s.score} / 20`);
+  sel.appendChild(opt);
+});
+sel.addEventListener('change', () => {
+  const idx = sel.value;
+  const area = document.getElementById('resultArea');
+  if (idx === '') { area.style.display = 'none'; return; }
+  const s = students[idx];
+  area.style.display = 'block';
+  document.getElementById('statsGrid').innerHTML = s.absent
+    ? `<div class="stat"><b>غائب</b><span>الحالة: مؤجل</span></div>`
+    : `<div class="stat"><b>${s.score} / 20</b><span>المجموع الكلي</span></div>
+       <div class="stat"><b>${s.s1} / 10</b><span>الاختيارات</span></div>
+       <div class="stat"><b>${s.s2} / 5</b><span>الصح والخطأ</span></div>
+       <div class="stat"><b>${s.s3} / 3</b><span>المصطلحات</span></div>
+       <div class="stat"><b>${s.s4} / 2</b><span>المقالي</span></div>`;
+  document.getElementById('gapsBox').innerHTML = `<b>مواطن التحسين والفجوات:</b><br/>${s.gaps}`;
+  document.getElementById('handBox').innerHTML = `<b>تشخيص الخط اليدوي (${s.pen}):</b><br/>${s.handwriting}`;
+});
+</script>
+</body>
+</html>
