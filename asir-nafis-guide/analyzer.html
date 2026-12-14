@@ -1684,26 +1684,27 @@
         if (st.isAbsent) {
           levelBadge = '<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[11px] font-black">غائب / غير مختبر</span>';
         } else if (pct >= 85) {
-          levelBadge = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-black">متميز (≥ 85%)</span>';
+          levelBadge = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-black">متميز (85% فأكثر)</span>';
         } else if (pct >= 50) {
           levelBadge = '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-black">يحتاج دعماً (50% - 84%)</span>';
         } else {
-          levelBadge = '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-[11px] font-black">متعثر — أولوية علاجية (&lt; 50%)</span>';
+          levelBadge = '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-[11px] font-black">متعثر — أولوية علاجية (أقل من 50%)</span>';
         }
 
         const planText = buildProposedStudentPlan(st, missedItems, pct, maxS);
-        const pageBreakClass = (idx > 0 && idx % 2 === 0) ? 'manual-page-break' : '';
+        const pageBreakClass = idx > 0 ? 'manual-page-break' : '';
 
         return `
           <article class="a4-sheet ${pageBreakClass} !min-h-0 !mb-4 keep-together border border-slate-300">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-teal-900 pb-2 mb-3">
-              <div>
-                <div class="text-[10px] font-bold text-amber-700">${escapeHtml(schoolName)} — خطة علاجية فردية (قياس الأداء المعرفي والمهاري)</div>
+            <div class="grid grid-cols-[1fr_auto] items-start gap-3 border-b-2 border-teal-900 pb-2.5 mb-3">
+              <div class="text-right">
+                <div class="text-[11px] font-bold text-amber-700">${escapeHtml(schoolName)} — خطة علاجية فردية (قياس الأداء المعرفي والمهاري)</div>
                 <h3 class="text-base font-black text-slate-900 mt-0.5">${idx + 1}. الطالب: ${escapeHtml(st.name)}</h3>
+                <div class="text-[11px] font-bold text-slate-600 mt-0.5">${escapeHtml(subjName)}</div>
               </div>
-              <div class="flex flex-col items-end gap-1">
+              <div class="text-left flex flex-col items-end gap-1 shrink-0">
                 ${levelBadge}
-                <div class="text-[11px] font-bold text-slate-700">${escapeHtml(subjName)} | التاريخ: ${escapeHtml(dateStr)}</div>
+                <div class="text-[11px] font-bold text-slate-600">التاريخ: ${escapeHtml(dateStr)}</div>
               </div>
             </div>
 
