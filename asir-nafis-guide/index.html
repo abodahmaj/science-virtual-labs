@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>الدليل التفاعلي للخطة التنفيذية «نافس» ومنصة الأداء المعرفي — تعليم عسير</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Tajawal', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Tajawal', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .print-break { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 text-white flex items-center justify-center font-black text-lg shadow-sm">
+          ع
+        </div>
+        <div>
+          <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400">الإدارة العامة للتعليم بمنطقة عسير · دليل استرشادي للمدارس</div>
+          <h1 class="text-sm sm:text-base font-black">الخطة التنفيذية «نافس» 1448هـ ومنصة الأداء المعرفي</h1>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="copyGuideLink()" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 transition">
+          🔗 نسخ رابط الدليل
+        </button>
+        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          🖨️ طباعة
+        </button>
+        <button type="button" onclick="toggleTheme()" id="theme-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          🌙 داكن
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
+
+    <!-- Live Time-Linked Hero Banner -->
+    <section class="rounded-3xl bg-gradient-to-bl from-emerald-900 via-teal-900 to-slate-900 text-white p-6 sm:p-8 shadow-lg border border-emerald-700/40 relative overflow-hidden">
+      <div class="relative z-10 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-extrabold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            دليل تفاعلي مرتبط بالتقويم الزمني لخطة تعليم عسير
+          </span>
+          <div id="live-clock-box" class="text-xs sm:text-sm font-bold text-emerald-100 bg-black/25 px-3.5 py-1.5 rounded-xl border border-white/10">
+            جاري تحميل التاريخ...
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-center">
+          <div class="lg:col-span-2 space-y-2">
+            <div class="text-xs font-bold text-emerald-300" id="hero-active-phase">المرحلة النشطة حالياً</div>
+            <h2 class="text-2xl sm:text-3xl font-black leading-snug" id="hero-headline">
+              الخطة التنفيذية السنوية لتحسين نواتج التعلم وتعزيز الجاهزية لـ «نافس»
+            </h2>
+            <p class="text-sm text-emerald-100/90 leading-relaxed" id="hero-subnote">
+              مرجع عملي موحّد لإدارات المدارس ومنسقي الاختبارات والمعلمين لشرح مراحل الخطة، مواعيد الاختبارات المحاكية، وآلية الدخول لمنصة النتائج.
+            </p>
+          </div>
+
+          <!-- Live Countdown Card -->
+          <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/20 p-4 sm:p-5 space-y-3">
+            <div class="text-xs font-bold text-emerald-200" id="cd-label">المحطة القادمة</div>
+            <div class="text-lg font-black" id="cd-title">—</div>
+            <div class="grid grid-cols-4 gap-2 text-center" id="cd-digits">
+              <div class="bg-black/25 rounded-xl py-2"><div class="text-xl font-black" id="cd-d">0</div><div class="text-[10px] text-emerald-200">يوم</div></div>
+              <div class="bg-black/25 rounded-xl py-2"><div class="text-xl font-black" id="cd-h">0</div><div class="text-[10px] text-emerald-200">ساعة</div></div>
+              <div class="bg-black/25 rounded-xl py-2"><div class="text-xl font-black" id="cd-m">0</div><div class="text-[10px] text-emerald-200">دقيقة</div></div>
+              <div class="bg-black/25 rounded-xl py-2"><div class="text-xl font-black" id="cd-s">0</div><div class="text-[10px] text-emerald-200">ثانية</div></div>
+            </div>
+            <div class="text-xs font-bold text-emerald-100" id="cd-meta">—</div>
+          </div>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="space-y-1.5 pt-1">
+          <div class="flex justify-between text-xs font-bold text-emerald-200">
+            <span id="progress-label">التقدم في خطة الاختبارات المحاكية (6 ديسمبر 2026 – 11 أبريل 2027)</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-black/30 overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-l from-emerald-400 to-teal-300 transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Optional Date Preview Control for School Coordinators -->
+        <div class="no-print pt-1 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-emerald-200 font-bold">🗓️ معاينة الخطة في تاريخ محدد:</span>
+          <input type="date" id="preview-date-input" class="px-2.5 py-1 rounded-lg bg-white/15 border border-white/25 text-white text-xs font-bold focus:outline-none" />
+          <button type="button" onclick="resetPreviewDate()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold transition">العودة لتاريخ اليوم</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section Navigation -->
+    <nav class="flex flex-wrap gap-2 no-print">
+      <a href="#overview" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold hover:border-emerald-500 transition">📌 ما هي الخطة؟</a>
+      <a href="#phases" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold hover:border-emerald-500 transition">🧭 المراحل الأربع</a>
+      <a href="#schedule" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold hover:border-emerald-500 transition">📅 الجدول الزمني (6 اختبارات)</a>
+      <a href="#cycle" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold hover:border-emerald-500 transition">🔄 دورة الأسبوعين والمواصفات</a>
+      <a href="#portal-guide" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-extrabold hover:bg-emerald-800 transition">🔐 دليل الدخول لمنصة النتائج</a>
+    </nav>
+
+    <!-- 1. Overview & KPIs -->
+    <section id="overview" class="space-y-4 print-break">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-black text-emerald-900 dark:text-emerald-300">١. ما هي الخطة التنفيذية وأبرز أرقامها؟</h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-center shadow-sm">
+          <div class="text-2xl font-black text-emerald-700 dark:text-emerald-400">6</div>
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-400 mt-1">اختبارات محاكية</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-center shadow-sm">
+          <div class="text-2xl font-black text-teal-700 dark:text-teal-400">3 + 3</div>
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-400 mt-1">ورقية وإلكترونية بالتناوب</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-center shadow-sm">
+          <div class="text-2xl font-black text-indigo-700 dark:text-indigo-400">14</div>
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-400 mt-1">يوماً للدورة المعتادة</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-center shadow-sm">
+          <div class="text-2xl font-black text-amber-600 dark:text-amber-400">3</div>
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-400 mt-1">صفوف مستهدفة في نافس</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-center shadow-sm">
+          <div class="text-2xl font-black text-rose-700 dark:text-rose-400">4</div>
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-400 mt-1">جهات شريكة في التنفيذ</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-center shadow-sm">
+          <div class="text-2xl font-black text-sky-700 dark:text-sky-400">8</div>
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-400 mt-1">لقاءات للمتابعة والتحليل</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="font-black text-base text-slate-900 dark:text-slate-100">🎯 الهدف والفئة المستهدفة والمرجعية</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            تهدف الخطة إلى <strong>تحسين نواتج التعلم ورفع مستوى التحصيل الدراسي للطلبة</strong> بالتكامل بين التقويمات الوزارية والمحلية خلال الفترة من <strong>سبتمبر 2026م حتى أبريل 2027م</strong>.
+          </p>
+          <ul class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5 list-disc pr-5">
+            <li><strong>الثالث الابتدائي:</strong> لغتي + الرياضيات.</li>
+            <li><strong>السادس الابتدائي والثالث المتوسط:</strong> لغتي + الرياضيات + العلوم.</li>
+            <li><strong>المرجعية العلمية:</strong> وثيقة نواتج التعلم للاختبارات الوطنية 2026 + مصفوفة «مواءمة» التي تربط النواتج بدروس المناهج.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="font-black text-base text-slate-900 dark:text-slate-100">🤝 تكامل أدوار الجهات الأربع</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+              <div class="font-black text-emerald-900 dark:text-emerald-300">١. الإدارة المدرسية</div>
+              <div class="text-slate-700 dark:text-slate-300 mt-0.5">التنفيذ والانضباط وتهيئة القاعات والمعامل وطباعة النماذج.</div>
+            </div>
+            <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800">
+              <div class="font-black text-sky-900 dark:text-sky-300">٢. التوجيه الطلابي</div>
+              <div class="text-slate-700 dark:text-slate-300 mt-0.5">تعزيز الدافعية لدى الطالب والتواصل الفعّال مع ولي الأمر.</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+              <div class="font-black text-amber-900 dark:text-amber-300">٣. الإشراف التربوي</div>
+              <div class="text-slate-700 dark:text-slate-300 mt-0.5">متابعة الممارسة الصفية وتوجيه المعالجة على مستوى المؤشر.</div>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800">
+              <div class="font-black text-indigo-900 dark:text-indigo-300">٤. المعهد الوطني للتطوير المهني</div>
+              <div class="text-slate-700 dark:text-slate-300 mt-0.5">بناء قدرات المعلمين في المعالجة المبنية على البيانات.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Four Phases (Dynamic) -->
+    <section id="phases" class="space-y-4 print-break">
+      <h2 class="text-xl font-black text-emerald-900 dark:text-emerald-300">٢. المراحل الأربع للتنفيذ (حالة حيّة حسب التاريخ)</h2>
+      <div id="phases-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 3. Interactive 6 Simulated Tests Timeline -->
+    <section id="schedule" class="space-y-4 print-break">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-black text-emerald-900 dark:text-emerald-300">٣. الخطة الزمنية للاختبارات المحاكية الستة</h2>
+        <div class="flex flex-wrap gap-1.5 no-print" id="sched-filters">
+          <button type="button" data-filter="all" onclick="setSchedFilter('all')" class="sched-f-btn px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold">الكل</button>
+          <button type="button" data-filter="electronic" onclick="setSchedFilter('electronic')" class="sched-f-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">إلكتروني (1·3·5)</button>
+          <button type="button" data-filter="paper" onclick="setSchedFilter('paper')" class="sched-f-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">ورقي (2·4·6)</button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-emerald-900 text-white text-xs">
+              <tr>
+                <th class="py-3 px-4 font-extrabold">المحطة</th>
+                <th class="py-3 px-3 font-extrabold">النمط</th>
+                <th class="py-3 px-3 font-extrabold">اليوم</th>
+                <th class="py-3 px-3 font-extrabold">التاريخ الهجري</th>
+                <th class="py-3 px-3 font-extrabold">التاريخ الميلادي</th>
+                <th class="py-3 px-3 font-extrabold">الحالة الآن</th>
+                <th class="py-3 px-4 font-extrabold">ملاحظات تشغيلية</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 2-Week Cycle & Specs -->
+    <section id="cycle" class="space-y-4 print-break">
+      <h2 class="text-xl font-black text-emerald-900 dark:text-emerald-300">٤. منهجية دورة الأسبوعين ومواصفات الاختبارات</h2>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="text-sm font-bold text-slate-700 dark:text-slate-300">
+          تستغرق كل دورة <strong>14 يوماً</strong> في المعتاد (مع مراعاة الإجازات)، ويتناوب فيها التطبيق <strong>الإلكتروني والورقي</strong> لتهيئة الطلبة لكلا النمطين:
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+            <div class="text-xs font-black text-emerald-700 dark:text-emerald-400">الخطوة ١</div>
+            <div class="font-black text-base mt-0.5">📏 القياس</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">تطبيق الاختبار المحاكي (إلكتروني أو ورقي) على النواتج المدرّسة حتى تاريخه.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800">
+            <div class="text-xs font-black text-sky-700 dark:text-sky-400">الخطوة ٢</div>
+            <div class="font-black text-base mt-0.5">📊 تحليل النتائج</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">رصد الدرجات خلال 48 ساعة للورقي وفورياً للإلكتروني وتحديد الفجوات على مستوى المؤشر.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+            <div class="text-xs font-black text-amber-700 dark:text-amber-400">الخطوة ٣</div>
+            <div class="font-black text-base mt-0.5">🛠️ تنفيذ المعالجات</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">توجيه المعالجة الصفية والفردية للطلبة بناءً على أضعف المهارات إتقاناً.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800">
+            <div class="text-xs font-black text-teal-700 dark:text-teal-400">الخطوة ٤</div>
+            <div class="font-black text-base mt-0.5">✅ المتابعة</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">قياس أثر التحسن والتهيؤ للاختبار المحاكي التالي في الدورة الجديدة.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs sm:text-sm">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+              <tr>
+                <th class="py-3 px-4 font-black">البند</th>
+                <th class="py-3 px-4 font-black text-emerald-800 dark:text-emerald-300">الاختبار الإلكتروني (1 · 3 · 5)</th>
+                <th class="py-3 px-4 font-black text-indigo-800 dark:text-indigo-300">الاختبار الورقي (2 · 4 · 6)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td class="py-3 px-4 font-bold">المحتوى</td>
+                <td class="py-3 px-4">اختبار واحد لكل صف (الثالث الابتدائي: لغتي + رياضيات | السادس والثالث المتوسط: لغتي + رياضيات + علوم)</td>
+                <td class="py-3 px-4">اختبار واحد لكل صف (الثالث الابتدائي: لغتي + رياضيات | السادس والثالث المتوسط: لغتي + رياضيات + علوم)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">نوع الفقرات</td>
+                <td class="py-3 px-4">اختيار من متعدد بسياقات حياتية ونصوص وجداول ورسوم</td>
+                <td class="py-3 px-4">اختيار من متعدد بسياقات حياتية ونصوص وجداول ورسوم</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">مكان التطبيق</td>
+                <td class="py-3 px-4">معمل الحاسب أو الأجهزة اللوحية، خلال اليوم الدراسي</td>
+                <td class="py-3 px-4">الفصل، خلال اليوم الدراسي</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">مدة الاختبار</td>
+                <td class="py-3 px-4">جلسة واحدة: <strong>90 دقيقة</strong> (السادس والثالث المتوسط)، <strong>60 دقيقة</strong> (الثالث الابتدائي)</td>
+                <td class="py-3 px-4">جلسة واحدة: <strong>90 دقيقة</strong> (السادس والثالث المتوسط)، <strong>60 دقيقة</strong> (الثالث الابتدائي)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">الإعداد والتوزيع</td>
+                <td class="py-3 px-4">رابط على المنصة المعتمدة يُفتح وقت الاختبار فقط ويستمر 24 ساعة</td>
+                <td class="py-3 px-4">ملف PDF يصل المدرسة قبل الاختبار بيوم، ويُطبع بإشراف مدير المدرسة</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">التصحيح والرصد</td>
+                <td class="py-3 px-4">آلي فوري عبر المنصة</td>
+                <td class="py-3 px-4">مفتاح إجابة موحد، والتصحيح والرصد عبر رابط نموذج فورمز (Forms) خلال 48 ساعة</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">مستوى التقرير</td>
+                <td class="py-3 px-4">المدرسة · الصف · المادة · المؤشر</td>
+                <td class="py-3 px-4">المدرسة · الصف · المادة · المؤشر</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Official Portal Login Guide (asirexam.online/school/) -->
+    <section id="portal-guide" class="space-y-4 print-break">
+      <h2 class="text-xl font-black text-emerald-900 dark:text-emerald-300">٥. دليل دخول المدارس إلى منصة اختبار قياس الأداء المعرفي والمهاري</h2>
+
+      <div class="bg-white dark:bg-slate-900 border-2 border-emerald-600/40 rounded-3xl p-5 sm:p-6 shadow-sm space-y-6">
+        <!-- Credentials Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
+            <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">١. رابط صفحة المدارس</div>
+            <div class="font-mono font-black text-sm sm:text-base text-slate-900 dark:text-white" dir="ltr">asirexam.online/school/</div>
+            <a href="https://asirexam.online/school/" target="_blank" rel="noopener"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition no-print">
+              🌐 فتح منصة النتائج مباشرة
+            </a>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">٢. اسم المستخدم</div>
+            <div class="text-lg font-black text-slate-900 dark:text-white">الرقم الإحصائي للمدرسة</div>
+            <div class="text-xs text-slate-600 dark:text-slate-300">مثال: <span class="font-mono font-bold">123456</span> (الرقم الإحصائي الخاص بمدرستك).</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold text-amber-800 dark:text-amber-300">٣. رمز الدخول الموحّد لجميع المدارس</div>
+              <button type="button" onclick="copyCode('23824')" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-200/70 dark:bg-amber-900 text-amber-900 dark:text-amber-100 no-print">نسخ</button>
+            </div>
+            <div class="text-2xl font-black font-mono tracking-widest text-amber-900 dark:text-amber-200" dir="ltr">23824</div>
+            <div class="text-[11px] font-bold text-rose-700 dark:text-rose-300">⚠️ خاص بإدارة المدرسة ومنسقيها، ولا يُشارك مع الطلبة أو أولياء الأمور.</div>
+          </div>
+        </div>
+
+        <!-- 4 Steps + 6 Dashboard Features -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="space-y-3">
+            <h3 class="font-black text-base">خطوات الدخول واستخراج النتائج</h3>
+            <ol class="space-y-2.5 text-sm">
+              <li class="flex gap-3 items-start p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-black flex items-center justify-center shrink-0">1</span>
+                <div>افتح رابط صفحة المدارس <span class="font-mono text-xs font-bold" dir="ltr">https://asirexam.online/school/</span> (يُفضّل متصفح Chrome أو Safari بإصدار حديث من الجوال أو الحاسب).</div>
+              </li>
+              <li class="flex gap-3 items-start p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-black flex items-center justify-center shrink-0">2</span>
+                <div>اكتب <strong>الرقم الإحصائي للمدرسة</strong> في خانة اسم المستخدم.</div>
+              </li>
+              <li class="flex gap-3 items-start p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-black flex items-center justify-center shrink-0">3</span>
+                <div>اكتب رمز الدخول <strong class="font-mono" dir="ltr">23824</strong> (بأرقام إنجليزية وبلا مسافات).</div>
+              </li>
+              <li class="flex gap-3 items-start p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-black flex items-center justify-center shrink-0">4</span>
+                <div>اضغط <strong>«دخول»</strong> لتظهر لوحة نتائج مدرستك مباشرة.</div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="font-black text-base">ماذا ستجد داخل لوحة النتائج؟</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                <strong class="text-emerald-700 dark:text-emerald-400">1. ملخص المدرسة:</strong> عدد المختبرين ومتوسط درجات المدرسة مقارنة بمتوسط المنطقة.
+              </div>
+              <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                <strong class="text-emerald-700 dark:text-emerald-400">2. تصفية المادة والصف:</strong> اختيار المادة والصف لعرض نتائجهما بدقة.
+              </div>
+              <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                <strong class="text-emerald-700 dark:text-emerald-400">3. نسبة الإتقان في كل مهارة:</strong> مع إبراز أضعف المهارات وأفضلها.
+              </div>
+              <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                <strong class="text-emerald-700 dark:text-emerald-400">4. نتائج الطلبة بالتفصيل:</strong> عرض نتيجة كل طالب/ة على حدة.
+              </div>
+              <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                <strong class="text-emerald-700 dark:text-emerald-400">5. تصدير ملف Excel:</strong> تحميل جميع المهارات والطلبة لمشاركتها مع معلمي المادة.
+              </div>
+              <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                <strong class="text-amber-700 dark:text-amber-400">6. إعادة فتح الاختبار:</strong> تُستخدم فقط لطالب/ة انقطع اتصاله أو غيّر جهازه.
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-xs font-bold text-teal-900 dark:text-teal-200">
+              💡 كيف تستفيد المدرسة من النتائج؟ ابدأ بالمهارات الأقل إتقاناً عند بناء الخطة العلاجية، قارن متوسط المدرسة بمتوسط المنطقة لتحديد موقعها، وصدّر ملف Excel وشاركه مع معلمي المادة.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pt-4 pb-8 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
+      دليل استرشادي تفاعلي لمدارس منطقة عسير — مبني على الخطة التنفيذية السنوية ودليل دخول المدارس الصادرين عن إدارة تقويم الأداء المعرفي والمهاري بتعليم عسير (1448هـ).
+    </footer>
+  </main>
+
+  <script src="./timeline_data.js?v=20261214"></script>
+  <script>
+    let customPreviewDate = null;
+    let currentSchedFilter = 'all';
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      localStorage.setItem('asir_guide_theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-btn').textContent = isDark ? '☀️ فاتح' : '🌙 داكن';
+    }
+    if (localStorage.getItem('asir_guide_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.getElementById('theme-btn').textContent = '☀️ فاتح';
+    }
+
+    function copyGuideLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        alert('تم نسخ رابط الدليل لمشاركته مع منسقي المدارس.');
+      });
+    }
+    function copyCode(txt) {
+      navigator.clipboard.writeText(txt).then(() => {
+        alert('تم نسخ الرمز: ' + txt);
+      });
+    }
+
+    function setSchedFilter(f) {
+      currentSchedFilter = f;
+      document.querySelectorAll('.sched-f-btn').forEach((btn) => {
+        const active = btn.dataset.filter === f;
+        btn.className = active
+          ? 'sched-f-btn px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold'
+          : 'sched-f-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold';
+      });
+      renderAll();
+    }
+
+    function resetPreviewDate() {
+      customPreviewDate = null;
+      document.getElementById('preview-date-input').value = '';
+      renderAll();
+    }
+
+    document.getElementById('preview-date-input').addEventListener('change', (e) => {
+      if (e.target.value) {
+        const [y, m, d] = e.target.value.split('-').map(Number);
+        customPreviewDate = new Date(Date.UTC(y, m - 1, d, 9, 0, 0));
+      } else {
+        customPreviewDate = null;
+      }
+      renderAll();
+    });
+
+    function getActiveRefDate() {
+      return customPreviewDate || new Date();
+    }
+
+    function renderAll() {
+      const ref = getActiveRefDate();
+      const st = window.ASIR_NAFIS_PLAN.getStatus(ref);
+
+      // Clock & date
+      const timeStr = customPreviewDate
+        ? 'معاينة افتراضية'
+        : new Intl.DateTimeFormat('ar-SA', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(ref);
+      document.getElementById('live-clock-box').textContent =
+        `${st.dates.hijri ? st.dates.hijri + ' · ' : ''}${st.dates.greg} (${timeStr})`;
+
+      // Active Phase
+      document.getElementById('hero-active-phase').textContent =
+        `📍 الحالة الآن: ${st.activePhase.title}`;
+
+      // Progress
+      document.getElementById('progress-pct').textContent = `${st.progressPct}% (${st.completedTestsCount}/6 اختبارات)`;
+      document.getElementById('progress-bar').style.width = `${st.progressPct}%`;
+
+      // Countdown target
+      const next = st.nextTest;
+      if (!next) {
+        document.getElementById('cd-label').textContent = 'حالة الخطة';
+        document.getElementById('cd-title').textContent = 'اكتملت الاختبارات المحاكية الستة';
+        document.getElementById('cd-meta').textContent = 'التقييم الختامي حتى 11 أبريل 2027م';
+      } else {
+        document.getElementById('cd-label').textContent =
+          next.daysUntil === 0 ? '🟢 موعد الاختبار اليوم' : '⏳ العدّاد التنازلي للاختبار المحاكي القادم';
+        document.getElementById('cd-title').textContent = `${next.title} (${next.mode})`;
+        document.getElementById('cd-meta').textContent = `${next.day} ${next.hijri} — ${next.greg}`;
+      }
+      updateCountdownDigits();
+
+      // Phases Grid
+      document.getElementById('phases-grid').innerHTML = st.phases.map((p) => {
+        const isAct = p.state === 'active';
+        const isDone = p.state === 'done';
+        const borderCls = isAct
+          ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+          : isDone
+          ? 'border-slate-200 dark:border-slate-800 opacity-90'
+          : 'border-slate-200 dark:border-slate-800';
+        const badge = isAct
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black">جارية الآن ●</span>'
+          : isDone
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 text-[11px] font-black">مكتملة ✓</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 text-[11px] font-black">قادمة ⏳</span>';
+        return `
+          <div class="bg-white dark:bg-slate-900 border ${borderCls} rounded-2xl p-5 shadow-sm space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-black text-base text-slate-900 dark:text-white">${p.title}</h3>
+              ${badge}
+            </div>
+            <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400">📅 ${p.greg} (${p.hijri})</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-bold">الجهة: ${p.owner} · المستهدف: ${p.scope}</div>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${p.summary}</p>
+          </div>`;
+      }).join('');
+
+      // Schedule Table
+      const filtered = st.milestones.filter((m) => {
+        if (currentSchedFilter === 'electronic') return m.mode === 'إلكتروني';
+        if (currentSchedFilter === 'paper') return m.mode.startsWith('ورقي');
+        return true;
+      });
+
+      document.getElementById('schedule-tbody').innerHTML = filtered.map((m) => {
+        const isNext = next && m.id === next.id;
+        const rowBg = isNext
+          ? 'bg-amber-50/90 dark:bg-amber-950/30'
+          : m.kind === 'break'
+          ? 'bg-rose-50/50 dark:bg-rose-950/15'
+          : '';
+        let statusBadge = '';
+        if (m.state === 'done') {
+          statusBadge = '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 text-[11px] font-black">منتهي ✓</span>';
+        } else if (m.state === 'active') {
+          statusBadge = '<span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-black">اليوم / جارٍ ●</span>';
+        } else if (isNext) {
+          statusBadge = `<span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[11px] font-black">القادم (بعد ${m.daysUntil} يوم)</span>`;
+        } else {
+          statusBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold">بعد ${m.daysUntil} يوم</span>`;
+        }
+
+        const modeBadge = m.mode === 'إلكتروني'
+          ? '<span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300 text-[11px] font-black">إلكتروني</span>'
+          : m.mode.startsWith('ورقي')
+          ? '<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 text-[11px] font-black">' + m.mode + '</span>'
+          : '<span class="text-xs font-bold text-slate-500">' + m.mode + '</span>';
+
+        return `
+          <tr class="${rowBg}">
+            <td class="py-3 px-4 font-black text-slate-900 dark:text-slate-100">${m.title}</td>
+            <td class="py-3 px-3">${modeBadge}</td>
+            <td class="py-3 px-3 font-bold">${m.day}</td>
+            <td class="py-3 px-3 font-bold">${m.hijri}</td>
+            <td class="py-3 px-3 font-bold">${m.greg}</td>
+            <td class="py-3 px-3">${statusBadge}</td>
+            <td class="py-3 px-4 text-xs text-slate-600 dark:text-slate-300">${m.note}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function updateCountdownDigits() {
+      const ref = getActiveRefDate();
+      const st = window.ASIR_NAFIS_PLAN.getStatus(ref);
+      const next = st.nextTest;
+      if (!next) {
+        ['cd-d', 'cd-h', 'cd-m', 'cd-s'].forEach((id) => { document.getElementById(id).textContent = '0'; });
+        return;
+      }
+      // Target 08:00 AM Riyadh time (UTC+3 => 05:00 UTC) on test date
+      const [y, m, d] = next.date.split('-').map(Number);
+      const targetMs = Date.UTC(y, m - 1, d, 5, 0, 0);
+      const diffMs = Math.max(0, targetMs - ref.getTime());
+      const days = Math.floor(diffMs / 86400000);
+      const hrs = Math.floor((diffMs % 86400000) / 3600000);
+      const mins = Math.floor((diffMs % 3600000) / 60000);
+      const secs = Math.floor((diffMs % 60000) / 1000);
+      document.getElementById('cd-d').textContent = days;
+      document.getElementById('cd-h').textContent = hrs;
+      document.getElementById('cd-m').textContent = mins;
+      document.getElementById('cd-s').textContent = secs;
+    }
+
+    renderAll();
+    setInterval(() => {
+      if (!customPreviewDate) {
+        updateCountdownDigits();
+        const timeStr = new Intl.DateTimeFormat('ar-SA', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
+        const st = window.ASIR_NAFIS_PLAN.getStatus(new Date());
+        document.getElementById('live-clock-box').textContent =
+          `${st.dates.hijri ? st.dates.hijri + ' · ' : ''}${st.dates.greg} (${timeStr})`;
+      }
+    }, 1000);
+  </script>
+</body>
+</html>

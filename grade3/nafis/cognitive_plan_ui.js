@@ -163,8 +163,12 @@
           </button>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${domPills}</div>
+        <div id="cog-asir-timeline-student"></div>
         <div id="cog-plan-body" class="space-y-4">${bodyHtml}</div>
       </div>`;
+    if (window.ASIR_NAFIS_PLAN) {
+      window.ASIR_NAFIS_PLAN.renderCompactBar('cog-asir-timeline-student');
+    }
   };
 
   window.__cogPick = function (code, qi, oi) {
@@ -262,6 +266,7 @@
 
     root.innerHTML = `
       <div class="space-y-5">
+        <div id="cog-asir-timeline-teacher"></div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
             <div class="text-xs font-bold text-slate-500">عدد الطلاب (نظيف)</div>
@@ -350,5 +355,8 @@
       }).join('');
     };
     window.__filterTeacherCog();
+    if (window.ASIR_NAFIS_PLAN) {
+      window.ASIR_NAFIS_PLAN.renderCompactBar('cog-asir-timeline-teacher');
+    }
   };
 })();
