@@ -514,11 +514,12 @@
             <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></i>تدخل (أقل من 50%)</span>
           </div>
         </div>
-        <div id="chartOuterScroll" class="w-full overflow-x-auto pb-1">
+        <div id="chartOuterScroll" class="w-full overflow-x-auto pb-1 print:hidden">
           <div id="chartCanvasContainer" class="relative w-full" style="height: 220px;">
             <canvas id="scoresChartCanvas"></canvas>
           </div>
         </div>
+        <img id="scoresChartPrintImg" class="hidden print:block w-full h-auto mx-auto" alt="درجات الطلاب" />
       </section>
 
       <!-- بطاقة التشخيص الفردي عند النقر على طالب -->
@@ -1470,6 +1471,37 @@
       }
     }
 
+    function renderChartPrintSnapshot(config) {
+      const img = document.getElementById('scoresChartPrintImg');
+      if (!img) return;
+      try {
+        const offCanvas = document.createElement('canvas');
+        const logicalW = 1040;
+        const logicalH = 290;
+        offCanvas.width = logicalW * 2;
+        offCanvas.height = logicalH * 2;
+        offCanvas.style.width = logicalW + 'px';
+        offCanvas.style.height = logicalH + 'px';
+        const offCtx = offCanvas.getContext('2d');
+        const printCfg = {
+          type: config.type,
+          data: config.data,
+          options: {
+            ...config.options,
+            responsive: false,
+            maintainAspectRatio: false,
+            animation: false,
+            devicePixelRatio: 2
+          }
+        };
+        const tempChart = new Chart(offCtx, printCfg);
+        img.src = offCanvas.toDataURL('image/png');
+        tempChart.destroy();
+      } catch (err) {
+        console.warn('Print chart snapshot failed:', err);
+      }
+    }
+
     function renderScoresChart(studentsList, maxS) {
       const container = document.getElementById('chartCanvasContainer');
       const scaleNote = document.getElementById('chartScaleNote');
@@ -1491,7 +1523,7 @@
           return { scoreVal, count: matching.length, names: matching.map(s => `${s.id}. ${s.name}`) };
         });
 
-        scoresChartInstance = new Chart(ctx, {
+        const distConfig = {
           type: 'bar',
           data: {
             labels: freq.map(f => `${f.scoreVal} / ${maxS}`),
@@ -1542,7 +1574,9 @@
               }
             }
           }
-        });
+        };
+        scoresChartInstance = new Chart(ctx, distConfig);
+        renderChartPrintSnapshot(distConfig);
         return;
       }
 
@@ -1550,11 +1584,18 @@
       const isLargeCohort = n > 45;
       const isMediumCohort = n > 28 && n <= 45;
 
+      const parentWidth = container.parentElement ? container.parentElement.clientWidth : 0;
+      const minReadableWidth = Math.max(parentWidth || 340, n * 28);
+
       if (isLargeCohort) {
-        const dynamicWidthPx = Math.max(720, n * 16);
+        const dynamicWidthPx = Math.max(760, n * 18);
         container.style.width = dynamicWidthPx + 'px';
         container.style.height = '240px';
         scaleNote.textContent = `${n} طالباً — عرض موسّع (استخدم زر التوزيع التكراري للطباعة المدمجة)`;
+      } else if (minReadableWidth > (parentWidth || 9999)) {
+        container.style.width = minReadableWidth + 'px';
+        container.style.height = isMediumCohort ? '230px' : '220px';
+        scaleNote.textContent = `${n} طالباً — مرر أفقياً لعرض أوضح على الجوال`;
       } else {
         container.style.width = '100%';
         container.style.height = isMediumCohort ? '230px' : '220px';
@@ -1574,7 +1615,7 @@
         return '#dc2626';
       });
 
-      scoresChartInstance = new Chart(ctx, {
+      const seqConfig = {
         type: 'bar',
         data: {
           labels,
@@ -1583,8 +1624,8 @@
             data: dataVals,
             backgroundColor: bgColors,
             borderRadius: isLargeCohort ? 2 : 4,
-            barPercentage: isLargeCohort ? 0.85 : 0.75,
-            categoryPercentage: isLargeCohort ? 0.9 : 0.82
+            barPercentage: isLargeCohort ? 0.85 : 0.72,
+            categoryPercentage: isLargeCohort ? 0.9 : 0.8
           }]
         },
         options: {
@@ -1622,16 +1663,18 @@
             },
             x: {
               ticks: {
-                font: { family: 'Cairo', size: isLargeCohort ? 8 : (isMediumCohort ? 8.5 : 9.5), weight: 'bold' },
+                font: { family: 'Cairo', size: isLargeCohort ? 8 : (isMediumCohort ? 9 : 10), weight: 'bold' },
                 autoSkip: n > 80,
                 maxTicksLimit: n > 80 ? 50 : undefined,
-                maxRotation: isLargeCohort ? 90 : 48,
-                minRotation: isLargeCohort ? 45 : 30
+                maxRotation: isLargeCohort ? 90 : 45,
+                minRotation: isLargeCohort ? 45 : 25
               }
             }
           }
         }
-      });
+      };
+      scoresChartInstance = new Chart(ctx, seqConfig);
+      renderChartPrintSnapshot(seqConfig);
     }
 
     function renderMatrixTable(studentsList, maxS) {
