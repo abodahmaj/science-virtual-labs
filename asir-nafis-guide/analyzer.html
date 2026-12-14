@@ -36,13 +36,23 @@
     }
 
     .a4-sheet {
-      width: 210mm;
+      width: calc(100% - 16px);
+      max-width: 210mm;
       background: #ffffff;
-      margin: 18px auto;
-      padding: 11mm 12mm;
+      margin: 12px auto;
+      padding: 14px;
       box-shadow: 0 12px 35px rgba(15, 23, 42, 0.14);
-      border-radius: 6px;
+      border-radius: 12px;
       position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .a4-sheet {
+        margin: 18px auto;
+        padding: 11mm 12mm;
+        border-radius: 6px;
+      }
     }
 
     /* كسر الصفحة الاختياري فقط عند تفعيل الفصل اليدوي */
@@ -238,50 +248,56 @@
 <body>
 
   <!-- شريط التحكم العلوي (لا يُطبع) -->
-  <header class="toolbar-panel no-print sticky top-0 z-40 shadow-lg border-b border-teal-900/40">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-black text-lg shadow">
-          ن
+  <header class="toolbar-panel no-print md:sticky md:top-0 z-40 shadow-lg border-b border-teal-900/40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-black text-base sm:text-lg shadow shrink-0">
+            ن
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-lg font-extrabold leading-tight">محرك تحليل اختبارات قياس الأداء — تقرير A4</h1>
+            <p class="text-[11px] sm:text-xs text-teal-100">تحليل تفاعلي متجاوب لملفات الإكسل مع طباعة A4</p>
+          </div>
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold leading-tight">محرك تحليل اختبارات نافس — تقرير A4 تفاعلي</h1>
-          <p class="text-xs text-teal-100">قراءة ديناميكية لملفات الإكسل مع تنسيق طباعة A4 انسيابي ولوحة توقيع رسمية</p>
-        </div>
-        <a href="./index.html" class="mr-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-950/70 hover:bg-teal-900 text-teal-100 text-xs font-bold border border-teal-700/60 transition">
-          ← العودة إلى المرجع التفاعلي
+        <a href="./index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-950/70 hover:bg-teal-900 text-teal-100 text-[11px] sm:text-xs font-bold border border-teal-700/60 transition shrink-0">
+          ← المرجع التفاعلي
         </a>
       </div>
 
-      <div id="activeControls" class="hidden flex-wrap items-center gap-2">
-        <label for="fileInputTop" class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow">
+      <div id="activeControls" class="hidden flex-wrap items-center gap-1.5 sm:gap-2">
+        <label for="fileInputTop" class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] sm:text-xs px-2.5 sm:px-3 py-2 rounded-lg transition flex items-center gap-1 shadow">
           <span>📂 ملف جديد</span>
         </label>
         <input id="fileInputTop" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
 
-        <div class="flex bg-teal-950/70 p-1 rounded-lg border border-teal-700/50 text-xs">
-          <button id="modeActiveBtn" type="button" onclick="setCohortMode('active')" class="px-2.5 py-1.5 rounded-md font-bold bg-white text-teal-950 transition">
-            المختبرون فعلياً
+        <div class="flex bg-teal-950/70 p-0.5 rounded-lg border border-teal-700/50 text-[11px] sm:text-xs">
+          <button id="modeActiveBtn" type="button" onclick="setCohortMode('active')" class="px-2 py-1.5 rounded-md font-bold bg-white text-teal-950 transition">
+            المختبرون
           </button>
-          <button id="modeAllBtn" type="button" onclick="setCohortMode('all')" class="px-2.5 py-1.5 rounded-md font-bold text-teal-100 hover:text-white transition">
-            جميع الطلاب
+          <button id="modeAllBtn" type="button" onclick="setCohortMode('all')" class="px-2 py-1.5 rounded-md font-bold text-teal-100 hover:text-white transition">
+            الكل
           </button>
         </div>
 
-        <button id="pageBreakToggleBtn" type="button" onclick="togglePageBreakMode()" class="bg-teal-900/80 hover:bg-teal-800 text-teal-100 font-bold text-xs px-3 py-2 rounded-lg border border-teal-600/70 transition" title="التبديل بين التدفق التلقائي للصفحات أو بدء تحليل المهارات في صفحة مستقلة">
+        <button id="pageBreakToggleBtn" type="button" onclick="togglePageBreakMode()" class="bg-teal-900/80 hover:bg-teal-800 text-teal-100 font-bold text-[11px] sm:text-xs px-2.5 py-2 rounded-lg border border-teal-600/70 transition" title="التبديل بين التدفق التلقائي للصفحات أو بدء تحليل المهارات في صفحة مستقلة">
           📄 تدفق الصفحات: تلقائي
         </button>
 
-        <button id="toggleEditBtn" type="button" onclick="toggleEditMode()" class="bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs px-3 py-2 rounded-lg border border-teal-600 transition">
-          ✏️ تعديل الترويسة والتوقيعات
+        <button type="button" onclick="openSignatureModal()" class="bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-[11px] sm:text-xs px-2.5 sm:px-3 py-2 rounded-lg transition shadow" title="فتح نافذة التوقيع الرقمي المريحة للمعلم والمنسق والمدير">
+          ✍️ التوقيع الرقمي
         </button>
 
-        <button type="button" onclick="exportIndividualPlansPDF()" class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-lg transition shadow" title="معاينة وتصدير ملف PDF منسق للخطط العلاجية الفردية لكل طالب">
-          📄 تصدير الخطط الفردية (PDF)
+        <button id="toggleEditBtn" type="button" onclick="toggleEditMode()" class="bg-teal-800 hover:bg-teal-700 text-white font-bold text-[11px] sm:text-xs px-2.5 py-2 rounded-lg border border-teal-600 transition">
+          ✏️ تعديل مباشر
         </button>
 
-        <button type="button" onclick="prepareAndPrint()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-lg transition shadow">
-          🖨️ طباعة / حفظ PDF (A4)
+        <button type="button" onclick="exportIndividualPlansPDF()" class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-[11px] sm:text-xs px-2.5 sm:px-3 py-2 rounded-lg transition shadow" title="معاينة وتصدير ملف PDF منسق للخطط العلاجية الفردية لكل طالب">
+          📄 الخطط الفردية (PDF)
+        </button>
+
+        <button type="button" onclick="prepareAndPrint()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] sm:text-xs px-3 py-2 rounded-lg transition shadow">
+          🖨️ طباعة / PDF
         </button>
 
         <button type="button" onclick="resetApp()" class="bg-rose-600/90 hover:bg-rose-500 text-white font-bold text-xs px-2.5 py-2 rounded-lg transition" title="تفريغ البيانات والعودة لشاشة الإرفاق">
@@ -334,15 +350,20 @@
   <main id="reportWrapper" class="hidden pb-12">
 
     <!-- لوحة إدخال الترويسة والاعتماد السريعة في الأعلى (لا تُطبع) -->
-    <section id="topMetaEditorPanel" class="no-print max-w-[210mm] mx-auto mt-4 mb-3 bg-white border border-teal-200 rounded-2xl shadow-sm p-4">
-      <div class="flex items-center justify-between gap-2 mb-3">
+    <section id="topMetaEditorPanel" class="no-print w-[calc(100%-16px)] max-w-[210mm] mx-auto mt-3 mb-3 bg-white border border-teal-200 rounded-2xl shadow-sm p-3 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2">
-          <span class="w-6 h-6 rounded-lg bg-teal-800 text-white text-xs font-black flex items-center justify-center">✏️</span>
-          <h3 class="text-xs sm:text-sm font-black text-teal-950">بيانات الترويسة والاعتماد (تتحدث مباشرة في التقرير والخطط الفردية)</h3>
+          <span class="w-6 h-6 rounded-lg bg-teal-800 text-white text-xs font-black flex items-center justify-center shrink-0">✏️</span>
+          <h3 class="text-xs sm:text-sm font-black text-teal-950">بيانات الترويسة والاعتماد (تتحدث مباشرة في التقرير)</h3>
         </div>
-        <button type="button" id="toggleTopMetaBtn" onclick="toggleTopMetaBody()" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200 transition">
-          إخفاء الحقول ▲
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="openSignatureModal()" class="text-[11px] font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg transition shadow-sm">
+            ✍️ التوقيع الرقمي
+          </button>
+          <button type="button" id="toggleTopMetaBtn" onclick="toggleTopMetaBody()" class="text-[11px] font-bold text-teal-800 hover:text-teal-950 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200 transition">
+            إخفاء الحقول ▲
+          </button>
+        </div>
       </div>
       <div id="topMetaFieldsBody" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
         <div>
@@ -549,7 +570,7 @@
           </div>
         </div>
 
-        <div id="signatureBoardGrid" class="grid grid-cols-3 gap-3 text-center text-xs">
+        <div id="signatureBoardGrid" class="grid grid-cols-1 md:grid-cols-3 print:grid-cols-3 gap-3 text-center text-xs">
           <!-- الخانة 1 -->
           <div class="sig-card bg-slate-50/90 rounded-xl p-2.5 border border-slate-300 flex flex-col justify-between">
             <div>
@@ -612,7 +633,7 @@
 
   <!-- حاوية طباعة / تصدير الخطط الفردية PDF -->
   <section id="individualPlansPrintRoot" class="hidden pb-12">
-    <div class="no-print max-w-[210mm] mx-auto my-4 bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+    <div class="no-print w-[calc(100%-16px)] max-w-[210mm] mx-auto my-4 bg-sky-50 border border-sky-200 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
       <div>
         <div class="text-sm font-black text-sky-950">معاينة الخطط العلاجية الفردية للطلاب (جاهز للحفظ بصيغة PDF)</div>
         <div class="text-xs text-sky-800">اختر «حفظ بتنسيق PDF» من نافذة الطباعة لحفظ الملف كاملاً ومنسقاً على ورق A4.</div>
@@ -628,6 +649,44 @@
     </div>
     <div id="individualPlansContainer" class="space-y-4"></div>
   </section>
+
+  <!-- نافذة التوقيع الرقمي المنبثقة (لا تُطبع) -->
+  <div id="signatureModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-teal-900 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm sm:text-base font-black">✍️ لوحة التوقيع الرقمي السريع</h3>
+          <p class="text-[11px] text-teal-100">اختر الجهة الموقّعة وارسم التوقيع بالإصبع أو الفأرة</p>
+        </div>
+        <button type="button" onclick="closeSignatureModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <div id="modalSignerTabs" class="flex flex-wrap gap-1.5"></div>
+
+        <div class="relative bg-slate-50 border-2 border-dashed border-teal-400 rounded-xl overflow-hidden">
+          <canvas id="modalSigCanvas" class="w-full h-44 sm:h-52 touch-none cursor-crosshair block" width="520" height="200"></canvas>
+          <span id="modalSigHint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400 font-bold">
+            ارسم توقيعك هنا...
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="clearModalSignature()" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition">
+            مسح اللوحة
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="applyModalSignature(false)" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow transition">
+              ✔ اعتماد وإغلاق
+            </button>
+            <button type="button" onclick="applyModalSignature(true)" class="px-3.5 py-2 rounded-lg bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold transition">
+              اعتماد والتوقيع التالي ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     let parsedDataset = null;
@@ -824,9 +883,114 @@
 
     function updateSignatureGridCols() {
       const grid = document.getElementById('signatureBoardGrid');
-      const count = grid.querySelectorAll('.sig-card').length;
-      grid.className = `grid grid-cols-${Math.max(1, Math.min(4, count))} gap-3 text-center text-xs`;
+      const count = Math.max(1, Math.min(4, grid.querySelectorAll('.sig-card').length));
+      grid.className = `grid grid-cols-1 md:grid-cols-${count} print:grid-cols-${count} gap-3 text-center text-xs`;
     }
+
+    let modalSigTargetIdx = 0;
+    let modalSigHasInk = false;
+    let modalSigDrawing = false;
+
+    function openSignatureModal(defaultIdx = 0) {
+      const modal = document.getElementById('signatureModal');
+      modal.classList.remove('hidden');
+      selectModalSigner(defaultIdx);
+    }
+
+    function closeSignatureModal() {
+      document.getElementById('signatureModal').classList.add('hidden');
+    }
+
+    function renderModalSignerTabs() {
+      const cards = Array.from(document.querySelectorAll('#signatureBoardGrid .sig-card'));
+      const tabsEl = document.getElementById('modalSignerTabs');
+      tabsEl.innerHTML = cards.map((card, idx) => {
+        const roleEl = card.querySelector('.editable-field');
+        const roleName = roleEl ? roleEl.textContent.trim() : `الموقّع ${idx + 1}`;
+        const placeholder = card.querySelector('.sig-placeholder');
+        const signed = placeholder && placeholder.classList.contains('hidden');
+        const isActive = idx === modalSigTargetIdx;
+        return `<button type="button" onclick="selectModalSigner(${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${isActive ? 'bg-teal-800 text-white border-teal-800' : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'}">${signed ? '✅ ' : ''}${escapeHtml(roleName)}</button>`;
+      }).join('');
+    }
+
+    function selectModalSigner(idx) {
+      const cards = document.querySelectorAll('#signatureBoardGrid .sig-card');
+      modalSigTargetIdx = Math.max(0, Math.min(idx, cards.length - 1));
+      renderModalSignerTabs();
+      clearModalSignature();
+    }
+
+    function clearModalSignature() {
+      const canvas = document.getElementById('modalSigCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      modalSigHasInk = false;
+      document.getElementById('modalSigHint').classList.remove('hidden');
+    }
+
+    function applyModalSignature(goNext) {
+      const cards = document.querySelectorAll('#signatureBoardGrid .sig-card');
+      const targetCard = cards[modalSigTargetIdx];
+      if (targetCard && modalSigHasInk) {
+        const srcCanvas = document.getElementById('modalSigCanvas');
+        const dstCanvas = targetCard.querySelector('.sig-pad-canvas');
+        const dstCtx = dstCanvas.getContext('2d');
+        dstCtx.clearRect(0, 0, dstCanvas.width, dstCanvas.height);
+        dstCtx.drawImage(srcCanvas, 0, 0, dstCanvas.width, dstCanvas.height);
+        const placeholder = targetCard.querySelector('.sig-placeholder');
+        if (placeholder) placeholder.classList.add('hidden');
+      }
+      renderModalSignerTabs();
+      if (goNext && modalSigTargetIdx + 1 < cards.length) {
+        selectModalSigner(modalSigTargetIdx + 1);
+      } else {
+        closeSignatureModal();
+      }
+    }
+
+    (function bindModalSignaturePad() {
+      const canvas = document.getElementById('modalSigCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+      }
+      function start(e) {
+        e.preventDefault();
+        modalSigDrawing = true;
+        modalSigHasInk = true;
+        document.getElementById('modalSigHint').classList.add('hidden');
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      }
+      function move(e) {
+        if (!modalSigDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+      function end() { modalSigDrawing = false; }
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+    })();
 
     initDefaultDates();
     bindSignaturePads();
@@ -1696,13 +1860,13 @@
 
         return `
           <article class="a4-sheet ${pageBreakClass} !min-h-0 !mb-4 keep-together border border-slate-300">
-            <div class="grid grid-cols-[1fr_auto] items-start gap-3 border-b-2 border-teal-900 pb-2.5 mb-3">
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] print:grid-cols-[1fr_auto] items-start gap-2 sm:gap-3 border-b-2 border-teal-900 pb-2.5 mb-3">
               <div class="text-right">
                 <div class="text-[11px] font-bold text-amber-700">${escapeHtml(schoolName)} — خطة علاجية فردية (قياس الأداء المعرفي والمهاري)</div>
                 <h3 class="text-base font-black text-slate-900 mt-0.5">${idx + 1}. الطالب: ${escapeHtml(st.name)}</h3>
                 <div class="text-[11px] font-bold text-slate-600 mt-0.5">${escapeHtml(subjName)}</div>
               </div>
-              <div class="text-left flex flex-col items-end gap-1 shrink-0">
+              <div class="text-right sm:text-left print:text-left flex flex-row sm:flex-col print:flex-col items-center sm:items-end print:items-end justify-between gap-1 shrink-0">
                 ${levelBadge}
                 <div class="text-[11px] font-bold text-slate-600">التاريخ: ${escapeHtml(dateStr)}</div>
               </div>
