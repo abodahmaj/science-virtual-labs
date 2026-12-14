@@ -182,6 +182,37 @@
         overflow: visible !important;
         width: 100% !important;
         border: none !important;
+        border-radius: 0 !important;
+      }
+
+      h2, h3, h4 {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      /* إجبار تخطيط الشبكات عند الطباعة من الجوال حتى لا تتكدس عمودياً */
+      #kpiGrid {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+
+      #tiersBreakdown {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+
+      #signatureBoardGrid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+
+      #remedialPlanBox {
+        padding: 8px 10px !important;
+        font-size: 10px !important;
+        line-height: 1.55 !important;
       }
 
       #matrixTable {
@@ -281,7 +312,7 @@
         </div>
 
         <button id="pageBreakToggleBtn" type="button" onclick="togglePageBreakMode()" class="bg-teal-900/80 hover:bg-teal-800 text-teal-100 font-bold text-[11px] sm:text-xs px-2.5 py-2 rounded-lg border border-teal-600/70 transition" title="التبديل بين التدفق التلقائي للصفحات أو بدء تحليل المهارات في صفحة مستقلة">
-          📄 تدفق الصفحات: تلقائي
+          📄 تدفق الصفحات: صفحة مستقلة للتحليل
         </button>
 
         <button type="button" onclick="openSignatureModal()" class="bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-[11px] sm:text-xs px-2.5 sm:px-3 py-2 rounded-lg transition shadow" title="فتح نافذة التوقيع الرقمي المريحة للمعلم والمنسق والمدير">
@@ -404,7 +435,7 @@
     <!-- القسم الأول: الترويسة، المؤشرات، التصنيف، الرسم البياني، والمصفوفة -->
     <article class="a4-sheet">
       <!-- الترويسة الرسمية -->
-      <div class="border-b-2 border-teal-900 pb-3 mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 keep-together">
+      <div class="border-b-2 border-teal-900 pb-3 mb-3 flex flex-col sm:flex-row sm:items-center print:flex-row print:items-center justify-between gap-3 keep-together">
         <div>
           <div class="text-xs font-bold text-amber-700 tracking-wide">المملكة العربية السعودية — وزارة التعليم — التقويم المدرسي والاختبارات الوطنية (نافس)</div>
           <h2 id="reportMainTitle" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">
@@ -418,7 +449,7 @@
             <span>التاريخ: <strong id="metaReportDate" class="text-slate-900 editable-field" contenteditable="false">—</strong></span>
           </div>
         </div>
-        <div class="text-right sm:text-left bg-teal-50 border border-teal-200 rounded-xl px-3.5 py-2 shrink-0">
+        <div class="text-right sm:text-left print:text-left bg-teal-50 border border-teal-200 rounded-xl px-3.5 py-2 shrink-0">
           <div class="text-[11px] font-bold text-teal-800">وضع الاحتساب</div>
           <div id="activeModeBadge" class="text-sm font-black text-teal-950">المختبرون فعلياً</div>
           <div id="metaFileName" class="text-[10px] text-slate-500 mt-0.5 truncate max-w-[190px]">—</div>
@@ -429,7 +460,7 @@
       <div id="absentAlertBox" class="hidden mb-3 bg-amber-50 border-r-4 border-amber-500 p-2 rounded-lg text-xs text-amber-950 keep-together"></div>
 
       <!-- بطاقات المؤشرات الإحصائية -->
-      <section class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3 keep-together">
+      <section id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-5 print:grid-cols-5 gap-2 mb-3 keep-together">
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 text-center">
           <div class="text-[11px] font-bold text-slate-500">عدد الطلاب المحتسبين</div>
           <div id="kpiCount" class="text-lg font-black text-slate-900 mt-0.5">0</div>
@@ -450,8 +481,8 @@
           <div id="kpiFullCount" class="text-lg font-black text-emerald-900 mt-0.5">0</div>
           <div id="kpiFullPct" class="text-[10px] font-bold text-emerald-700">0%</div>
         </div>
-        <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-2 text-center col-span-2 sm:col-span-1">
-          <div class="text-[11px] font-bold text-rose-800">بحاجة لتدخل (&lt;50%)</div>
+        <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-2 text-center col-span-2 sm:col-span-1 print:col-span-1">
+          <div class="text-[11px] font-bold text-rose-800">بحاجة لتدخل (أقل من 50%)</div>
           <div id="kpiLowCount" class="text-lg font-black text-rose-900 mt-0.5">0</div>
           <div id="kpiLowPct" class="text-[10px] font-bold text-rose-700">0%</div>
         </div>
@@ -463,7 +494,7 @@
           <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">تصنيف الطلاب وفق مستويات الأداء في نافس</h3>
           <span class="no-print text-[11px] text-slate-600">💡 انقر على اسم أي طالب في الجدول أو عموده في الرسم لعرض بطاقة التشخيص الفردي</span>
         </div>
-        <div id="tiersBreakdown" class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs"></div>
+        <div id="tiersBreakdown" class="grid grid-cols-1 md:grid-cols-3 print:grid-cols-3 gap-2 text-xs"></div>
       </section>
 
       <!-- الرسم البياني بعرض الورقة الكامل -->
@@ -478,9 +509,9 @@
               <button id="chartViewSeqBtn" type="button" onclick="setChartViewMode('sequence')" class="px-2 py-0.5 rounded bg-teal-800 text-white font-bold transition">حسب تسلسل الكشف</button>
               <button id="chartViewDistBtn" type="button" onclick="setChartViewMode('distribution')" class="px-2 py-0.5 rounded text-slate-700 hover:text-slate-900 font-bold transition">توزيع الدرجات (للكثافة العالية)</button>
             </div>
-            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></i>متقدم (≥85%)</span>
-            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></i>متوسط (50-84%)</span>
-            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></i>تدخل (&lt;50%)</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></i>متقدم (85% فأكثر)</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></i>متوسط (50% إلى 84%)</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></i>تدخل (أقل من 50%)</span>
           </div>
         </div>
         <div id="chartOuterScroll" class="w-full overflow-x-auto pb-1">
@@ -512,7 +543,7 @@
     </article>
 
     <!-- القسم الثاني: تحليل المهارات والمشتتات + خطة التدخل العلاجي + لوحة التوقيع الرسمية -->
-    <article id="secondSectionSheet" class="a4-sheet">
+    <article id="secondSectionSheet" class="a4-sheet manual-page-break">
       <div class="border-b border-slate-300 pb-2 mb-3 flex items-center justify-between keep-together">
         <div>
           <span class="text-[11px] font-bold text-teal-800">تابع التقرير التحليلي — تشخيص المهارات والمشتتات وخطة المعالجة</span>
@@ -693,7 +724,7 @@
     let cohortMode = 'active'; // 'active' | 'all'
     let chartViewMode = 'sequence'; // 'sequence' | 'distribution'
     let isEditingMeta = false;
-    let forceManualPageBreak = false;
+    let forceManualPageBreak = true;
     let scoresChartInstance = null;
     let selectedStudentIndex = null;
 
@@ -1060,14 +1091,32 @@
       }
     }
 
-    function prepareAndPrint() {
-      // التأكد من إعادة تحجيم الرسم البياني ليناسب عرض ورقة A4 بدقة قبل الطباعة
-      if (scoresChartInstance) {
+    let _savedChartWidth = null;
+    function applyPrintChartSize() {
+      const container = document.getElementById('chartCanvasContainer');
+      if (container && scoresChartInstance) {
+        if (_savedChartWidth === null) _savedChartWidth = container.style.width || '';
+        container.style.width = '192mm';
         scoresChartInstance.resize();
       }
+    }
+    function restoreScreenChartSize() {
+      const container = document.getElementById('chartCanvasContainer');
+      if (container && _savedChartWidth !== null) {
+        container.style.width = _savedChartWidth;
+        _savedChartWidth = null;
+        if (scoresChartInstance) scoresChartInstance.resize();
+      }
+    }
+    window.addEventListener('beforeprint', applyPrintChartSize);
+    window.addEventListener('afterprint', restoreScreenChartSize);
+
+    function prepareAndPrint() {
+      // التأكد من إعادة تحجيم الرسم البياني ليناسب عرض ورقة A4 بدقة قبل الطباعة
+      applyPrintChartSize();
       setTimeout(() => {
         window.print();
-      }, 120);
+      }, 150);
     }
 
     function setCohortMode(mode) {
@@ -1359,21 +1408,21 @@
       document.getElementById('tiersBreakdown').innerHTML = `
         <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2">
           <div class="flex justify-between font-extrabold text-emerald-900">
-            <span>مستوى متقدم / متميز (≥85%)</span>
+            <span>مستوى متقدم / متميز (85% فأكثر)</span>
             <span>${advList.length} طلاب</span>
           </div>
           <div class="text-[11px] text-emerald-800 mt-0.5 leading-snug">${advList.length ? advList.map(s => `${s.name}`).join('، ') : 'لا يوجد'}</div>
         </div>
         <div class="bg-amber-50 border border-amber-200 rounded-lg p-2">
           <div class="flex justify-between font-extrabold text-amber-900">
-            <span>مستوى متوسط (50% – 84%)</span>
+            <span>مستوى متوسط (50% إلى 84%)</span>
             <span>${midList.length} طلاب</span>
           </div>
           <div class="text-[11px] text-amber-800 mt-0.5 leading-snug">${midList.length ? midList.map(s => `${s.name} (${s.score})`).join('، ') : 'لا يوجد'}</div>
         </div>
         <div class="bg-rose-50 border border-rose-200 rounded-lg p-2">
           <div class="flex justify-between font-extrabold text-rose-900">
-            <span>تدخل علاجي عاجل (&lt;50% أو غائب)</span>
+            <span>تدخل علاجي عاجل (أقل من 50% أو غائب)</span>
             <span>${remList.length} طلاب</span>
           </div>
           <div class="text-[11px] text-rose-800 mt-0.5 leading-snug">${remList.length ? remList.map(s => `${s.name} (${s.isAbsent ? 'غير مختبر' : s.score})`).join('، ') : 'لا يوجد'}</div>
